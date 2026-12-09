@@ -1,0 +1,340 @@
+/* Fusion Anatomy hub — design tokens inherited from the SPM1 anatomy page
+   (steel-blue showroom, Archivo throughout, flat fields, no ornament). */
+
+:root {
+  --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --paper: #222a39;
+  --deep: #1a2130;
+  --card: #1c2332;
+  --ink: #f3f5f9;
+  --muted: #c0c8d6;
+  --sel: #45c2c2;
+  --stage: #2c3650;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--sel); color: var(--deep); }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--sel);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  padding: 10px 16px;
+  background: var(--sel);
+  color: var(--deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip:focus { left: 0; z-index: 10; }
+
+/* One pair of margins for the whole page. */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ---------- top bar: wordmark, links, no chrome ---------- */
+
+.top {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 22px 28px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-weight: 750;
+  font-variation-settings: "wdth" 110;
+  letter-spacing: -0.01em;
+  font-size: 19px;
+}
+
+.top-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 15px;
+}
+.top-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.top.rise { animation-delay: 0s; }
+
+/* ---------- intro: the claim, the machine's own render ---------- */
+
+.intro {
+  padding: 84px 0 110px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(38px, 4.8vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-variation-settings: "wdth" 96;
+  max-width: 14ch;
+}
+
+.lede {
+  margin: 26px 0 0;
+  font-size: 19px;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.intro-media {
+  margin: 0;
+  justify-self: center;
+  background: var(--stage);
+  padding: 30px;
+}
+
+.intro-media img {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+}
+
+/* ---------- machines ---------- */
+
+.machines { padding: 0 0 24px; }
+
+.machines-title {
+  margin: 0 0 30px;
+  font-size: 24px;
+  font-weight: 750;
+  font-variation-settings: "wdth" 104;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.machine {
+  background: var(--card);
+  padding: 44px 48px 40px;
+  margin-bottom: 28px;
+}
+
+.machine-name {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-variation-settings: "wdth" 104;
+}
+
+.machine-kind {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sel);
+}
+
+.machine-desc {
+  margin: 16px 0 0;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.machine-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.open {
+  display: inline-block;
+  background: var(--sel);
+  color: var(--deep);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 12px 22px;
+  transition: transform 0.15s ease;
+}
+.open:hover { transform: translateY(-2px); }
+.open:active { transform: translateY(0); }
+
+.machine-link {
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--stage);
+}
+.machine-link:hover { color: var(--ink); }
+
+/* The part renders, one treatment, one crop, bleeding to the card's edges. */
+
+.part-strip {
+  margin: 38px -48px 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.part { margin: 0; }
+
+.part img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.2s ease;
+}
+.part:hover img { transform: translateY(-3px); }
+
+.part figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- roadmap ---------- */
+
+.roadmap { padding: 40px 0 120px; }
+
+.roadmap-title {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 750;
+  font-variation-settings: "wdth" 104;
+  letter-spacing: -0.02em;
+}
+
+.roadmap p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--ink);
+}
+
+/* ---------- footer ---------- */
+
+.foot {
+  background: var(--deep);
+  padding: 56px 0 64px;
+}
+
+.foot-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.foot-brand {
+  font-weight: 750;
+  font-variation-settings: "wdth" 110;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+
+.foot-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  max-width: 56ch;
+  font-size: 15.5px;
+}
+
+.foot-note a { color: var(--ink); }
+
+/* ---------- motion: entrance on load, reveal on scroll, one drift ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .top.rise { animation-delay: 0s; }
+  .intro h1.rise { animation-delay: 0.06s; }
+  .lede.rise { animation-delay: 0.18s; }
+  .intro-media.rise { animation-delay: 0.3s; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* The part renders stagger in behind their card. */
+  .reveal .part {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.in .part { opacity: 1; transform: translateY(0); }
+  .reveal.in .part:nth-child(1) { transition-delay: 0.1s; }
+  .reveal.in .part:nth-child(2) { transition-delay: 0.16s; }
+  .reveal.in .part:nth-child(3) { transition-delay: 0.22s; }
+  .reveal.in .part:nth-child(4) { transition-delay: 0.28s; }
+  .reveal.in .part:nth-child(5) { transition-delay: 0.34s; }
+  .reveal.in .part:nth-child(6) { transition-delay: 0.4s; }
+
+  .intro-media img { animation: drift 14s ease-in-out infinite alternate; }
+
+  @keyframes drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.045); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal .part { opacity: 1; transform: none; }
+}
+
+/* ---------- phone: its own composition ---------- */
+
+@media (max-width: 860px) {
+  .page, .top { padding-left: 24px; padding-right: 24px; }
+
+  .intro {
+    padding: 56px 0 72px;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .intro-media { justify-self: start; padding: 20px; }
+  .intro-media img { width: 190px; }
+
+  .machine { padding: 30px 24px 32px; }
+  .part-strip { margin: 30px -24px 0; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .roadmap { padding-bottom: 80px; }
+
+  .foot { padding: 44px 0 52px; }
+  .foot-inner { padding: 0 24px; }
+}
+
+@media (max-width: 460px) {
+  .part-strip { grid-template-columns: repeat(2, 1fr); }
+}

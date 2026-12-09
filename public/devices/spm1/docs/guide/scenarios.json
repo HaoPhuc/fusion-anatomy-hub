@@ -1,0 +1,22 @@
+[
+  {"name":"first","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2500},{"keys":["0"]},{"wait":1500},{"shot":"first"}]},
+  {"name":"run","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"__spm1.applyLink('#run=1')"},{"wait":1500},{"shot":"run"}]},
+  {"name":"example","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"__spm1.applyLink('#example=viewport')"},{"wait":1500},{"shot":"example"}]},
+  {"name":"select","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"js":"__spm1.setPanel('tree', true)"},{"wait":2000},{"keys":["0"]},{"wait":800},{"js":"__spm1.select('tf')"},{"wait":1800},{"shot":"select"}]},
+  {"name":"inspect","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left')"},{"wait":3500},{"shot":"inspect"}]},
+  {"name":"apart","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left&apart=1&step=2')"},{"wait":4500},{"shot":"apart"}]},
+  {"name":"hover","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"js":"__spm1.setPanel('tree', true)"},{"wait":2500},{"keys":["0"]},{"wait":1500},{"move":[653,565]},{"wait":200},{"move":[653,565]},{"wait":900},{"shot":"hover"}]},
+  {"name":"views","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"js":"__spm1.setPanel('tree', true)"},{"wait":2500},{"keys":["0"]},{"wait":1200},{"js":"document.getElementById('bViews').click()"},{"wait":500},{"shot":"views"}]},
+  {"name":"term","setup":"localStorage.setItem('spm1-iw', '380')","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"document.getElementById('tMachine').click()"},{"wait":400},{"js":"document.querySelector('#inspBody .term').click()"},{"wait":600},{"shot":"term"}]},
+  {"name":"controls","setup":"localStorage.setItem('spm1-iw', '380')","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"document.getElementById('tHelp').click()"},{"wait":600},{"shot":"controls"}]},
+  {"name":"sources","setup":"localStorage.setItem('spm1-iw', '380')","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"document.getElementById('tSources').click()"},{"wait":600},{"js":"const p=document.getElementById('inspBody'), s=document.getElementById('src-S9'); p.scrollTop += s.getBoundingClientRect().top - p.getBoundingClientRect().top - 14;"},{"wait":500},{"shot":"sources"}]},
+  {"name":"sheets","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left&apart=1&sheets=viewport-flange,copper-gasket')"},{"wait":4500},{"js":"document.querySelector('.sheets .screen .fold-btn').click()"},{"wait":500},{"shot":"sheets"}]},
+  {"name":"showme","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left&show=left-viewport-webcam.16-bolts')"},{"wait":5000},{"shot":"showme"}]},
+  {"name":"joint","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=gaskets&piece=right-back-joint&joint=1&step=2')"},{"wait":5500},{"wheel":[356,566,-200]},{"wait":300},{"wheel":[356,566,-200]},{"wait":1800},{"shot":"joint"}]},
+  {"name":"explode","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"__spm1.setExplode(true)"},{"wait":3500},{"keys":["a"]},{"wait":2000},{"shot":"explode"}]},
+  {"name":"greyscale","w":1280,"h":800,"dpr":2,"theme":"greyscale","steps":[{"wait":2500},{"keys":["0"]},{"wait":2500},{"shot":"greyscale"}]},
+  {"name":"blueprint","w":1280,"h":800,"dpr":2,"theme":"blueprint","steps":[{"wait":2500},{"keys":["0"]},{"wait":2000},{"shot":"blueprint"}]},
+  {"name":"phone","w":390,"h":844,"mobile":true,"theme":"light","steps":[{"wait":3000},{"shot":"phone"}]},
+  {"name":"phone-inspect","w":390,"h":844,"mobile":true,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left&apart=1&sheets=viewport-flange')"},{"wait":4500},{"shot":"phone-inspect"},{"js":"document.getElementById('bMore').click()"},{"wait":600},{"shot":"phone-more"}]},
+  {"name":"install","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2500},{"js":"__spm1.applyLink('#install=vessel-rb')"},{"wait":800},{"shot":"install"}]}
+]

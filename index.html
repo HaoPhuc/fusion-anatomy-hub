@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusion Anatomy · interactive study models of fusion devices</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Interactive, take-apart anatomy studies of fusion devices, built for students. Open a machine, turn it, take it apart, and read where every number comes from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#machines">Skip to the machines</a>
+<header class="top rise">
+  <div class="brand">Fusion Anatomy</div>
+  <nav class="top-nav" aria-label="Site">
+    <a href="https://github.com/HaoPhuc/fusion-anatomy-hub">GitHub</a>
+  </nav>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <div class="intro-copy">
+      <h1 class="rise">Every machine, taken apart.</h1>
+      <p class="lede rise">
+        Interactive anatomy studies of fusion devices, built for students.
+        Open a machine, turn it like a turntable, take it apart, inspect every
+        component and read where each number comes from.
+      </p>
+    </div>
+    <figure class="intro-media rise">
+      <img src="/devices/spm1/thumbs/light/vessel.webp" alt="Render of the MinimaK SPM1's vacuum vessel" width="512" height="512">
+    </figure>
+  </section>
+
+  <section class="machines" id="machines" aria-label="The machines">
+    <h2 class="machines-title reveal">The machines</h2>
+    <!-- Device rows are rendered by /src/main.js from devices.json -->
+  </section>
+
+  <section class="roadmap reveal">
+    <h2 class="roadmap-title">More machines are coming</h2>
+    <p>
+      Each device is developed in its own repository and joins this directory
+      when it is ready. The newest published build always carries every
+      machine listed above.
+    </p>
+  </section>
+</main>
+
+<footer class="foot reveal">
+  <div class="foot-inner">
+    <div class="foot-brand">Fusion Anatomy</div>
+    <p class="foot-note">
+      Every machine lives in its own repository. The SPM1 anatomy is one of
+      them — its sources, measurements and references are in
+      <a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">minimak-spm1-anatomy</a>.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "fusion-anatomy-hub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Directory site for interactive fusion-device anatomy studies. Each device lives in its own repo; this hub pulls them in at build time.",
+  "scripts": {
+    "sync": "node scripts/sync-devices.mjs",
+    "dev": "node scripts/sync-devices.mjs && vite",
+    "build": "node scripts/sync-devices.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

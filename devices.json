@@ -1,0 +1,27 @@
+{
+  "devices": [
+    {
+      "id": "spm1",
+      "name": "MinimaK SPM1",
+      "kind": "Simple magnetised torus",
+      "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, take it apart, inspect each component on its own and read where every number comes from.",
+      "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
+      "ref": "main",
+      "entry": "index.html",
+      "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore"],
+      "thumb": "/devices/spm1/thumbs/light/vessel.webp",
+      "gallery": [
+        { "file": "tf", "label": "Toroidal-field coils" },
+        { "file": "solenoid", "label": "Central solenoid" },
+        { "file": "plasma", "label": "The plasma" },
+        { "file": "pump", "label": "Turbo pump" },
+        { "file": "gauge", "label": "Pressure gauges" },
+        { "file": "camera", "label": "Viewports and cameras" }
+      ],
+      "links": [
+        { "label": "User guide (PDF)", "href": "/devices/spm1/docs/user-guide.pdf" },
+        { "label": "Source repo", "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy" }
+      ]
+    }
+  ]
+}
