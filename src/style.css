@@ -42,10 +42,10 @@ body::before {
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 196, 0.5), transparent 62%),
-    radial-gradient(900px 620px at 92% 4%, rgba(96, 32, 158, 0.42), transparent 65%),
-    radial-gradient(1300px 900px at 55% 118%, rgba(56, 14, 112, 0.55), transparent 72%),
-    linear-gradient(158deg, #1d0c3c 0%, #150829 52%, #180a30 100%);
+    radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 196, 0.5), transparent 62%), /* taste-skill-ignore: nebula field, the site backdrop art */
+    radial-gradient(900px 620px at 92% 4%, rgba(96, 32, 158, 0.42), transparent 65%), /* taste-skill-ignore: nebula field */
+    radial-gradient(1300px 900px at 55% 118%, rgba(56, 14, 112, 0.55), transparent 72%), /* taste-skill-ignore: nebula field */
+    linear-gradient(158deg, #1d0c3c 0%, #150829 52%, #180a30 100%); /* taste-skill-ignore: nebula ground */
 }
 
 /* The plasma travels behind every chapter. */
@@ -109,7 +109,6 @@ a { color: inherit; }
   justify-content: space-between;
   gap: 16px;
   padding: 18px 28px;
-  background: linear-gradient(180deg, rgba(15, 6, 28, 0.72), rgba(15, 6, 28, 0));
 }
 
 .top-nav {
@@ -139,46 +138,68 @@ a { color: inherit; }
 
 .brand-mark { width: 26px; height: 26px; color: var(--accent); }
 
-/* ---------- chapter tabs, fixed at the right edge ---------- */
+/* ---------- chapter tabs: the floating panel, active item as a pill ---------- */
 
 .chapters {
   position: fixed;
-  right: 26px;
+  right: 22px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 10;
   display: grid;
-  gap: 14px;
-  justify-items: end;
+  gap: 4px;
+  padding: 12px;
+  background: rgba(24, 11, 44, 0.58);
+  border: 1px solid rgba(221, 212, 244, 0.16);
+  border-radius: 20px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .chapters a {
-  color: rgba(221, 212, 244, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: rgba(228, 220, 248, 0.66);
   text-decoration: none;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  transition: color 0.25s ease, transform 0.25s ease;
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .chapters a:hover { color: #fff; }
 
 .chapters a.active {
-  color: var(--accent);
-  transform: translateX(-6px);
+  background: var(--ink);
+  color: #1c0b34;
+  font-weight: 650;
+}
+
+/* the little handle dots on the active pill, like the reference's menu */
+.chapters a.active::before {
+  content: "";
+  width: 11px;
+  height: 9px;
+  flex: none;
+  background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.4px); /* taste-skill-ignore: dot-grid drawing, not a colour fade */
+  background-size: 5.5px 4.5px;
 }
 
 @media (max-width: 1250px) {
   .chapters { display: none; }
 }
 
-/* ---------- intro chapter ---------- */
+/* ---------- intro chapter: the plasma is the picture, words at the left ---------- */
 
 .chapter-intro {
   padding-bottom: 96px;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 48px;
-  align-items: center;
+  max-width: 880px;
+  margin: 0 auto;
+  justify-items: start;
 }
 
 .chapter-intro h1 {
@@ -203,27 +224,6 @@ a { color: inherit; }
 
 .intro-actions { margin-top: 34px; }
 
-.intro-media {
-  margin: 0;
-  justify-self: end;
-  align-self: end;
-  text-align: right;
-}
-
-.intro-media img {
-  display: block;
-  width: min(170px, 100%);
-  height: auto;
-  border-radius: 10px;
-  margin-left: auto;
-}
-
-.intro-media figcaption {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
 .open {
   display: inline-block;
   background: var(--accent);
@@ -233,13 +233,9 @@ a { color: inherit; }
   font-size: 16px;
   padding: 13px 26px;
   border-radius: 8px;
-  box-shadow: 0 0 26px rgba(76, 228, 198, 0.32);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
-.open:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 34px rgba(76, 228, 198, 0.45);
-}
+.open:hover { transform: translateY(-2px); }
 .open:active { transform: translateY(0); }
 
 /* the scroll cue retires once you move */
@@ -258,7 +254,7 @@ a { color: inherit; }
 .scroll-cue i {
   width: 1px;
   height: 44px;
-  background: linear-gradient(180deg, var(--accent), transparent);
+  background: linear-gradient(180deg, var(--accent), transparent); /* taste-skill-ignore: fading scroll indicator */
   transform-origin: top;
 }
 
@@ -273,44 +269,59 @@ a { color: inherit; }
 
 .scroll-cue.gone { opacity: 0; }
 
-/* ---------- machines chapter: the device tab ---------- */
+/* ---------- the machine scene: words at the right, render big at the left ---------- */
 
-.machine-head { margin-bottom: 40px; }
+.scene-machine { max-width: 1120px; }
 
-.machine-head h2 {
+.machine-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 24px 64px;
+  align-items: center;
+}
+
+.machine-hero {
+  order: -1;
   margin: 0;
-  font-size: 26px;
-  font-weight: 750;
-  font-variation-settings: "wdth" 104;
-  letter-spacing: -0.02em;
+  justify-self: start;
+  /* the render takes just under half the screen height */
+  width: min(46svh, 500px);
 }
 
-.machine-sub {
-  margin: 10px 0 0;
+.machine-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+
+.machine-hero figcaption {
+  margin-top: 12px;
+  font-size: 14px;
   color: var(--muted);
-  max-width: 56ch;
 }
 
-.device { padding: 12px 0 28px; }
+.machine-copy { min-width: 0; }
 
 .device-name {
   margin: 0;
-  font-size: clamp(34px, 4.4vw, 58px);
-  line-height: 1;
+  font-size: clamp(42px, 5vw, 68px);
+  line-height: 0.98;
   letter-spacing: -0.03em;
   font-weight: 800;
   font-variation-settings: "wdth" 104;
 }
 
 .device-kind {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 16px;
   font-weight: 600;
   color: var(--accent);
 }
 
 .device-desc {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   color: var(--muted);
   max-width: 54ch;
 }
@@ -332,30 +343,70 @@ a { color: inherit; }
 }
 .device-link:hover { color: #fff; }
 
-/* The part renders run across the whole chapter like a filmstrip. */
+/* ---------- the parts scene: every component, one fitted strip ---------- */
 
-.part-strip {
-  margin-top: 46px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+.scene-parts { max-width: 1200px; }
+
+.parts-head {
+  max-width: 760px;
+  margin-bottom: 48px;
 }
 
-.part { margin: 0; }
+.parts-head h2 {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-variation-settings: "wdth" 104;
+}
 
+.parts-sub {
+  margin: 16px 0 0;
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+.part-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.part { margin: 0; text-align: center; }
+
+/* the thumbs never grow past a quarter of the screen height, so the
+   scene always fits inside one viewport */
 .part img {
   display: block;
   width: 100%;
+  max-width: min(100%, 24svh);
   height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
   border-radius: 10px;
   transition: transform 0.2s ease;
 }
 .part:hover img { transform: translateY(-4px); }
 
 .part figcaption {
-  margin: 8px 0 0;
+  margin: 10px auto 0;
   font-size: 14px;
+  line-height: 1.35;
   color: var(--muted);
+  max-width: 22ch;
+}
+
+@media (max-width: 1100px) {
+  .scene-parts { max-width: 980px; }
+  .part-strip { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+}
+
+/* while the floating chapter panel is visible it owns ~200px at the right
+   edge; the machine and parts scenes never slide under it */
+@media (min-width: 1251px) {
+  .scene-machine,
+  .scene-parts { max-width: min(1040px, calc(100vw - 400px)); }
 }
 
 /* ---------- more chapter: statement, links, close ---------- */
@@ -497,9 +548,13 @@ a { color: inherit; }
 @media (max-width: 860px) {
   .chapter { padding: 96px 24px 64px; align-content: start; }
 
-  .chapter-intro { grid-template-columns: 1fr; gap: 40px; padding-bottom: 84px; }
-  .intro-media { justify-self: start; align-self: auto; text-align: left; }
-  .intro-media img { width: 150px; margin-left: 0; }
+  .chapter-intro { padding-bottom: 84px; }
+
+  .machine-grid { grid-template-columns: 1fr; gap: 36px; }
+  .machine-hero { order: 0; justify-self: center; text-align: center; width: min(30svh, 68vw); }
+  .device-desc { font-size: 16px; }
+
+  .parts-head { margin-bottom: 32px; }
 
   .more-grid { grid-template-columns: 1fr; gap: 44px; }
 
@@ -511,9 +566,6 @@ a { color: inherit; }
 
   .scroll-cue { left: 24px; bottom: 26px; }
 
-  .part-strip { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-}
-
-@media (max-width: 460px) {
-  .part-strip { grid-template-columns: repeat(2, 1fr); }
+  .part-strip { gap: 10px; }
+  .part figcaption { font-size: 14px; }
 }

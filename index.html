@@ -31,28 +31,22 @@
 
 <nav class="chapters" aria-label="Chapters">
   <a href="#intro" data-chapter="intro">Intro</a>
-  <a href="#machines" data-chapter="machines">The machines</a>
+  <!-- device chapters injected by /src/main.js from devices.json -->
   <a href="#more" data-chapter="more">More</a>
 </nav>
 
 <main>
   <section class="chapter chapter-intro" id="intro" aria-label="Intro">
-    <div class="intro-grid">
-      <div class="intro-copy">
-        <h1 id="headline">Every machine, taken apart.</h1>
-        <p class="lede">
-          Interactive anatomy studies of fusion devices, built for students.
-          Open a machine, turn it like a turntable, take it apart, inspect every
-          component and read where each number comes from.
-        </p>
-        <div class="intro-actions">
-          <a class="open" href="#machines">Explore the machines</a>
-        </div>
+    <div class="intro-copy">
+      <h1 id="headline">Every machine, taken apart.</h1>
+      <p class="lede">
+        Interactive anatomy studies of fusion devices, built for students.
+        Open a machine, turn it like a turntable, take it apart, inspect every
+        component and read where each number comes from.
+      </p>
+      <div class="intro-actions">
+        <a class="open" href="#machines">Explore the machines</a>
       </div>
-      <figure class="intro-media">
-        <img src="/devices/spm1/thumbs/light/vessel.webp" alt="Render of the MinimaK SPM1's vacuum vessel" width="512" height="512">
-        <figcaption>MinimaK SPM1 — the first machine</figcaption>
-      </figure>
     </div>
     <div class="scroll-cue" aria-hidden="true">
       <span>Scroll</span>
@@ -60,14 +54,9 @@
     </div>
   </section>
 
-  <section class="chapter chapter-machines" id="machines" aria-label="The machines">
-    <div class="machine-head reveal">
-      <h2>The machines</h2>
-      <p class="machine-sub">Each one lives in its own repository; the newest published build carries every machine below.</p>
-    </div>
-    <div class="machine-list">
-      <!-- Device chapters rendered by /src/main.js from devices.json -->
-    </div>
+  <section id="machines" aria-label="The machines">
+    <!-- Device scenes rendered by /src/main.js from devices.json:
+         one hero screen per machine, one "take it apart" screen for its parts -->
   </section>
 
   <section class="chapter chapter-more" id="more" aria-label="More machines are coming">

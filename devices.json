@@ -10,6 +10,7 @@
       "entry": "index.html",
       "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore"],
       "thumb": "/devices/spm1/thumbs/light/vessel.webp",
+      "thumbLabel": "The vacuum vessel",
       "gallery": [
         { "file": "tf", "label": "Toroidal-field coils" },
         { "file": "solenoid", "label": "Central solenoid" },
