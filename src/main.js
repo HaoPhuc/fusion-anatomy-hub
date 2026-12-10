@@ -1,7 +1,7 @@
 // Builds the directory: one full-screen scene per device (the machine, its
-// render big and central, copy beside it) plus a "take it apart" scene for its
-// parts, the chapter nav items, the split-letter headline, and the plasma
-// stage. devices.json is the single source of truth.
+// render big and central, a brief beside it), the chapter nav items, the
+// split-letter headline, and the plasma stage. devices.json is the single
+// source of truth.
 
 import devices from '../devices.json';
 import { mountPlasma } from './plasma.js';
@@ -15,7 +15,7 @@ const nav = document.querySelector('.chapters');
 const moreLink = nav?.querySelector('a[href="#more"]');
 
 // The plasma drifts behind each scene; one stage per chapter, filled in below.
-const stages = [{ id: 'intro', x: 0.62, y: 0.5, scale: 1.0, alpha: 1 }];
+const stages = [{ id: 'intro', x: 0.62, y: 0.5, scale: 1.15, alpha: 1 }];
 
 for (const device of devices.devices) {
   const entry = device.entry ?? 'index.html';
@@ -44,53 +44,17 @@ for (const device of devices.devices) {
         </div>
       </div>
       <figure class="machine-hero reveal">
-        <img src="${device.thumb}" alt="Render of the ${device.name}'s ${thumbLabel.toLowerCase()}" width="512" height="512">
+        <img src="${device.thumb}" alt="Render of ${device.name} — ${thumbLabel.toLowerCase()}" width="512" height="512">
         <figcaption>${thumbLabel}</figcaption>
       </figure>
     </div>
   `;
   scenes.append(hero);
-  stages.push({ id: device.id, x: 0.24, y: 0.56, scale: 0.6, alpha: 0.5 });
+  stages.push({ id: device.id, x: 0.24, y: 0.56, scale: 0.72, alpha: 0.85 });
 
-  // The parts scene: every rendered component, one fitted strip.
-  if (device.gallery?.length) {
-    const parts = document.createElement('article');
-    parts.className = 'chapter scene-parts';
-    parts.id = `${device.id}-parts`;
-    parts.setAttribute('aria-label', `Take the ${device.name} apart`);
-    parts.innerHTML = `
-      <div class="parts-head reveal">
-        <h2>Take the ${device.name} apart</h2>
-        <p class="parts-sub">
-          Every component rendered on its own — in the full anatomy you isolate
-          each one, turn it, and read where its numbers come from.
-        </p>
-      </div>
-      <div class="part-strip reveal">
-        ${device.gallery
-          .map(
-            (part) => `
-        <figure class="part">
-          <img src="/devices/${device.id}/thumbs/light/${part.file}.webp" alt="Render of the ${device.name}'s ${part.label.toLowerCase()}" width="512" height="512" loading="lazy">
-          <figcaption>${part.label}</figcaption>
-        </figure>`
-          )
-          .join('')}
-      </div>
-    `;
-    scenes.append(parts);
-    stages.push({ id: parts.id, x: 0.74, y: 0.28, scale: 0.55, alpha: 0.3 });
-
-    // Nav: the machine by name, its parts scene after it.
-    if (nav) {
-      const shortName = device.name.replace(/^\S+\s+/, '');
-      const manyDevices = devices.devices.length > 1;
-      const partsLabel = manyDevices ? `${shortName} parts` : 'Take it apart';
-      moreLink?.before(
-        el(`<a href="#${device.id}" data-chapter="${device.id}">${device.name}</a>`),
-        el(`<a href="#${parts.id}" data-chapter="${parts.id}">${partsLabel}</a>`)
-      );
-    }
+  // Nav: the machine by name.
+  if (nav) {
+    moreLink?.before(el(`<a href="#${device.id}" data-chapter="${device.id}">${device.name}</a>`));
   }
 }
 
@@ -100,7 +64,7 @@ function el(html) {
   return t.content.firstChild;
 }
 
-stages.push({ id: 'more', x: 0.72, y: 0.3, scale: 0.7, alpha: 0.28 });
+stages.push({ id: 'more', x: 0.72, y: 0.3, scale: 0.85, alpha: 0.5 });
 
 // ---------- plasma: one stage per chapter ----------
 

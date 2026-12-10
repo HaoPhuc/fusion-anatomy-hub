@@ -40,7 +40,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   background:
     radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 196, 0.5), transparent 62%), /* taste-skill-ignore: nebula field, the site backdrop art */
     radial-gradient(900px 620px at 92% 4%, rgba(96, 32, 158, 0.42), transparent 65%), /* taste-skill-ignore: nebula field */
@@ -48,15 +48,26 @@ body::before {
     linear-gradient(158deg, #1d0c3c 0%, #150829 52%, #180a30 100%); /* taste-skill-ignore: nebula ground */
 }
 
-/* The plasma travels behind every chapter. */
+/* The plasma travels behind every chapter, drawn soft in the canvas itself;
+   a sheen above it reads as the sheet of glass that draws the colour out,
+   like the reference's backdrop. */
 .plasma-stage {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   width: 100vw;
   height: 100vh;
   height: 100svh;
-  filter: blur(11px) saturate(1.35);
+  filter: blur(12px) saturate(1.55) brightness(1.12);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(168deg, rgba(247, 243, 255, 0.14) 0%, rgba(247, 243, 255, 0.04) 36%, rgba(247, 243, 255, 0.09) 100%); /* taste-skill-ignore: the glass sheet's sheen over the plasma */
 }
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
@@ -284,8 +295,8 @@ a { color: inherit; }
   order: -1;
   margin: 0;
   justify-self: start;
-  /* the render takes just under half the screen height */
-  width: min(46svh, 500px);
+  /* the render takes half the screen height */
+  width: min(50svh, 540px);
 }
 
 .machine-hero img {
@@ -294,6 +305,7 @@ a { color: inherit; }
   height: auto;
   aspect-ratio: 1;
   border-radius: 14px;
+  filter: brightness(1.14) saturate(1.06);
 }
 
 .machine-hero figcaption {
@@ -343,70 +355,10 @@ a { color: inherit; }
 }
 .device-link:hover { color: #fff; }
 
-/* ---------- the parts scene: every component, one fitted strip ---------- */
-
-.scene-parts { max-width: 1200px; }
-
-.parts-head {
-  max-width: 760px;
-  margin-bottom: 48px;
-}
-
-.parts-head h2 {
-  margin: 0;
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 800;
-  font-variation-settings: "wdth" 104;
-}
-
-.parts-sub {
-  margin: 16px 0 0;
-  color: var(--muted);
-  max-width: 58ch;
-}
-
-.part-strip {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
-}
-
-.part { margin: 0; text-align: center; }
-
-/* the thumbs never grow past a quarter of the screen height, so the
-   scene always fits inside one viewport */
-.part img {
-  display: block;
-  width: 100%;
-  max-width: min(100%, 24svh);
-  height: auto;
-  aspect-ratio: 1;
-  margin: 0 auto;
-  border-radius: 10px;
-  transition: transform 0.2s ease;
-}
-.part:hover img { transform: translateY(-4px); }
-
-.part figcaption {
-  margin: 10px auto 0;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--muted);
-  max-width: 22ch;
-}
-
-@media (max-width: 1100px) {
-  .scene-parts { max-width: 980px; }
-  .part-strip { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-}
-
 /* while the floating chapter panel is visible it owns ~200px at the right
-   edge; the machine and parts scenes never slide under it */
+   edge; the machine scenes never slide under it */
 @media (min-width: 1251px) {
-  .scene-machine,
-  .scene-parts { max-width: min(1040px, calc(100vw - 400px)); }
+  .scene-machine { max-width: min(1040px, calc(100vw - 400px)); }
 }
 
 /* ---------- more chapter: statement, links, close ---------- */
@@ -517,30 +469,17 @@ a { color: inherit; }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* devices arrive only when their chapter is reached */
+  /* scenes arrive only when they are reached */
   .js .reveal {
     opacity: 0;
     transform: translateY(34px);
     transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .js .reveal.in { opacity: 1; transform: translateY(0); }
-
-  .js .reveal .part {
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .js .reveal.in .part { opacity: 1; transform: translateY(0); }
-  .js .reveal.in .part:nth-child(1) { transition-delay: 0.12s; }
-  .js .reveal.in .part:nth-child(2) { transition-delay: 0.18s; }
-  .js .reveal.in .part:nth-child(3) { transition-delay: 0.24s; }
-  .js .reveal.in .part:nth-child(4) { transition-delay: 0.3s; }
-  .js .reveal.in .part:nth-child(5) { transition-delay: 0.36s; }
-  .js .reveal.in .part:nth-child(6) { transition-delay: 0.42s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal, .js .reveal .part, .word .ch { opacity: 1; transform: none; }
+  .js .reveal, .word .ch { opacity: 1; transform: none; }
 }
 
 /* ---------- phone ---------- */
@@ -565,7 +504,4 @@ a { color: inherit; }
   .brand-mark { width: 22px; height: 22px; }
 
   .scroll-cue { left: 24px; bottom: 26px; }
-
-  .part-strip { gap: 10px; }
-  .part figcaption { font-size: 14px; }
 }

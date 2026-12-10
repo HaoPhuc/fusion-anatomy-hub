@@ -87,7 +87,8 @@ export function mountPlasma(canvas, stages) {
 
     ctx.globalCompositeOperation = 'lighter';
 
-    // main arms: hot cyan core-side, violet to magenta outside
+    // main arms: hot cyan core-side, violet to magenta outside — drawn large
+    // and soft, so the stage reads as diffused plasma even before the CSS blur
     const arms = 5, steps = 34;
     for (let arm = 0; arm < arms; arm++) {
       const a0 = (arm / arms) * Math.PI * 2;
@@ -101,7 +102,7 @@ export function mountPlasma(canvas, stages) {
         const hot = u < 0.24;
         const hue = hot ? 184 : 262 + 48 * Math.sin(u * 2.4 + t * 0.7);
         const light = hot ? 74 : 60 - 12 * u;
-        blob(x, y, R * (0.045 + 0.15 * u), hue, hot ? 92 : 80, light, (1 - u * 0.72) * 0.4 * flick);
+        blob(x, y, R * (0.1 + 0.3 * u), hue, hot ? 92 : 80, light, (1 - u * 0.72) * 0.2 * flick);
       }
     }
 
@@ -115,7 +116,7 @@ export function mountPlasma(canvas, stages) {
         const r = R * (0.3 + 0.68 * u);
         const x = cx + Math.cos(ang) * r;
         const y = cy + Math.sin(ang) * r * 0.84;
-        blob(x, y, R * 0.045, u < 0.3 ? 182 : 300, 90, 72, 0.16 * (1 - u));
+        blob(x, y, R * 0.085, u < 0.3 ? 182 : 300, 90, 72, 0.09 * (1 - u));
       }
     }
 
@@ -124,7 +125,7 @@ export function mountPlasma(canvas, stages) {
       const ang = sp.a + t * sp.sp;
       const x = cx + Math.cos(ang) * R * sp.r;
       const y = cy + Math.sin(ang) * R * sp.r * 0.84;
-      blob(x, y, R * sp.size, sp.hue, 90, 80, 0.5);
+      blob(x, y, R * sp.size * 1.9, sp.hue, 90, 80, 0.28);
     }
 
     // the hot ring where plasma meets the core (breathes)
