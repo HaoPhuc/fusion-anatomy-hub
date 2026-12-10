@@ -452,8 +452,8 @@
   .isomore > .step::before { content: 'Piece'; flex: 1 1 auto; font-size: 13px; color: var(--muted); }
   .isomore > .step button:first-child { border-radius: 2px 0 0 2px; }
   .view.compact-iso .triad { top: var(--bar-b, 64px); width: 56px; height: 56px; }
-  /* The model's own labels, drawn only while the view is still: the leader line from a sheet to its sub-part, the trail
-     of a sub-part taken off, and the callouts on a part taken apart. Each line has a band of the card under it, so it
+  /* The model's own labels, drawn only while the view is still: the leader line from a sheet to its sub-part and the
+     callouts on a part taken apart. Each line has a band of the card under it, so it
      reads on any surface. */
   .overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
   .overlay .halo { fill: none; stroke: var(--card); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
@@ -461,14 +461,11 @@
   .overlay .stub { stroke-width: 1.5; }
   .overlay .dot { fill: var(--sel); stroke: var(--card); stroke-width: 2; }
   .overlay text { font: 600 12px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
-  /* The trail of a sub-part taken off its piece: dashed, from a hollow ring where it sits. */
-  .overlay .trail .line { stroke-dasharray: 2 4; stroke-width: 1.75; }
   /* A ring's star order, numbered on the heads; a number whose head is hidden is drawn faint. And a sample bolt's sizes. */
   .overlay text.star { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; }
   .overlay text.star.behind { opacity: 0.45; }
   .overlay .dim .line { stroke-width: 1.25; }
   .overlay text.dim { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .overlay .home { fill: var(--card); stroke: var(--sel); stroke-width: 2; }
   .callouts { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .callout {
     position: absolute; pointer-events: auto; cursor: pointer; padding: 2px 6px; border-radius: 6px; white-space: normal; overflow-wrap: anywhere;
@@ -2925,9 +2922,8 @@ function refreshLit() {
     const ids = DOCS.PARTS.filter((p) => p.group === g.dataset.group).map((p) => p.id);
     g.querySelector('.tg-head .eye').setAttribute('aria-pressed', ids.every((id) => hidden.has(id)) ? 'false' : 'true');
   }
-  // The leader line follows the sheet under the pointer or focus, the trail the sub-part under the pointer; the
-  // callouts light with their sub-part.
-  if (leaderKey() !== ov.leader || trailKey() !== ov.trail) ov.dirty = true;
+  // The leader line follows the sheet under the pointer or focus; the callouts light with their sub-part.
+  if (leaderKey() !== ov.leader) ov.dirty = true;
   syncCallouts();
   applyLook();
   dirty = true;
@@ -4468,7 +4464,7 @@ function screenBoxOf(box) {
   return r;
 }
 
-// ---------- The overlay: the leader line, the trail and the callouts ----------
+// ---------- The overlay: the leader line and the callouts ----------
 // Drawn on the model only while the view is still (D5): hidden as soon as the camera or a part moves, and laid out again
 // once both have stopped, so nothing slides about while you read it. Each line has a band of the card under it, so it
 // reads on any surface and in every theme.
@@ -4581,47 +4577,11 @@ function layoutOverlay() {
   // for those the glass hides it too. (A bolt head's number behind glass still counts as seen.)
   const plain = solids.filter((m) => { const pc = m.userData.piece; return pc && pc.visible && !pc.userData.ghost && !m.userData.dimmed && (m.userData.tone !== 'glass' || m.visible); });
   const lead = drawLeader(free, plain);
-  drawTrail(free, plain);
   drawStars(occ);
   drawDims(free, occ);
   drawCallouts(free, plain, lead);
   showTurn(turnOffered());
   ov.shown = true;
-}
-// The one trail: where the sub-part under the pointer (or its Made of row), else the one the leader line ends on, sits on
-// its piece, and the way it came off when the piece was taken apart. Never one per bolt.
-function trailSub() {
-  if (iso.joint && !iso.show) { const g = stepNow(); return g.length === 1 && g[0].pc !== iso.joint.gasket ? g[0] : null; }
-  if (!iso.part || !iso.apart || iso.show) return null;
-  const list = piecesOf.get(iso.part) || [];
-  const pc = iso.focus || (list.length === 1 ? list[0] : null);
-  if (!pc) return null;
-  const m = state.hoverMesh;
-  if (m?.userData.piece === pc && m.userData.sub) return { pc, sub: m.userData.sub };
-  if (state.hoverSub && subMeshes(pc, state.hoverSub).length) return { pc, sub: state.hoverSub };
-  if (iso.step && stepSubs().length) return { pc, sub: stepSubs()[0] };
-  const x = leaderSheet();
-  return x && x.part === iso.part && subMeshes(pc, x.sub).length ? { pc, sub: x.sub } : null;
-}
-const trailKey = () => { const t = trailSub(); return t ? `${t.pc.id}|${t.sub}` : ''; };
-// It runs between two points of the sub-part itself, not the middles of its boxes: a ring's middle is its empty hole.
-// The point is the one in sight nearest where the sub-part sat; the move is a straight slide, so on this orthographic
-// view every point of it moved by the same step on screen.
-function drawTrail(free, occ) {
-  ov.trail = trailKey();
-  const t = trailSub();
-  if (!t) return;
-  const now = screenRect(boxOfSub(t.pc, t.sub)), home = screenRect(boxOfSub(t.pc, t.sub, 0));
-  const c = { x: (now.x0 + now.x1) / 2, y: (now.y0 + now.y1) / 2 }, h = { x: (home.x0 + home.x1) / 2, y: (home.y0 + home.y1) / 2 };
-  if (Math.hypot(c.x - h.x, c.y - h.y) < 10) return;
-  const a = anchorOf(t.pc, t.sub, h, occ);
-  if (!a) return;
-  const was = { x: a.x - (c.x - h.x), y: a.y - (c.y - h.y) };
-  if (!inRect(was, free)) return;
-  const g = svgEl('g', {}, 'trail');
-  line(g, was, a);
-  g.append(svgEl('circle', { cx: was.x, cy: was.y, r: 4 }, 'home'));
-  ov.svg.append(g);
 }
 // Where one of a ring is, in the world: a point at height `y` on its own axis (its head's top, its tip...).
 const ringM = new THREE.Matrix4();

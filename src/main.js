@@ -1,7 +1,11 @@
 // Renders one row per device from devices.json (the single source of truth:
-// the same file drives the build-time sync in scripts/sync-devices.mjs).
+// the same file drives the build-time sync in scripts/sync-devices.mjs),
+// mounts the plasma swirl, and reveals sections as they are scrolled into view.
 
 import devices from '../devices.json';
+import { mountPlasma } from './plasma.js';
+
+mountPlasma(document.getElementById('plasma'));
 
 const root = document.querySelector('.machines');
 
@@ -45,7 +49,8 @@ for (const device of devices.devices) {
   root.append(row);
 }
 
-// Reveal each section once as it enters, rising 24px.
+// Reveal each section only as it is scrolled into view (deep margin so the
+// machines genuinely arrive on the first scroll, not on load).
 const revealables = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
   const seen = new IntersectionObserver(
@@ -57,7 +62,7 @@ if ('IntersectionObserver' in window) {
         }
       }
     },
-    { rootMargin: '0px 0px -12% 0px' }
+    { rootMargin: '0px 0px -32% 0px' }
   );
   revealables.forEach((el) => seen.observe(el));
 } else {

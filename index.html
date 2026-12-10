@@ -13,15 +13,23 @@
 </head>
 <body>
 <a class="skip" href="#machines">Skip to the machines</a>
+
 <header class="top rise">
-  <div class="brand">Fusion Anatomy</div>
   <nav class="top-nav" aria-label="Site">
+    <a class="active" href="#machines">Machines</a>
     <a href="https://github.com/HaoPhuc/fusion-anatomy-hub">GitHub</a>
   </nav>
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="12" ry="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <ellipse cx="16" cy="16" rx="4.6" ry="2.3" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+    </svg>
+    Fusion Anatomy
+  </div>
 </header>
 
 <main class="page">
-  <section class="intro">
+  <section class="intro" id="top">
     <div class="intro-copy">
       <h1 class="rise">Every machine, taken apart.</h1>
       <p class="lede rise">
@@ -29,9 +37,12 @@
         Open a machine, turn it like a turntable, take it apart, inspect every
         component and read where each number comes from.
       </p>
+      <div class="intro-actions rise">
+        <a class="open" href="#machines">Explore the machines</a>
+      </div>
     </div>
-    <figure class="intro-media rise">
-      <img src="/devices/spm1/thumbs/light/vessel.webp" alt="Render of the MinimaK SPM1's vacuum vessel" width="512" height="512">
+    <figure class="intro-media rise" aria-hidden="true">
+      <canvas class="plasma" id="plasma"></canvas>
     </figure>
   </section>
 
