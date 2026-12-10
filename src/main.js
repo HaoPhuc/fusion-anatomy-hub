@@ -15,7 +15,7 @@ const nav = document.querySelector('.chapters');
 const moreLink = nav?.querySelector('a[href="#more"]');
 
 // The plasma drifts behind each scene; one stage per chapter, filled in below.
-const stages = [{ id: 'intro', x: 0.62, y: 0.5, scale: 1.15, alpha: 1 }];
+const stages = [{ id: 'intro', x: 0.72, y: 0.52, scale: 1.05, alpha: 1 }];
 
 for (const device of devices.devices) {
   const entry = device.entry ?? 'index.html';

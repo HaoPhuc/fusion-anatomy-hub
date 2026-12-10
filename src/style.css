@@ -42,10 +42,10 @@ body::before {
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 196, 0.5), transparent 62%), /* taste-skill-ignore: nebula field, the site backdrop art */
-    radial-gradient(900px 620px at 92% 4%, rgba(96, 32, 158, 0.42), transparent 65%), /* taste-skill-ignore: nebula field */
-    radial-gradient(1300px 900px at 55% 118%, rgba(56, 14, 112, 0.55), transparent 72%), /* taste-skill-ignore: nebula field */
-    linear-gradient(158deg, #1d0c3c 0%, #150829 52%, #180a30 100%); /* taste-skill-ignore: nebula ground */
+    radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 220, 0.5), transparent 62%), /* taste-skill-ignore: nebula field, the site backdrop art */
+    radial-gradient(900px 620px at 92% 4%, rgba(88, 40, 200, 0.46), transparent 65%), /* taste-skill-ignore: nebula field */
+    radial-gradient(1300px 900px at 55% 118%, rgba(64, 22, 150, 0.55), transparent 72%), /* taste-skill-ignore: nebula field */
+    linear-gradient(158deg, #221052 0%, #170a38 52%, #1c0c44 100%); /* taste-skill-ignore: nebula ground */
 }
 
 /* The plasma travels behind every chapter, drawn soft in the canvas itself;

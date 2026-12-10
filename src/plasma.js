@@ -77,18 +77,17 @@ export function mountPlasma(canvas, stages) {
     ctx.clearRect(0, 0, w, h);
     ctx.globalAlpha = s.alpha;
 
-    // ambient field
+    // ambient field: a bluer, brighter halo so the wisps sit on colour, not void
     let g = ctx.createRadialGradient(cx, cy, R * 0.12, cx, cy, R * 1.9);
-    g.addColorStop(0, 'hsla(266 74% 44% / 0.42)');
-    g.addColorStop(0.5, 'hsla(290 68% 36% / 0.22)');
-    g.addColorStop(1, 'hsla(290 60% 20% / 0)');
+    g.addColorStop(0, 'hsla(258 82% 52% / 0.5)');
+    g.addColorStop(0.5, 'hsla(288 70% 40% / 0.24)');
+    g.addColorStop(1, 'hsla(288 62% 22% / 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
     ctx.globalCompositeOperation = 'lighter';
 
-    // main arms: hot cyan core-side, violet to magenta outside — drawn large
-    // and soft, so the stage reads as diffused plasma even before the CSS blur
+    // main arms: white-cyan where they leave the core, pink to violet outside
     const arms = 5, steps = 34;
     for (let arm = 0; arm < arms; arm++) {
       const a0 = (arm / arms) * Math.PI * 2;
@@ -99,10 +98,9 @@ export function mountPlasma(canvas, stages) {
         const x = cx + Math.cos(ang) * r;
         const y = cy + Math.sin(ang) * r * 0.84;
         const flick = 0.8 + 0.2 * Math.sin(t * 2.6 + i * 1.9 + arm * 2.1);
-        const hot = u < 0.24;
-        const hue = hot ? 184 : 262 + 48 * Math.sin(u * 2.4 + t * 0.7);
-        const light = hot ? 74 : 60 - 12 * u;
-        blob(x, y, R * (0.1 + 0.3 * u), hue, hot ? 92 : 80, light, (1 - u * 0.72) * 0.2 * flick);
+        const hue = u < 0.12 ? 188 : u < 0.3 ? 320 : 262 + 48 * Math.sin(u * 2.4 + t * 0.7);
+        const light = u < 0.3 ? 78 - 8 * u : 60 - 12 * u;
+        blob(x, y, R * (0.1 + 0.3 * u), hue, u < 0.3 ? 95 : 80, light, (1 - u * 0.72) * 0.22 * flick);
       }
     }
 
@@ -128,25 +126,27 @@ export function mountPlasma(canvas, stages) {
       blob(x, y, R * sp.size * 1.9, sp.hue, 90, 80, 0.28);
     }
 
-    // the hot ring where plasma meets the core (breathes)
+    // the hot ring where the wisps meet the core (breathes)
     const ring = R * (0.42 + 0.028 * Math.sin(t * 1.4));
-    g = ctx.createRadialGradient(cx, cy, ring * 0.62, cx, cy, ring * 1.12);
+    g = ctx.createRadialGradient(cx, cy, ring * 0.55, cx, cy, ring * 1.12);
     g.addColorStop(0, 'hsla(0 0% 100% / 0)');
-    g.addColorStop(0.5, 'hsla(186 92% 84% / 0.65)');
-    g.addColorStop(0.78, 'hsla(268 88% 72% / 0.4)');
-    g.addColorStop(1, 'hsla(268 88% 62% / 0)');
+    g.addColorStop(0.45, 'hsla(186 95% 86% / 0.55)');
+    g.addColorStop(0.75, 'hsla(315 90% 74% / 0.4)');
+    g.addColorStop(1, 'hsla(315 90% 64% / 0)');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(cx, cy, ring * 1.12, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalCompositeOperation = 'source-over';
 
-    // the dark core
-    g = ctx.createRadialGradient(cx, cy, ring * 0.6, cx, cy, ring * 0.95);
-    g.addColorStop(0, 'hsla(260 45% 5% / 0.99)');
-    g.addColorStop(0.82, 'hsla(260 45% 5% / 0.92)');
-    g.addColorStop(1, 'hsla(260 45% 5% / 0)');
+    // the core: white-hot centre glowing out through cyan, violet, magenta
+    const core = R * (0.36 + 0.02 * Math.sin(t * 1.4));
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, core);
+    g.addColorStop(0, 'hsla(190 100% 97% / 0.95)');
+    g.addColorStop(0.16, 'hsla(188 96% 86% / 0.62)');
+    g.addColorStop(0.42, 'hsla(282 92% 74% / 0.34)');
+    g.addColorStop(1, 'hsla(300 90% 62% / 0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, ring * 0.95, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, core, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalAlpha = 1;
   }
