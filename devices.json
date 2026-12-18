@@ -8,7 +8,7 @@
       "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
       "ref": "main",
       "entry": "index.html",
-      "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore"],
+      "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore", ".arena", ".claude", "private"],
       "thumb": "/heroes/spm1.webp",
       "thumbLabel": "The whole machine, assembled",
       "links": [

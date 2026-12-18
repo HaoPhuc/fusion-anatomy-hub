@@ -8,21 +8,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 S, O = os.path.join(HERE, 'shots'), os.path.join(HERE, 'img')
 os.makedirs(O, exist_ok=True)
 
-FULL = ['first', 'run', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'greyscale', 'blueprint', 'install']
+FULL = ['first', 'run', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'greyscale', 'blueprint', 'hologram', 'install']
 PHONE = ['phone', 'phone-inspect', 'phone-more']
 CROPS = {
-    'bar': ('apart', 16, 48, 1264, 102),        # the Inspecting tab's tools, without the step's caption
-    'menu': ('views', 286, 112, 548, 395),      # the view buttons and the Views menu
-    'tooltip': ('hover', 570, 495, 930, 635),
-    'term': ('term', 886, 112, 1266, 376),
-    'controls': ('controls', 886, 112, 1266, 646),
-    'sources': ('sources', 886, 112, 1266, 383),
-    'triad': ('first', 1166, 113, 1264, 211),
-    'hero': ('first', 346, 203, 836, 720),      # the cover: the model alone, on the view's ground, as wide as the box
-    'select': ('select', 306, 242, 674, 464),    # the selected coils on the assembled machine
-    'selection-tools': ('select', 912, 112, 1266, 262),  # the Part tab's actions and heading
-    'example': ('example', 912, 112, 1266, 336),  # the worked viewport example on Overview
-    'joint': ('joint', 16, 112, 954, 765),       # the view only, without the panels
+    'bar': ('apart', 16, 71, 897, 190),         # the part's tools on the tool bar, without the step's caption
+    'menu': ('views', 572, 68, 898, 376),       # the view tools and the Views menu
+    'tooltip': ('hover', 420, 500, 790, 640),
+    'term': ('term', 916, 108, 1272, 245),
+    'controls': ('controls', 916, 108, 1272, 640),
+    'sources': ('sources', 916, 106, 1272, 345),
+    'triad': ('first', 808, 130, 900, 222),
+    'hero': ('first', 140, 185, 750, 752),      # the cover: the model with its three names, on the view's ground
+    'select': ('select', 140, 215, 750, 455),    # the selected coils on the assembled machine, named
+    'selection-tools': ('select', 916, 505, 1272, 595),  # the selected part's card, opened out
+    'example': ('example', 916, 340, 1272, 498),  # the worked viewport example in the components list
+    'joint': ('joint', 0, 195, 914, 800),        # the view only, under the tools
 }
 PHOTO = {'select', 'joint'}               # crops with much of the model in them go as JPEG
 
