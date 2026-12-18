@@ -1,147 +1,260 @@
-// Builds the directory: one full-screen scene per device (the machine, its
-// render big and central, a brief beside it), the chapter nav items, the
-// split-letter headline, and the plasma stage. devices.json is the single
-// source of truth.
+// Fusion Anatomy Hub: builds device showcase & upcoming directory from devices.json,
+// wires the interactive dissection scrubber & component specimen inspector, starts
+// scroll scenes via Stage, and manages reveal & contrast-aware navigation.
 
-import devices from '../devices.json';
-import { mountPlasma } from './plasma.js';
+import devicesData from '../devices.json';
+import './dissect.js';
 
-document.documentElement.classList.add('js');
-
-// ---------- device scenes, built before the plasma measures the page ----------
-
-const scenes = document.getElementById('machines');
-const nav = document.querySelector('.chapters');
-const moreLink = nav?.querySelector('a[href="#more"]');
-
-// The plasma drifts behind each scene; one stage per chapter, filled in below.
-const stages = [{ id: 'intro', x: 0.72, y: 0.52, scale: 1.05, alpha: 1 }];
-
-for (const device of devices.devices) {
-  const entry = device.entry ?? 'index.html';
-  const href = `/devices/${device.id}/${entry}`;
-  const links = (device.links ?? [])
-    .map((link) => `<a class="device-link" href="${link.href}">${link.label}</a>`)
-    .join('');
-
-  // The machine scene: the words first in the DOM, the render big beside
-  // them (placed at the left by the grid on wide screens).
-  const hero = document.createElement('article');
-  hero.className = 'chapter scene-machine';
-  hero.id = device.id;
-  hero.setAttribute('aria-label', device.name);
-
-  const thumbLabel = device.thumbLabel ?? '';
-  hero.innerHTML = `
-    <div class="machine-grid">
-      <div class="machine-copy reveal">
-        <h2 class="device-name">${device.name}</h2>
-        <p class="device-kind">${device.kind}</p>
-        <p class="device-desc">${device.description}</p>
-        <div class="device-actions">
-          <a class="open" href="${href}">Open the ${device.name} anatomy</a>
-          ${links}
-        </div>
-      </div>
-      <figure class="machine-hero reveal">
-        <img src="${device.thumb}" alt="Render of ${device.name} — ${thumbLabel.toLowerCase()}" width="512" height="512">
-        <figcaption>${thumbLabel}</figcaption>
-      </figure>
-    </div>
-  `;
-  scenes.append(hero);
-  stages.push({ id: device.id, x: 0.24, y: 0.56, scale: 0.72, alpha: 0.85 });
-
-  // Nav: the machine by name.
-  if (nav) {
-    moreLink?.before(el(`<a href="#${device.id}" data-chapter="${device.id}">${device.name}</a>`));
-  }
-}
-
-function el(html) {
-  const t = document.createElement('template');
-  t.innerHTML = html.trim();
-  return t.content.firstChild;
-}
-
-stages.push({ id: 'more', x: 0.72, y: 0.3, scale: 0.85, alpha: 0.5 });
-
-// ---------- plasma: one stage per chapter ----------
-
-mountPlasma(document.getElementById('plasma'), stages);
-
-// ---------- headline: letters rise like the reference's ----------
-
-const h1 = document.getElementById('headline');
-if (h1) {
-  const text = h1.textContent.trim();
-  h1.setAttribute('aria-label', text);
-  h1.textContent = '';
-  let i = 0;
-  for (const word of text.split(' ')) {
-    const w = document.createElement('span');
-    w.className = 'word';
-    w.setAttribute('aria-hidden', 'true');
-    for (const ch of word) {
-      const c = document.createElement('span');
-      c.className = 'ch';
-      c.textContent = ch;
-      c.style.transitionDelay = `${0.15 + i * 0.026}s`;
-      w.append(c);
-      i++;
-    }
-    h1.append(w, ' ');
-  }
-  requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.add('in')));
-}
-
-// ---------- chapter tabs track the scroll; scenes reveal on arrival ----------
-
-const tabs = new Map(
-  [...document.querySelectorAll('.chapters a')].map((a) => [a.hash.slice(1), a])
-);
-
-const setActive = (id) => {
-  tabs.forEach((a, key) => a.classList.toggle('active', key === id));
+const SPECIMENS = {
+  tf: {
+    name: 'Toroidal field coils',
+    summary: 'Eight copper-wound D-profile magnets mounted around the four torus quarters to confine the plasma ring.',
+    rows: [
+      ['Count', '8 coils'],
+      ['Turns per coil', '50 turns (6 mm cable)'],
+      ['Field', '0.025 T CW · 0.1 T pulsed'],
+      ['Continuous current', '40 A per coil'],
+    ],
+    source: 'Published in S1, S2 & S4 (minitmak.com · webinar 2025)',
+  },
+  viewport: {
+    name: 'DN100CF Viewports',
+    summary: 'Kodial borosilicate glass windows sealed into stainless ConFlat flanges for optical access, webcam tracking, and spectroscopy.',
+    rows: [
+      ['Clear view', '90.0 mm (DN100CF)'],
+      ['Glass thickness', '6.0 mm Kodial glass'],
+      ['Flange OD', '152.4 mm · 16 bolts'],
+      ['Wrench / spanner', '13 mm (M8)'],
+    ],
+    source: 'Reference dimensions S9 & S10 (MBE · Kurt J. Lesker)',
+  },
+  gaskets: {
+    name: 'OFHC Copper gaskets',
+    summary: 'Single-use oxygen-free high-conductivity copper rings compressed between opposing ConFlat knife edges for an all-metal UHV seal.',
+    rows: [
+      ['Vessel flange', 'DN160CF · 20 bolts'],
+      ['Leak tested to', '10⁻⁹ mbar (UHV)'],
+      ['Tightening order', 'ASME PCC-1 star sequence'],
+      ['Torque / grade', 'Awaiting owner data'],
+    ],
+    source: 'Reference joints S6 & S9 (Wikipedia · MBE · joints.js)',
+  },
+  pump: {
+    name: 'Rotary vane pump',
+    summary: 'Roughing pump seated on the lower stand frame, connected to the right lateral port via a flexible stainless bellows line.',
+    rows: [
+      ['Line coupling', 'KF40 quick-clamp'],
+      ['O-ring size', 'AS568-326 (KF40)'],
+      ['Gauge flange', 'KF16 (AS568-314)'],
+      ['Working gas', 'Nitrogen (N₂) or Helium'],
+    ],
+    source: 'Published in S4 & S6 (webinar 2025 · vacuum flange notes)',
+  },
 };
 
-const chapters = document.querySelectorAll('.chapter');
-if ('IntersectionObserver' in window) {
-  const tabbed = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-    },
-    { threshold: 0.55 }
-  );
-  chapters.forEach((s) => tabbed.observe(s));
+// ---------- Hero masked-line load entrance ----------
+const hero = document.getElementById('overview');
+const title = document.getElementById('heroTitle');
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    title?.classList.add('in');
+    hero?.classList.add('in');
+  });
+});
 
-  // scenes stay invisible until they are reached
-  const revealed = new IntersectionObserver(
+// Scroll cue fade once visitor scrolls.
+const scrollNote = document.getElementById('scrollNote');
+if (scrollNote) {
+  const onScroll = () => {
+    if (window.scrollY > 56) {
+      scrollNote.classList.add('gone');
+      window.removeEventListener('scroll', onScroll);
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// ---------- Interactive Hardware Scrubber & Specimen Inspector ----------
+const primaryDevice = devicesData.devices[0];
+const benchStates = primaryDevice?.views ? Object.values(primaryDevice.views) : [];
+const benchImg = document.getElementById('benchImg');
+const stateLabel = document.getElementById('stateLabel');
+const benchCaption = document.getElementById('benchCaption');
+const stateScrubber = document.getElementById('stateScrubber');
+const benchTabs = [...document.querySelectorAll('[data-bench-idx]')];
+
+function setBenchState(idx) {
+  const item = benchStates[idx];
+  if (!item) return;
+  if (benchImg) {
+    benchImg.src = item.src;
+    benchImg.alt = `${primaryDevice.name} (${item.label})`;
+  }
+  if (stateLabel) stateLabel.textContent = item.label;
+  if (benchCaption) benchCaption.textContent = item.caption;
+  if (stateScrubber && Number(stateScrubber.value) !== idx) stateScrubber.value = String(idx);
+  benchTabs.forEach((b, i) => b.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
+}
+
+if (benchStates.length) {
+  setBenchState(0);
+  stateScrubber?.addEventListener('input', (e) => setBenchState(Number(e.target.value)));
+  benchTabs.forEach((btn) => {
+    btn.addEventListener('click', () => setBenchState(Number(btn.dataset.benchIdx)));
+  });
+}
+
+const specTabs = [...document.querySelectorAll('[data-spec-id]')];
+function setSpecimen(id) {
+  const item = SPECIMENS[id];
+  if (!item) return;
+  document.getElementById('specName').textContent = item.name;
+  document.getElementById('specSummary').textContent = item.summary;
+  document.getElementById('specSource').textContent = item.source;
+  const rows = document.getElementById('specRows');
+  rows.replaceChildren();
+  for (const [label, val] of item.rows) {
+    const div = document.createElement('div');
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    dd.textContent = val;
+    div.append(dt, dd);
+    rows.append(div);
+  }
+  specTabs.forEach((b) => b.setAttribute('aria-selected', b.dataset.specId === id ? 'true' : 'false'));
+}
+
+setSpecimen('tf');
+specTabs.forEach((btn) => btn.addEventListener('click', () => setSpecimen(btn.dataset.specId)));
+
+// ---------- Device Showcase from devices.json ----------
+const showcase = document.getElementById('deviceShowcase');
+for (const device of devicesData.devices) {
+  const entry = device.entry ?? 'index.html';
+  const href = `/devices/${device.id}/${entry}`;
+  const views = device.views ? Object.entries(device.views) : [];
+  const viewEntries = views.map(([key, v], i) => ({ key, ...v, idx: i }));
+
+  const card = document.createElement('article');
+  card.className = 'device-stage-card reveal';
+  card.id = device.id;
+
+  const specsHtml = (device.specs ?? [])
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
+    .join('');
+
+  const linksHtml = (device.links ?? [])
+    .map((l) => `<a class="link-plain" href="${l.href}">${l.label}</a>`)
+    .join('');
+
+  const viewTabsHtml = viewEntries
+    .map((v, i) => `<button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-view-idx="${i}">${v.label}</button>`)
+    .join('');
+
+  const initialView = viewEntries[0] || { src: device.thumb, caption: device.thumbLabel ?? '' };
+
+  card.innerHTML = `
+    <figure class="device-stage-visual">
+      <img src="${initialView.src}" alt="${device.name} (${initialView.label || 'hardware view'})" width="1100" height="1100" loading="lazy">
+      <figcaption>${initialView.caption}</figcaption>
+      ${viewEntries.length ? `<div class="device-view-tabs" role="tablist" aria-label="${device.name} views">${viewTabsHtml}</div>` : ''}
+    </figure>
+    <div class="device-stage-copy">
+      <h3>${device.name}</h3>
+      <p class="device-kind">${device.kind}</p>
+      <p class="device-desc">${device.description}</p>
+      ${specsHtml ? `<dl class="device-specs">${specsHtml}</dl>` : ''}
+      <div class="device-actions">
+        <a class="btn-primary" href="${href}">Open ${device.name} anatomy</a>
+        ${linksHtml}
+      </div>
+    </div>
+  `;
+
+  if (viewEntries.length) {
+    const imgEl = card.querySelector('img');
+    const capEl = card.querySelector('figcaption');
+    const btns = [...card.querySelectorAll('[data-view-idx]')];
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const chosen = viewEntries[Number(b.dataset.viewIdx)];
+        if (!chosen) return;
+        imgEl.src = chosen.src;
+        imgEl.alt = `${device.name} (${chosen.label})`;
+        capEl.textContent = chosen.caption;
+        btns.forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+      });
+    });
+  }
+
+  showcase?.append(card);
+}
+
+// ---------- Upcoming Devices List ----------
+const upcomingList = document.getElementById('upcomingList');
+for (const item of devicesData.upcoming ?? []) {
+  const el = document.createElement('article');
+  el.className = 'upcoming-item';
+  el.innerHTML = `
+    <h3>${item.name}</h3>
+    <p class="upcoming-kind">${item.kind} · ${item.status}</p>
+    <p>${item.note}</p>
+  `;
+  upcomingList?.append(el);
+}
+
+// ---------- Scroll Scenes, Reveals & Contrast-Aware Topbar ----------
+if (window.Stage) {
+  window.Stage.smooth({ lerp: 0.12 });
+  window.Stage.init();
+}
+
+const revealEls = [...document.querySelectorAll('.reveal')];
+if ('IntersectionObserver' in window) {
+  const obs = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           entry.target.classList.add('in');
-          revealed.unobserve(entry.target);
+          obs.unobserve(entry.target);
         }
       }
     },
-    { rootMargin: '0px 0px -20% 0px' }
+    { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
   );
-  document.querySelectorAll('.reveal').forEach((el2) => revealed.observe(el2));
+  revealEls.forEach((el) => obs.observe(el));
 } else {
-  setActive('intro');
-  document.querySelectorAll('.reveal').forEach((el2) => el2.classList.add('in'));
+  revealEls.forEach((el) => el.classList.add('in'));
 }
 
-// ---------- the scroll cue retires after the first scroll ----------
+// Flip topbar ground over light sections and highlight active chapter link.
+const topbar = document.getElementById('topbar');
+const navLinks = [...document.querySelectorAll('.nav-links a')];
+const sections = ['overview', 'dissect', 'capabilities', 'devices', 'credits']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
 
-const cue = document.querySelector('.scroll-cue');
-if (cue) {
-  const dismiss = () => {
-    if (window.scrollY > 60) {
-      cue.classList.add('gone');
-      window.removeEventListener('scroll', dismiss);
+function syncHeaderOnScroll() {
+  const y = window.scrollY + 54;
+  let onLight = false;
+  let currentId = sections[0]?.id || 'overview';
+  for (const sec of sections) {
+    const top = sec.offsetTop;
+    const bot = top + sec.offsetHeight;
+    if (y >= top && y < bot) {
+      currentId = sec.id;
+      onLight = sec.classList.contains('band-light') || sec.classList.contains('band-stone');
     }
-  };
-  window.addEventListener('scroll', dismiss, { passive: true });
+  }
+  const upcomingSec = document.getElementById('upcoming');
+  if (upcomingSec && y >= upcomingSec.offsetTop && y < upcomingSec.offsetTop + upcomingSec.offsetHeight) {
+    onLight = true;
+    currentId = 'devices';
+  }
+  topbar?.classList.toggle('on-light', onLight);
+  navLinks.forEach((a) => a.classList.toggle('active', a.hash === `#${currentId}`));
 }
+syncHeaderOnScroll();
+window.addEventListener('scroll', syncHeaderOnScroll, { passive: true });
+window.addEventListener('resize', syncHeaderOnScroll, { passive: true });

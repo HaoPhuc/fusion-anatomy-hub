@@ -4,17 +4,50 @@
       "id": "spm1",
       "name": "MinimaK SPM1",
       "kind": "Simple magnetised torus",
-      "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, take it apart, inspect each component on its own and read where every number comes from.",
+      "status": "available",
+      "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, explode its subsystems, inspect every ConFlat flange, bolt, gasket and coil, and trace every published specification to its source.",
       "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
       "ref": "main",
       "entry": "index.html",
       "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore", ".arena", ".claude", "private"],
-      "thumb": "/heroes/spm1.webp",
-      "thumbLabel": "The whole machine, assembled",
+      "thumb": "/heroes/spm1-assembled.webp",
+      "thumbLabel": "Assembled MinimaK SPM1 on its 900 × 900 mm Thorlabs breadboard",
+      "views": {
+        "assembled": { "src": "/heroes/spm1-assembled.webp", "label": "Assembled", "caption": "The full 90 × 90 × 160 cm tabletop magnetised torus, pump and control rack." },
+        "exploded": { "src": "/heroes/spm1-exploded.webp", "label": "Exploded", "caption": "Vessel quarters, toroidal and poloidal coils, ports and diagnostics separated." },
+        "cutaway": { "src": "/heroes/spm1-cutaway.webp", "label": "Cutaway", "caption": "Quarter sector opened to expose the 1–5 eV glow discharge ring inside." },
+        "detail": { "src": "/heroes/spm1-viewport.webp", "label": "Viewport close-up", "caption": "Left DN100CF viewport taken apart: Kodial window glass, flange, copper gasket and 16 bolts." }
+      },
+      "specs": [
+        ["Major radius", "230 mm (R₀)"],
+        ["Toroidal field", "0.025 T CW · 0.1 T pulsed"],
+        ["Plasma discharge", "1–5 eV in N₂ or He"],
+        ["Model scope", "29 components · 21 vacuum joints"]
+      ],
       "links": [
         { "label": "User guide (PDF)", "href": "/devices/spm1/docs/user-guide.pdf" },
-        { "label": "Source repo", "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy" }
+        { "label": "Source repository", "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy" }
       ]
+    }
+  ],
+  "upcoming": [
+    {
+      "name": "Compact spherical torus",
+      "kind": "Low-aspect-ratio tokamak study",
+      "status": "Planned",
+      "note": "Central column, D-shaped toroidal field limbs and diverter chamber architecture."
+    },
+    {
+      "name": "Modular stellarator sector",
+      "kind": "Non-planar 3D coil geometry",
+      "status": "Planned",
+      "note": "Twisted modular coils, vacuum vessel cryostat section and port assembly."
+    },
+    {
+      "name": "Linear plasma device",
+      "kind": "Plasma–surface interaction bench",
+      "status": "Planned",
+      "note": "Solenoid column, source chamber, differentially pumped target and diagnostics."
     }
   ]
 }
