@@ -1,94 +1,265 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fusion Anatomy · interactive study models of fusion devices</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="Interactive, take-apart anatomy studies of fusion devices, built for students. Open a machine, turn it, take it apart, and read where every number comes from.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Serif:ital,wght@1,400;1,500&display=swap">
-<link rel="stylesheet" href="/src/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusion Anatomy Hub | Interactive Fusion Hardware Studies</title>
+  <meta name="description" content="Explore fusion engineering devices in interactive 3D: orbit full assemblies, detach subsystems, trace specifications to primary sources, and drive models by voice or hand gesture.">
+  <meta name="theme-color" content="#0c0f14">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang@600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/scenes/stage.css">
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<a class="skip" href="#machines">Skip to the machines</a>
+<a class="skip" href="#overview">Skip to content</a>
 
-<canvas class="plasma-stage" id="plasma" aria-hidden="true"></canvas>
+<header class="topbar" id="topbar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#overview" aria-label="Fusion Anatomy Hub home">
+      <svg class="brand-mark" viewBox="0 0 40 30" fill="none" aria-hidden="true">
+        <ellipse cx="20" cy="15" rx="16" ry="8.5" stroke="currentColor" stroke-width="2.2" />
+        <ellipse cx="20" cy="15" rx="7" ry="3.4" stroke="currentColor" stroke-width="1.6" opacity="0.65" />
+      </svg>
+      <span>Fusion Anatomy</span>
+    </a>
 
-<header class="top">
-  <nav class="top-nav" aria-label="Site">
-    <a href="https://github.com/HaoPhuc/fusion-anatomy-hub">GitHub</a>
-  </nav>
-  <div class="brand">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <ellipse cx="16" cy="16" rx="12" ry="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
-      <ellipse cx="16" cy="16" rx="4.6" ry="2.3" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
-    </svg>
-    Fusion Anatomy
+    <nav class="nav-links" aria-label="Page chapters">
+      <a href="#overview">Overview</a>
+      <a href="#dissect">Take apart</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#devices">Devices</a>
+      <a href="#credits">Credits</a>
+    </nav>
+
+    <a class="nav-cta" href="/devices/spm1/index.html">Launch SPM1</a>
   </div>
 </header>
 
-<nav class="chapters" aria-label="Chapters">
-  <a href="#intro" data-chapter="intro">Intro</a>
-  <!-- device chapters injected by /src/main.js from devices.json -->
-  <a href="#more" data-chapter="more">More</a>
-</nav>
-
 <main>
-  <section class="chapter chapter-intro" id="intro" aria-label="Intro">
-    <div class="intro-copy">
-      <h1 id="headline">Every machine, taken apart.</h1>
-      <p class="lede">
-        Interactive anatomy studies of fusion devices, built for students.
-        Open a machine, turn it like a turntable, take it apart, inspect every
-        component and read where each number comes from.
-      </p>
-      <div class="intro-actions">
-        <a class="open" href="#machines">Explore the machines</a>
+  <!-- ==================== CHAPTER 1: OVERVIEW & HERO ==================== -->
+  <section class="hero band band-dark" id="overview" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 class="display mask-title" id="heroTitle">
+          <span class="line-wrap"><span class="line">Fusion</span></span>
+          <span class="line-wrap"><span class="line">anatomy.</span></span>
+        </h1>
+        <p class="lead hero-lead">
+          Interactive 3D hardware studies built for TU Eindhoven students. Orbit a complete fusion device, detach assemblies step by step, trace published specifications to source documents, and inspect by voice or hand gesture.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#devices">Explore the devices</a>
+          <a class="link-plain" href="/devices/spm1/index.html">Open MinimaK SPM1 directly</a>
+        </div>
+        <p class="scroll-note" id="scrollNote" aria-hidden="true">Scroll to dissect</p>
+      </div>
+
+      <figure class="hero-stage">
+        <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus with copper toroidal field coils, stainless vacuum vessel, power supplies and pump" width="1100" height="1100" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 2: SCROLL-CHOREOGRAPHED DISSECTION SCENE ==================== -->
+  <section class="scene band band-slate dissect-scene" id="dissect" data-scene="dissect" data-options='{"hold":2.2}' aria-labelledby="dissectTitle">
+    <div class="scene-stage">
+      <div class="wrap dissect-grid">
+        <div class="dissect-visual" data-move>
+          <img class="stage-frame is-a" src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 assembled configuration" width="1100" height="1100">
+          <img class="stage-frame is-b" src="/heroes/spm1-exploded.webp" alt="MinimaK SPM1 exploded into vessel, coils, and diagnostics" width="1100" height="1100">
+          <img class="stage-frame is-c" src="/heroes/spm1-cutaway.webp" alt="MinimaK SPM1 quarter sector cutaway showing glow discharge" width="1100" height="1100">
+          <img class="stage-frame is-d" src="/heroes/spm1-viewport.webp" alt="Close-up of a DN100CF viewport with copper gasket and bolts" width="900" height="900">
+        </div>
+        <div class="dissect-copy">
+          <h2 class="sec-title" id="dissectTitle">Three ways inside a machine</h2>
+          <div class="beats">
+            <article class="beat is-active" data-beat-panel="0">
+              <h3>01 · Turn the full machine</h3>
+              <p>Inspect the complete assembly from any angle in Colour, Greyscale, Blueprint drafting sheets, or Hologram view with true-to-scale readout.</p>
+            </article>
+            <article class="beat" data-beat-panel="1">
+              <h3>02 · Separate every subsystem</h3>
+              <p>Explode the machine outward or isolate a single flange joint step by step: nuts, bolts, flanges, and copper gaskets separated in assembly order.</p>
+            </article>
+            <article class="beat" data-beat-panel="2">
+              <h3>03 · Open the vessel and read sources</h3>
+              <p>Cut away a torus sector to view the plasma chamber inside, then open any component sheet to verify dimensions and published references.</p>
+            </article>
+          </div>
+          <p class="beat-fallback">Scroll moves smoothly through assembled, exploded, and cutaway inspection states.</p>
+        </div>
       </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true">
-      <span>Scroll</span>
-      <i></i>
-    </div>
   </section>
 
-  <section id="machines" aria-label="The machines">
-    <!-- Device scenes rendered by /src/main.js from devices.json:
-         one full-screen scene per machine — render big, a brief beside it -->
-  </section>
-
-  <section class="chapter chapter-more" id="more" aria-label="More machines are coming">
-    <div class="more-grid reveal">
-      <div class="more-copy">
-        <h2>More machines are coming</h2>
+  <!-- ==================== CHAPTER 3: CAPABILITIES & INTERACTIVE BENCH ==================== -->
+  <section class="band band-light capabilities" id="capabilities" aria-labelledby="capTitle">
+    <div class="wrap">
+      <div class="cap-head reveal">
+        <h2 class="sec-title" id="capTitle">Built for active lab study</h2>
         <p class="statement">
-          One repository per machine, one directory for all of them — every
-          published anatomy ships with the newest build, and each machine
-          arrives here when it is ready.
+          Runs locally in any browser with no install, combining physical take-apart with natural voice, AI, and camera hand control.
         </p>
       </div>
-      <div class="more-side">
-        <h3>While you wait, the SPM1</h3>
-        <ul class="index-list">
-          <li><a href="/devices/spm1/">Open the SPM1 anatomy</a></li>
-          <li><a href="/devices/spm1/docs/user-guide.pdf">Read the user guide (PDF)</a></li>
-          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">Study its sources and measurements</a></li>
-          <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub">See how the directory works</a></li>
-        </ul>
+
+      <div class="workbench">
+        <div class="bench-stage" data-ui>
+          <div class="bench-viewer">
+            <img id="benchImg" src="/heroes/spm1-assembled.webp" alt="Interactive hardware state preview" width="1100" height="1100">
+          </div>
+          <div class="bench-controls">
+            <label class="scrubber-label" for="stateScrubber">
+              <span>Dissection state</span>
+              <span id="stateLabel">Assembled</span>
+            </label>
+            <input id="stateScrubber" type="range" min="0" max="3" step="1" value="0" aria-label="Scrub hardware dissection state">
+            <div class="state-buttons" role="tablist" aria-label="Hardware views">
+              <button type="button" role="tab" aria-selected="true" data-bench-idx="0">Assembled</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-idx="1">Exploded</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-idx="2">Cutaway</button>
+              <button type="button" role="tab" aria-selected="false" data-bench-idx="3">Viewport bolts</button>
+            </div>
+            <p class="bench-caption" id="benchCaption">The full 90 x 90 x 160 cm tabletop magnetised torus, pump and control rack.</p>
+          </div>
+        </div>
+
+        <div class="spec-side">
+          <h3 class="spec-heading">Pick a component to inspect its numbers</h3>
+          <div class="spec-card" data-ui>
+            <div class="spec-tabs" role="tablist" aria-label="Hardware specimens">
+              <button type="button" role="tab" aria-selected="true" data-spec-id="tf">Toroidal field coils</button>
+              <button type="button" role="tab" aria-selected="false" data-spec-id="viewport">DN100CF Viewports</button>
+              <button type="button" role="tab" aria-selected="false" data-spec-id="gaskets">OFHC Copper gaskets</button>
+              <button type="button" role="tab" aria-selected="false" data-spec-id="pump">Rotary vane pump</button>
+            </div>
+            <div class="spec-body" id="specBody">
+              <p class="spec-title" id="specName">Toroidal field coils</p>
+              <p class="spec-summary" id="specSummary">Eight copper-wound D-profile magnets mounted around the torus quarters to confine the plasma ring.</p>
+              <dl class="spec-rows" id="specRows"></dl>
+              <p class="spec-source" id="specSource">Published in S1, S2 &amp; S4 (minitmak.com · webinar 2025)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modes-stack">
+        <article class="mode-row reveal">
+          <div class="mode-copy">
+            <h3>Voice control &amp; your choice of AI</h3>
+            <p>
+              Speak or type natural requests: isolate the magnets, step through a joint, or ask how a component fits. Stay offline with the built-in grounded parser, or connect Google Gemini, OpenAI GPT, Anthropic Claude, OpenRouter, or a local server with custom guidance and multi-step 3D tours.
+            </p>
+            <ul class="plain-points">
+              <li>Instant hybrid routing keeps one-shot commands fast and offline</li>
+              <li>Custom guidance presets for Lab guide, First-year student, Technician, or Tour host</li>
+              <li>API keys stay in your browser session unless you opt into saving them</li>
+            </ul>
+          </div>
+          <figure class="mode-media">
+            <img src="/heroes/ui-voice-ai.webp" alt="Voice command bar and AI provider guidance settings inside MinimaK SPM1" width="1280" height="800" loading="lazy">
+            <figcaption>Voice bar with multi-provider AI setup and custom guidance drawer inside the live app.</figcaption>
+          </figure>
+        </article>
+
+        <article class="mode-row mode-flip reveal">
+          <div class="mode-copy">
+            <h3>Hands-free camera control</h3>
+            <p>
+              When standing beside a projector or away from the keyboard, switch on webcam hand tracking powered on-device by MediaPipe. No video ever leaves your computer.
+            </p>
+            <ul class="plain-points">
+              <li>Point to name a part, hold or pinch to select and inspect</li>
+              <li>Curve your fingers in an apple grip to orbit; close a fist to pan; open palm to release</li>
+              <li>Spread two grips to zoom smoothly and hold a V sign to toggle voice control</li>
+            </ul>
+          </div>
+          <figure class="mode-media">
+            <img src="/heroes/ui-hand.webp" alt="Webcam hand tracking overlay and large edge gesture buttons inside MinimaK SPM1" width="1280" height="800" loading="lazy">
+            <figcaption>Hand mode folds away dense menus to leave large edge controls and a live landmark preview.</figcaption>
+          </figure>
+        </article>
       </div>
     </div>
-    <div class="foot-line">
-      <div class="foot-brand">Fusion Anatomy</div>
-      <p class="foot-note">
-        Built for students of the MinimaK programme — every machine lives in
-        its own repository and joins this directory when it is ready.
-      </p>
+  </section>
+
+  <!-- ==================== CHAPTER 4: DEVICES SHOWCASE ==================== -->
+  <section class="band band-dark devices" id="devices" aria-labelledby="devicesTitle">
+    <div class="wrap">
+      <div class="devices-head reveal">
+        <h2 class="sec-title" id="devicesTitle">The fusion devices</h2>
+        <p class="lead">
+          Each device lives in its own repository and arrives in this directory automatically with its latest verified build.
+        </p>
+      </div>
+
+      <div id="deviceShowcase"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PLANNED NEXT IN THE DIRECTORY ==================== -->
+  <section class="band band-stone upcoming" id="upcoming" aria-labelledby="upcomingTitle">
+    <div class="wrap">
+      <div class="upcoming-head reveal">
+        <h2 class="sec-title" id="upcomingTitle">Planned next in the directory</h2>
+        <p class="upcoming-note">
+          Each study adds to the library as its measurements and CAD references are verified.
+        </p>
+      </div>
+      <div class="upcoming-list reveal" id="upcomingList"></div>
     </div>
   </section>
 </main>
 
+<!-- ==================== CHAPTER 5: FOOTER, CREDITS & REPOSITORIES ==================== -->
+<footer class="band band-dark site-footer" id="credits" aria-labelledby="creditsTitle">
+  <div class="wrap">
+    <div class="footer-top reveal">
+      <h2 class="display footer-title" id="creditsTitle">Fusion Anatomy</h2>
+      <p class="statement footer-lead">
+        Open interactive hardware studies for learning how fusion machines are built, sealed, energised, and diagnosed.
+      </p>
+    </div>
+
+    <div class="footer-cols reveal">
+      <div>
+        <h3>Explore</h3>
+        <ul class="footer-links">
+          <li><a href="/devices/spm1/index.html">Launch MinimaK SPM1</a></li>
+          <li><a href="/devices/spm1/docs/user-guide.pdf">Download user guide (PDF)</a></li>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#capabilities">Capabilities</a></li>
+          <li><a href="#devices">Devices</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Credits &amp; provenance</h3>
+        <ul class="footer-meta">
+          <li>TU Eindhoven (TU/e) MinimaK programme</li>
+          <li>Created by Phuc Huynh</li>
+          <li>Hardware specifications &amp; reference documentation from Rideo Systems Ltd.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Repositories &amp; contact</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 anatomy repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub">Fusion Anatomy Hub repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub/issues">Questions &amp; feedback on GitHub Issues</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+<script src="/scenes/stage.js"></script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

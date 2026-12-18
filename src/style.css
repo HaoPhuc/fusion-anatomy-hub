@@ -1,507 +1,770 @@
-/* Fusion Anatomy hub — chapter site: full-viewport screens that snap like
-   tabs, a plasma backdrop that travels with the scroll, split-letter
-   headline, Archivo + IBM Plex Serif for statements. */
+/* Fusion Anatomy Hub: deep carbon hardware stages alternating with crisp
+   gallery chalk sections, accented by signal cobalt (#1d4ed8).
+   Five fixed typography sizes, zero gradients, zero hairline borders outside
+   [data-ui], zero shadows at rest, zero violet. */
 
 :root {
-  --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "IBM Plex Serif", Georgia, serif;
-  --bg: #150829;
-  --bg-deep: #0d041c;
-  --ink: #f5f2ff;
-  --muted: #c6bce4;
-  --accent: #4ce4c6;
-  --accent-ink: #0d1b2a;
+  --display: "Panchang", "Switzer", system-ui, sans-serif;
+  --sans: "Switzer", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --dark-ground: #0c0f14;
+  --dark-surface: #151a22;
+  --dark-ink: #f3f5f8;
+  --dark-muted: #b0b7c3;
+
+  --slate-ground: #131820;
+  --slate-surface: #1c222d;
+
+  --light-ground: #f4f6f9;
+  --light-surface: #e6eaf0;
+  --light-ink: #0f141c;
+  --light-muted: #424b59;
+
+  --stone-ground: #e5e9ef;
+  --stone-surface: #f4f6f9;
+
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-on-dark: #60a5fa;
+  --accent-on-light: #1e40af;
+
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --maxw: 1320px;
+
+  /* Strictly 5 typographic steps */
+  --s-small: 14px;
+  --s-body: 16px;
+  --s-lead: clamp(19px, 1.5vw, 22px);
+  --s-heading: clamp(24px, 2.3vw, 34px);
+  --s-display: clamp(32px, 3.6vw, 54px);
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
-}
-
-@media (min-width: 861px) and (min-height: 700px) {
-  html { scroll-snap-type: y mandatory; }
+  background: var(--dark-ground);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--dark-ground);
+  color: var(--dark-ink);
   font-family: var(--sans);
-  font-size: 17px;
+  font-size: var(--s-body);
   line-height: 1.55;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* The nebula field, under the plasma stage. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -3;
-  background:
-    radial-gradient(1100px 720px at 10% -10%, rgba(140, 62, 220, 0.5), transparent 62%), /* taste-skill-ignore: nebula field, the site backdrop art */
-    radial-gradient(900px 620px at 92% 4%, rgba(88, 40, 200, 0.46), transparent 65%), /* taste-skill-ignore: nebula field */
-    radial-gradient(1300px 900px at 55% 118%, rgba(64, 22, 150, 0.55), transparent 72%), /* taste-skill-ignore: nebula field */
-    linear-gradient(158deg, #221052 0%, #170a38 52%, #1c0c44 100%); /* taste-skill-ignore: nebula ground */
-}
-
-/* The plasma travels behind every chapter, drawn soft in the canvas itself;
-   a sheen above it reads as the sheet of glass that draws the colour out,
-   like the reference's backdrop. */
-.plasma-stage {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  width: 100vw;
-  height: 100vh;
-  height: 100svh;
-  filter: blur(12px) saturate(1.55) brightness(1.12);
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(168deg, rgba(247, 243, 255, 0.14) 0%, rgba(247, 243, 255, 0.04) 36%, rgba(247, 243, 255, 0.09) 100%); /* taste-skill-ignore: the glass sheet's sheen over the plasma */
-}
-
-::selection { background: var(--accent); color: var(--accent-ink); }
-
+img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-on-dark);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .skip {
   position: fixed;
-  left: -999px;
+  left: -9999px;
   top: 0;
-  padding: 10px 16px;
+  z-index: 40;
+  padding: 12px 18px;
   background: var(--accent);
   color: var(--accent-ink);
+  font-size: var(--s-body);
   font-weight: 600;
   text-decoration: none;
-  z-index: 20;
 }
-.skip:focus { left: 0; }
+.skip:focus { left: 16px; top: 16px; }
 
-/* ---------- chapters ---------- */
-
-.chapter {
-  min-height: 100vh;
-  min-height: 100svh;
-  scroll-snap-align: start;
-  position: relative;
-  display: grid;
-  align-content: center;
-  padding: 110px 28px 72px;
-  max-width: 980px;
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
   margin: 0 auto;
+  padding-inline: var(--gutter);
 }
 
-/* ---------- top bar: fixed, fades into the page ---------- */
+.band {
+  position: relative;
+  padding-block: clamp(68px, 7.5vw, 96px);
+}
+.band-dark { background: var(--dark-ground); color: var(--dark-ink); }
+.band-slate { background: var(--slate-ground); color: var(--dark-ink); }
+.band-light { background: var(--light-ground); color: var(--light-ink); }
+.band-stone { background: var(--stone-ground); color: var(--light-ink); }
 
-.top {
+/* ---------- Top Navigation Bar ---------- */
+.topbar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 30;
+  background: var(--dark-ground);
+  color: var(--dark-ink);
+  transition: background-color 240ms ease, color 240ms ease;
+}
+.topbar.on-light {
+  background: var(--light-ground);
+  color: var(--light-ink);
+}
+.bar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px 28px;
+  gap: 20px;
+  padding-block: 16px;
 }
-
-.top-nav {
-  display: flex;
-  gap: 22px;
-}
-
-.top-nav a {
-  color: #ddd4f4;
-  text-decoration: none;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-.top-nav a:hover { color: #fff; }
-
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 750;
-  font-variation-settings: "wdth" 110;
-  letter-spacing: -0.01em;
-  font-size: 19px;
-  white-space: nowrap;
-}
-
-.brand-mark { width: 26px; height: 26px; color: var(--accent); }
-
-/* ---------- chapter tabs: the floating panel, active item as a pill ---------- */
-
-.chapters {
-  position: fixed;
-  right: 22px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-  display: grid;
-  gap: 4px;
-  padding: 12px;
-  background: rgba(24, 11, 44, 0.58);
-  border: 1px solid rgba(221, 212, 244, 0.16);
-  border-radius: 20px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.chapters a {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  color: rgba(228, 220, 248, 0.66);
+  gap: 10px;
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 550;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  font-size: var(--s-body);
   white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.brand-mark { width: 24px; height: 24px; color: var(--accent-on-dark); flex: none; }
+.topbar.on-light .brand-mark { color: var(--accent-on-light); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 34px);
+}
+.nav-links a {
+  text-decoration: none;
+  font-size: var(--s-small);
+  font-weight: 500;
+  opacity: 0.8;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  opacity: 1;
+  color: var(--accent-on-dark);
+}
+.topbar.on-light .nav-links a:hover,
+.topbar.on-light .nav-links a.active {
+  color: var(--accent-on-light);
 }
 
-.chapters a:hover { color: #fff; }
-
-.chapters a.active {
-  background: var(--ink);
-  color: #1c0b34;
-  font-weight: 650;
-}
-
-/* the little handle dots on the active pill, like the reference's menu */
-.chapters a.active::before {
-  content: "";
-  width: 11px;
-  height: 9px;
-  flex: none;
-  background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.4px); /* taste-skill-ignore: dot-grid drawing, not a colour fade */
-  background-size: 5.5px 4.5px;
-}
-
-@media (max-width: 1250px) {
-  .chapters { display: none; }
-}
-
-/* ---------- intro chapter: the plasma is the picture, words at the left ---------- */
-
-.chapter-intro {
-  padding-bottom: 96px;
-  max-width: 880px;
-  margin: 0 auto;
-  justify-items: start;
-}
-
-.chapter-intro h1 {
-  margin: 0;
-  font-size: clamp(40px, 4.4vw, 62px);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-weight: 800;
-  font-variation-settings: "wdth" 96;
-  max-width: 14ch;
-}
-
-.word { display: inline-block; white-space: nowrap; }
-.word .ch { display: inline-block; }
-
-.lede {
-  margin: 26px 0 0;
-  font-size: 19px;
-  color: var(--muted);
-  max-width: 50ch;
-}
-
-.intro-actions { margin-top: 34px; }
-
-.open {
-  display: inline-block;
+.nav-cta,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
   background: var(--accent);
   color: var(--accent-ink);
   text-decoration: none;
-  font-weight: 700;
-  font-size: 16px;
-  padding: 13px 26px;
-  border-radius: 8px;
-  transition: transform 0.15s ease;
+  font-size: var(--s-small);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-expo), background-color 160ms ease;
 }
-.open:hover { transform: translateY(-2px); }
-.open:active { transform: translateY(0); }
+.btn-primary { font-size: var(--s-body); padding: 14px 24px; }
+.nav-cta:hover,
+.btn-primary:hover { transform: translateY(-2px); background: #1e40af; }
 
-/* the scroll cue retires once you move */
-.scroll-cue {
-  position: absolute;
-  bottom: 34px;
-  left: 28px;
+.link-plain {
+  font-size: var(--s-body);
+  font-weight: 600;
+  text-underline-offset: 6px;
+  transition: color 160ms ease;
+}
+.link-plain:hover { color: var(--accent-on-dark); }
+.band-light .link-plain:hover,
+.band-stone .link-plain:hover { color: var(--accent-on-light); }
+
+/* ---------- Typography Hierarchy (Strictly 5 Sizes) ---------- */
+.display {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--s-display);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.sec-title {
+  margin: 0;
+  font-size: var(--s-heading);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.lead {
+  margin: 0;
+  font-size: var(--s-lead);
+  line-height: 1.38;
+  color: var(--dark-muted);
+  max-width: 48ch;
+}
+.statement {
+  margin: 0;
+  font-size: var(--s-lead);
+  line-height: 1.38;
+  font-weight: 500;
+  max-width: 38ch;
+}
+
+/* ---------- Chapter 1: Hero & Overview ---------- */
+.hero {
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 16px;
-  transition: opacity 0.5s ease;
+  padding-top: 96px;
+  padding-bottom: 56px;
 }
-
-.scroll-cue i {
-  width: 1px;
-  height: 44px;
-  background: linear-gradient(180deg, var(--accent), transparent); /* taste-skill-ignore: fading scroll indicator */
-  transform-origin: top;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-cue i { animation: cue 1.8s ease-in-out infinite; }
-
-  @keyframes cue {
-    0%, 100% { transform: scaleY(0.35); opacity: 0.5; }
-    50% { transform: scaleY(1); opacity: 1; }
-  }
-}
-
-.scroll-cue.gone { opacity: 0; }
-
-/* ---------- the machine scene: words at the right, render big at the left ---------- */
-
-.scene-machine { max-width: 1120px; }
-
-.machine-grid {
+.hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 24px 64px;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(28px, 5vw, 68px);
   align-items: center;
 }
+.hero-copy { max-width: 680px; }
 
-.machine-hero {
-  order: -1;
+.line-wrap { display: block; overflow: hidden; }
+.line-wrap .line { display: block; }
+
+.hero-lead { margin-top: 24px; }
+.hero-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
+}
+.scroll-note {
+  margin: 40px 0 0;
+  font-size: var(--s-small);
+  font-weight: 500;
+  color: var(--dark-muted);
+  transition: opacity 400ms ease;
+}
+.scroll-note.gone { opacity: 0; }
+
+.hero-stage {
   margin: 0;
-  justify-self: start;
-  /* the render takes half the screen height */
-  width: min(50svh, 540px);
+  display: grid;
+  place-items: center;
+}
+.hero-stage img {
+  width: min(100%, 580px);
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
-.machine-hero img {
-  display: block;
+/* ---------- Chapter 2: Scroll-Choreographed Dissection Scene ---------- */
+.dissect-scene {
+  padding-block: 0;
+}
+.dissect-scene > .scene-stage {
+  display: flex;
+  align-items: center;
+  padding-block: clamp(72px, 8vw, 108px);
+}
+.dissect-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 5vw, 68px);
+  align-items: center;
+}
+.dissect-visual {
+  position: relative;
   width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.dissect-visual .stage-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dissect-scene.is-live .dissect-visual .stage-frame:not(.is-a) {
+  opacity: 0;
+  visibility: hidden;
+}
+.dissect-scene.is-rest .dissect-visual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: none;
+  aspect-ratio: auto;
+}
+.dissect-scene.is-rest .dissect-visual .stage-frame {
+  position: relative;
+  inset: auto;
   height: auto;
   aspect-ratio: 1;
-  border-radius: 14px;
-  filter: brightness(1.14) saturate(1.06);
+  background: var(--slate-surface);
 }
+.dissect-scene.is-rest .dissect-visual .stage-frame.is-c { display: none; }
 
-.machine-hero figcaption {
-  margin-top: 12px;
-  font-size: 14px;
-  color: var(--muted);
+.dissect-copy { min-width: 0; }
+.beats {
+  margin-top: 28px;
+  display: grid;
+  gap: 24px;
 }
-
-.machine-copy { min-width: 0; }
-
-.device-name {
-  margin: 0;
-  font-size: clamp(42px, 5vw, 68px);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  font-weight: 800;
-  font-variation-settings: "wdth" 104;
+.beat {
+  transition: opacity 220ms ease;
 }
-
-.device-kind {
-  margin: 16px 0 0;
-  font-size: 16px;
+.beat h3 {
+  margin: 0 0 6px;
+  font-size: var(--s-lead);
+  line-height: 1.25;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--dark-ink);
+}
+.beat p {
+  margin: 0;
+  font-size: var(--s-body);
+  color: var(--dark-muted);
+}
+.beat-fallback {
+  margin: 22px 0 0;
+  font-size: var(--s-small);
+  color: var(--dark-muted);
 }
 
+/* ---------- Chapter 3: Capabilities & Interactive Bench (Light Field) ---------- */
+.cap-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: end;
+}
+
+.workbench {
+  margin-top: clamp(40px, 6vw, 68px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+.bench-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--dark-ground);
+  color: var(--dark-ink);
+  padding: 20px;
+}
+.bench-viewer {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}
+.bench-viewer img {
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.bench-controls {
+  display: grid;
+  gap: 12px;
+}
+.scrubber-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--s-small);
+  font-weight: 600;
+}
+#stateLabel { color: var(--accent-on-dark); }
+#stateScrubber {
+  width: 100%;
+  accent-color: var(--accent-on-dark);
+  cursor: pointer;
+}
+.state-buttons,
+.spec-tabs,
+.device-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.state-buttons button,
+.device-view-tabs button {
+  appearance: none;
+  border: 0;
+  background: var(--dark-surface);
+  color: var(--dark-ink);
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: var(--s-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.state-buttons button[aria-selected="true"],
+.device-view-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bench-caption {
+  margin: 0;
+  font-size: var(--s-small);
+  color: var(--dark-muted);
+}
+
+.spec-side {
+  display: grid;
+  gap: 16px;
+}
+.spec-heading {
+  margin: 0;
+  font-size: var(--s-heading);
+  line-height: 1.15;
+  font-weight: 700;
+}
+.spec-card {
+  display: grid;
+  gap: 16px;
+  background: var(--light-surface);
+  padding: 20px;
+}
+.spec-tabs button {
+  appearance: none;
+  border: 0;
+  background: var(--light-ground);
+  color: var(--light-ink);
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: var(--s-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.spec-tabs button[aria-selected="true"] {
+  background: var(--light-ink);
+  color: var(--light-ground);
+}
+.spec-body {
+  background: var(--light-ground);
+  padding: 20px;
+}
+.spec-title {
+  margin: 0;
+  font-size: var(--s-lead);
+  font-weight: 700;
+}
+.spec-summary {
+  margin: 8px 0 0;
+  font-size: var(--s-body);
+  color: var(--light-muted);
+}
+.spec-rows {
+  margin: 18px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.spec-rows dt {
+  font-size: var(--s-small);
+  color: var(--light-muted);
+}
+.spec-rows dd {
+  margin: 2px 0 0;
+  font-size: var(--s-body);
+  font-weight: 700;
+}
+.spec-source {
+  margin: 18px 0 0;
+  font-size: var(--s-small);
+  color: var(--light-muted);
+}
+
+/* Feature Mode Showcase Rows */
+.modes-stack {
+  margin-top: clamp(64px, 8vw, 108px);
+  display: grid;
+  gap: clamp(56px, 8vw, 96px);
+}
+.mode-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+}
+.mode-flip .mode-media { order: -1; }
+.mode-copy h3 {
+  margin: 0;
+  font-size: var(--s-heading);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.mode-copy p {
+  margin: 16px 0 0;
+  font-size: var(--s-body);
+  color: var(--light-muted);
+}
+.plain-points {
+  margin: 20px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+  font-size: var(--s-body);
+}
+.mode-media {
+  margin: 0;
+  background: var(--dark-ground);
+  padding: 12px;
+}
+.mode-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.mode-media figcaption {
+  padding: 12px 6px 4px;
+  font-size: var(--s-small);
+  color: var(--dark-muted);
+}
+
+/* ---------- Chapter 4: Devices Showcase (Dark Hardware Stage) ---------- */
+.devices-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 56px;
+  align-items: end;
+}
+.device-stage-card {
+  margin-top: clamp(44px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+}
+.device-stage-visual {
+  margin: 0;
+  background: var(--dark-surface);
+  padding: clamp(18px, 3vw, 32px);
+}
+.device-stage-visual img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.device-stage-visual figcaption {
+  margin-top: 14px;
+  font-size: var(--s-small);
+  color: var(--dark-muted);
+}
+.device-view-tabs { margin-top: 20px; }
+.device-stage-copy h3 {
+  margin: 0;
+  font-size: var(--s-heading);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.device-kind {
+  margin: 12px 0 0;
+  font-size: var(--s-body);
+  font-weight: 600;
+  color: var(--accent-on-dark);
+}
 .device-desc {
-  margin: 14px 0 0;
-  color: var(--muted);
-  max-width: 54ch;
+  margin: 16px 0 0;
+  font-size: var(--s-body);
+  color: var(--dark-muted);
+  max-width: 50ch;
 }
-
+.device-specs {
+  margin: 26px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+}
+.device-specs dt {
+  font-size: var(--s-small);
+  color: var(--dark-muted);
+}
+.device-specs dd {
+  margin: 4px 0 0;
+  font-size: var(--s-body);
+  font-weight: 700;
+}
 .device-actions {
   margin-top: 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 22px;
+  gap: 16px 24px;
 }
 
-.device-link {
-  color: var(--muted);
-  font-size: 16px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(198, 188, 228, 0.35);
+/* Upcoming Devices Index Rows (Open Typographic Layout — Zero Boxed Cards) */
+.upcoming {
+  padding-block: clamp(56px, 6.5vw, 84px);
 }
-.device-link:hover { color: #fff; }
-
-/* while the floating chapter panel is visible it owns ~200px at the right
-   edge; the machine scenes never slide under it */
-@media (min-width: 1251px) {
-  .scene-machine { max-width: min(1040px, calc(100vw - 400px)); }
-}
-
-/* ---------- more chapter: statement, links, close ---------- */
-
-.more-grid {
+.upcoming-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 64px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 56px;
+  align-items: end;
 }
-
-.more-copy h2 {
+.upcoming-note {
   margin: 0;
-  font-size: 26px;
-  font-weight: 750;
-  font-variation-settings: "wdth" 104;
-  letter-spacing: -0.02em;
+  font-size: var(--s-body);
+  color: var(--light-muted);
 }
-
-.statement {
-  margin: 22px 0 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 26px;
-  line-height: 1.5;
-  color: #decdf6;
-}
-
-.more-side h3 {
-  margin: 4px 0 0;
-  font-size: 17px;
-  font-weight: 650;
-  color: var(--muted);
-}
-
-.index-list {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
+.upcoming-list {
+  margin-top: 44px;
   display: grid;
-  gap: 6px;
+  gap: 32px;
+}
+.upcoming-item {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  gap: 10px 36px;
+  align-items: baseline;
+}
+.upcoming-item h3 {
+  margin: 0;
+  font-size: var(--s-lead);
+  font-weight: 700;
+}
+.upcoming-kind {
+  margin: 0;
+  font-size: var(--s-small);
+  font-weight: 600;
+  color: var(--accent-on-light);
+}
+.upcoming-item p:last-child {
+  margin: 0;
+  font-size: var(--s-body);
+  color: var(--light-muted);
 }
 
-.index-list a {
-  display: inline-block;
-  padding: 8px 0;
-  color: var(--ink);
+/* ---------- Chapter 5: Footer ---------- */
+.site-footer {
+  padding-block: clamp(64px, 7.5vw, 96px) clamp(48px, 6vw, 72px);
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: end;
+}
+.footer-title { max-width: 12ch; }
+.footer-lead { color: var(--dark-muted); }
+.footer-cols {
+  margin-top: clamp(48px, 6vw, 76px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 48px;
+}
+.footer-cols h3 {
+  margin: 0 0 16px;
+  font-size: var(--s-body);
+  font-weight: 700;
+  color: var(--accent-on-dark);
+}
+.footer-links, .footer-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: var(--s-body);
+}
+.footer-meta { color: var(--dark-muted); }
+.footer-links a {
   text-decoration: none;
-  font-size: 17px;
-  font-weight: 550;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.index-list a::after {
-  content: "→";
+  transition: color 150ms ease, transform 150ms ease;
   display: inline-block;
-  margin-left: 10px;
-  color: var(--accent);
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
 }
+.footer-links a:hover { color: var(--accent-on-dark); transform: translateX(3px); }
 
-.index-list a:hover {
-  color: var(--accent);
-}
-
-.index-list a:hover::after {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.foot-line { margin-top: 72px; }
-
-.foot-brand {
-  font-weight: 750;
-  font-variation-settings: "wdth" 110;
-  font-size: 26px;
-  letter-spacing: -0.01em;
-}
-
-.foot-note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  max-width: 56ch;
-  font-size: 16px;
-}
-
-.foot-note a { color: var(--ink); }
-
-/* ---------- motion ---------- */
+/* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .word .ch {
-    transform: translateY(0.95em);
+  html.js .mask-title .line {
+    transform: translateY(108%);
     opacity: 0;
-    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 850ms var(--ease-expo), opacity 650ms ease;
   }
-  h1.in .word .ch { transform: translateY(0); opacity: 1; }
-
-  .lede, .intro-actions {
-    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  html.js .mask-title .line-wrap:nth-child(2) .line {
+    transition-delay: 110ms;
   }
-  .lede { animation-delay: 0.55s; }
-  .intro-actions { animation-delay: 0.7s; }
-
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
+  html.js .mask-title.in .line {
+    transform: translateY(0);
+    opacity: 1;
   }
 
-  /* scenes arrive only when they are reached */
-  .js .reveal {
+  html.js .hero-lead, html.js .hero-actions {
     opacity: 0;
-    transform: translateY(34px);
-    transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform: translateY(22px);
+    transition: opacity 720ms var(--ease-expo), transform 720ms var(--ease-expo);
   }
-  .js .reveal.in { opacity: 1; transform: translateY(0); }
+  html.js .hero-lead { transition-delay: 240ms; }
+  html.js .hero-actions { transition-delay: 340ms; }
+  html.js .hero.in .hero-lead, html.js .hero.in .hero-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  html.js .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 760ms var(--ease-expo), transform 760ms var(--ease-expo);
+  }
+  html.js .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal, .word .ch { opacity: 1; transform: none; }
+  html.js .mask-title .line,
+  html.js .hero-lead,
+  html.js .hero-actions,
+  html.js .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* ---------- phone ---------- */
+/* ---------- Responsive (Tablet & Phone) ---------- */
+@media (max-width: 960px) {
+  .hero-grid,
+  .dissect-grid,
+  .cap-head,
+  .workbench,
+  .mode-row,
+  .devices-head,
+  .device-stage-card,
+  .upcoming-head,
+  .upcoming-item,
+  .footer-top,
+  .footer-cols {
+    grid-template-columns: 1fr;
+  }
+  .mode-flip .mode-media { order: 0; }
+  .hero { min-height: auto; padding-top: 108px; }
+  .hero-stage img { width: min(100%, 400px); }
+}
 
-@media (max-width: 860px) {
-  .chapter { padding: 96px 24px 64px; align-content: start; }
-
-  .chapter-intro { padding-bottom: 84px; }
-
-  .machine-grid { grid-template-columns: 1fr; gap: 36px; }
-  .machine-hero { order: 0; justify-self: center; text-align: center; width: min(30svh, 68vw); }
-  .device-desc { font-size: 16px; }
-
-  .parts-head { margin-bottom: 32px; }
-
-  .more-grid { grid-template-columns: 1fr; gap: 44px; }
-
-  .top { padding: 14px 24px; }
-  .top-nav { gap: 14px; }
-  .top-nav a { font-size: 14px; }
-  .brand { font-size: 17px; gap: 8px; }
-  .brand-mark { width: 22px; height: 22px; }
-
-  .scroll-cue { left: 24px; bottom: 26px; }
+@media (max-width: 767px) {
+  .nav-links { display: none; }
+  .spec-rows, .device-specs { grid-template-columns: 1fr; }
+  .dissect-scene > .scene-stage {
+    padding-top: 76px;
+    padding-bottom: 24px;
+    align-items: start;
+  }
+  .dissect-grid { gap: 16px; }
+  .dissect-visual { max-width: 240px; }
+  .beats { margin-top: 16px; gap: 14px; }
+  .beat p, .beat-fallback { font-size: var(--s-small); }
+  .beat-fallback { margin-top: 12px; }
 }

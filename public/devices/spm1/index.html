@@ -2515,10 +2515,10 @@ const TONES = {
 // darker tint, which leaves the ceiling grey between its lights and the lights crossing it as bright bands, not white
 // all over.
 const METAL = {
-  vessel: { tint: '#dcdedc', rough: 0.3 }, steel: { tint: '#dcdedc', rough: 0.3 }, steel2: { tint: '#dfe0de', rough: 0.22 },
-  bolt: { tint: '#dadcda', rough: 0.15 }, copper: { tint: '#f29a64', rough: 0.12 }, brass: { tint: '#e9c57c', rough: 0.2 },
-  bronze: { tint: '#dba679', rough: 0.25 }, alu: { tint: '#dcdedb', rough: 0.85, amount: 0.5 },
-  table: { tint: '#d6d8d5', rough: 0.18, gain: 0.9 },
+  vessel: { tint: '#dedfda', rough: 0.25 }, steel: { tint: '#dddfda', rough: 0.26 }, steel2: { tint: '#e2e4e0', rough: 0.18 },
+  bolt: { tint: '#dcdfdb', rough: 0.13 }, copper: { tint: '#eb8c52', rough: 0.13 }, brass: { tint: '#e6be70', rough: 0.18 },
+  bronze: { tint: '#d89c68', rough: 0.23 }, alu: { tint: '#dcdedb', rough: 0.82, amount: 0.55 },
+  table: { tint: '#d7d9d6', rough: 0.20, gain: 0.92 },
 };
 // The dark theme is a hologram: light added on black, so `paper` is the clear colour, `ink` the glowing edge colour,
 // `ghost` how bright the context stays while one part is inspected, and `shadowInk` the projector floor's colour.
@@ -2588,7 +2588,7 @@ function toneColor(name, theme) {
 // ---------- Renderer ----------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 } catch (err) {
   $('fallback').style.display = 'grid';
   canvas.style.display = 'none';
@@ -2735,24 +2735,30 @@ const METAL_SHADE = /* glsl */`
   varying vec3 vWp;
   // r is the reflected direction in view space (x right, y up, z toward the viewer); s blurs the studio for a rougher
   // finish.
-  // A lamp: a line across the studio at o along t, w wide, its edge softening with the finish.
+  // Warm-key / cool-skylight studio reflection with crisp horizon separation and subtle brushed-metal grain.
   float lamp(float t, float o, float w) { return 1.0 - smoothstep(0.35 * w, w, abs(t - o)); }
-  float studio(vec3 r, vec3 light, float s) {
-    float L = mix(mix(0.36, 0.5, smoothstep(-0.9, -0.05, r.y)), 0.9, smoothstep(0.12 - 0.3 * s, 0.6 + 0.2 * s, r.y));
-    float band = (1.0 - smoothstep(0.02, 0.1 + s, abs(r.y - 0.03))) * mix(1.0, 0.35, smoothstep(0.3, 0.95, r.z));
-    L = mix(L, 0.14, band) + 0.4 * smoothstep(0.55, 1.0, r.z) + 0.5 * smoothstep(0.7, 0.97, -r.z);
-    float w = 0.03 + 0.6 * s;
-    L += 0.9 * (lamp(r.y, 0.52, w) + lamp(r.y, 0.8, w));
-    L += 0.8 * (1.0 - smoothstep(0.5, 0.85, abs(r.y))) * (1.0 - smoothstep(0.2, 0.6, r.z)) * (lamp(r.x, -0.78, w) + lamp(r.x, 0.74, w));
-    return L + 1.1 * smoothstep(0.93 - 0.35 * s, 0.995 - 0.03 * s, dot(r, light));
+  vec3 studio(vec3 r, vec3 light, float s) {
+    vec3 floorC = vec3(0.30, 0.32, 0.36);
+    vec3 midC = vec3(0.46, 0.49, 0.54);
+    vec3 skyC = vec3(0.84, 0.89, 0.96);
+    vec3 L = mix(mix(floorC, midC, smoothstep(-0.9, -0.05, r.y)), skyC, smoothstep(0.10 - 0.28 * s, 0.62 + 0.2 * s, r.y));
+    float band = (1.0 - smoothstep(0.02, 0.11 + s, abs(r.y - 0.03))) * mix(1.0, 0.32, smoothstep(0.3, 0.95, r.z));
+    L = mix(L, vec3(0.11, 0.13, 0.16), band) + vec3(0.36, 0.39, 0.44) * smoothstep(0.55, 1.0, r.z) + vec3(0.52, 0.50, 0.47) * smoothstep(0.68, 0.97, -r.z);
+    float w = 0.03 + 0.58 * s;
+    L += vec3(0.88, 0.92, 0.98) * (lamp(r.y, 0.52, w) + lamp(r.y, 0.8, w));
+    L += vec3(0.80, 0.83, 0.88) * (1.0 - smoothstep(0.5, 0.85, abs(r.y))) * (1.0 - smoothstep(0.2, 0.6, r.z)) * (lamp(r.x, -0.78, w) + lamp(r.x, 0.74, w));
+    return L + vec3(1.16, 1.08, 0.96) * smoothstep(0.925 - 0.35 * s, 0.995 - 0.03 * s, dot(r, light));
   }
   vec3 metal(vec3 tint, vec3 n, vec3 light, float rough, float gain, float shade) {
     vec2 p = (viewMatrix * vec4(vWp, 1.0)).xy;
     vec3 r = reflect(-normalize(vec3(-p, uEye)), n);
-    float L = studio(r, light, 0.03 + 0.35 * rough) * gain;
-    L = L < 0.8 ? L : 0.8 + 0.45 * (L - 0.8) / (L - 0.35);
-    vec3 F = mix(tint, vec3(1.0), pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0));
-    return mix(F * L * shade, vec3(1.0), smoothstep(0.95, 1.2, L) * 0.65);
+    float grain = 1.0 + sin(vWp.x * 2.4 + vWp.y * 2.4 + vWp.z * 3.2) * 0.035 * (1.0 - rough);
+    vec3 L = studio(r, light, 0.03 + 0.35 * rough) * gain * grain;
+    float lum = dot(L, vec3(0.2126, 0.7152, 0.0722));
+    float comp = lum < 0.8 ? 1.0 : (0.8 + 0.45 * (lum - 0.8) / max(lum - 0.35, 0.05)) / max(lum, 0.001);
+    L *= comp;
+    vec3 F = mix(tint, vec3(1.0), pow(1.0 - clamp(abs(n.z), 0.0, 1.0), 4.5));
+    return mix(F * L * shade, vec3(1.0), smoothstep(0.94, 1.24, lum * comp) * 0.62);
   }
   #endif
 `;
@@ -2785,10 +2791,12 @@ const FRAG_COLOR = /* glsl */`
     float k = dot(n, uLight);
     float w = smoothstep(-0.4, 1.0, k);
     float top = smoothstep(0.6, 1.0, vNw.z);
-    float tone = mix(mix(0.66, 1.05, w) + 0.06 * top, 0.95 + 0.09 * w + 0.02 * top, uFlat);
-    vec3 c = uColor * tone;
+    float occ = mix(0.88, 1.04, smoothstep(-0.75, 0.8, vNw.z));
+    float tone = mix(mix(0.66, 1.05, w) * occ + 0.06 * top, 0.95 + 0.09 * w + 0.02 * top, uFlat);
+    float spec = (1.0 - uFlat) * pow(max(dot(n, normalize(uLight + vec3(0.0, 0.0, 1.0))), 0.0), 28.0) * 0.08;
+    vec3 c = uColor * tone + vec3(spec);
     #ifdef METAL
-      if (uMetal.x > 0.0) c = mix(c, metal(uColor, n, uLight, uMetal.y, uMetal.z, mix(0.82, 1.04, w) + 0.03 * top), uMetal.x);
+      if (uMetal.x > 0.0) c = mix(c, metal(uColor, n, uLight, uMetal.y, uMetal.z, mix(0.84, 1.06, w) + 0.03 * top), uMetal.x);
     #endif
     c = litLayer(c, n, uLight);
     gl_FragColor = vec4(c + uEmit, 1.0);
@@ -3616,7 +3624,7 @@ const post = (() => {
       tColor: { value: null }, tNid: { value: null }, tDepth: { value: null }, uFocus: shared.uFocus, uDetail: { value: 1 }, uBlue: { value: 0 }, uGrid: { value: 0 },
       uTexel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uLineW: { value: 1 }, uInk: shared.uInk,
       uRange: { value: camera.far - camera.near }, uDepthT: { value: 0.45 }, uInkAlpha: { value: 0.9 },
-      uHolo: { value: 0 }, uWorkspace: workspaceMode, uDpr: shared.uDpr, uLitColor: shared.uLitColor,
+      uHolo: { value: 0 }, uCutout: { value: 0 }, uWorkspace: workspaceMode, uDpr: shared.uDpr, uLitColor: shared.uLitColor,
       uStage: { value: 0 }, uPaper: shared.uPaper, uStageTop: { value: new THREE.Color() }, uStageBot: { value: new THREE.Color() },
       uStageGlow: { value: new THREE.Color() }, uGlowA: { value: 0 }, uGridC: { value: new THREE.Vector4(0, 0, 0, 0) }, uWin: { value: new THREE.Vector4(0, 0, 1, 1) },
     },
@@ -3637,6 +3645,7 @@ const post = (() => {
       uniform float uDepthT;
       uniform float uInkAlpha;
       uniform float uHolo;
+      uniform float uCutout;
       uniform float uDpr;
       uniform vec3 uLitColor;
       uniform float uStage;
@@ -3821,7 +3830,7 @@ const post = (() => {
             }
           }
           // The stage: where nothing is drawn, the page's backdrop shows, and a shadow on the floor keeps its share of it.
-          if (uStage > 0.5 && texture2D(tNid, vUv).a <= 0.0) {
+          if (uStage > 0.5 && uCutout < 0.5 && texture2D(tNid, vUv).a <= 0.0) {
             vec3 stage = stageAt();
             vec3 ratio = col / max(uPaper, vec3(0.01));
             col = ratio * stage;
@@ -3835,7 +3844,14 @@ const post = (() => {
           // (the glass's own edge) and deep selected or kept.
           c = mix(c, mix(uLitColor, vec3(1.0), 0.3), glow * (uBlue > 0.5 ? 0.3 : 0.7));
           vec3 lineC = hov > 0.5 ? mix(uLitColor, vec3(1.0), 0.15) : mix(uLitColor, uInk, 0.3);
-          gl_FragColor = vec4(mix(c, lineC, outline * 0.95), 1.0);
+          vec3 outRgb = mix(c, lineC, outline * 0.95);
+          if (uCutout > 0.5 && texture2D(tNid, vUv).a <= 0.0) {
+            float glowBg = clamp(length(col - uPaper) * 2.2, 0.0, 1.0);
+            float fgAlpha = clamp(max(max(e * uInkAlpha, outline * 0.95), glowBg), 0.0, 1.0);
+            gl_FragColor = fgAlpha > 0.02 ? vec4(outRgb, fgAlpha) : vec4(0.0, 0.0, 0.0, 0.0);
+            return;
+          }
+          gl_FragColor = vec4(outRgb, 1.0);
           return;
         }
         // Hologram: the stage's navy field with a faint grid; the faces dim steel-blue glass, toned down so they never
@@ -11218,6 +11234,14 @@ window.__spm1 = { hasDrawn: () => footFitted, strip, syncStrip, view, goal, iso,
   voiceCommand: handleVoiceTranscript, voice, llm: LLM, renderAIPanel, toggleAIPanel,
   handLandmarks, handTest, handStop: stopHand, hand, observeHandFrames,
   setGrid: (v) => { draft.grid = v; applyTheme(); },
+  setCutout: (on) => {
+    post.mat.uniforms.uCutout.value = on ? 1 : 0;
+    shadow.userData.mesh.visible = !on;
+    document.documentElement.style.background = on ? 'transparent' : '';
+    document.body.style.background = on ? 'transparent' : '';
+    stage.style.background = on ? 'transparent' : '';
+    dirty = true;
+  },
   showMe, endShow, boxOfSub, seatBox, freeRect, toScreen, screenRect, ov,
   setStep, stepBy, stepList, setJoint, jointHere, loupe, ringOf, oneOf, applyLink, subMeshes,
   store, hidden, turnOffered, tab: () => tab, uiScale: () => uiScale,
