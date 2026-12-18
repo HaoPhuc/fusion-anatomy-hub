@@ -349,20 +349,30 @@
   .voice-head { display: flex; align-items: center; gap: 8px; }
   .voice-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
   .voicebar.listening .voice-dot { background: var(--sel); animation: voice-pulse 1.1s ease-in-out infinite; }
+  .voicebar.thinking .voice-dot { background: var(--sel); animation: voice-pulse 0.55s ease-in-out infinite; }
   @keyframes voice-pulse { 50% { opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) { .voicebar.listening .voice-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .voicebar.listening .voice-dot, .voicebar.thinking .voice-dot { animation: none; } }
   .voice-state { flex: 1 1 auto; min-width: 0; font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; overflow-wrap: anywhere; }
   .voice-head button { flex: none; border: 1px solid var(--line); background: var(--card); color: inherit;
     border-radius: 6px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; }
   .voice-head button:hover { background: var(--soft); }
   .voice-head button.hot { border-color: var(--sel); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sel) 55%, transparent); }
   .voice-head button[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
+  .voice-head button[data-connected="true"] { border-color: var(--sel); color: var(--sel); font-weight: 650; }
   .voice-answer { margin: 8px 0 0; font-size: calc(13.5px * var(--ui-scale, 1)); line-height: 1.45; }
   .voice-answer[hidden] { display: none; }
   .voice-answer .srcs { display: block; margin-top: 4px; color: var(--muted); font: 500 11px/1.4 var(--mono); }
   .voice-answer .voice-goto { margin-top: 6px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 5px;
     background: var(--soft); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
   .voice-answer .voice-goto:hover { background: var(--chip); }
+  .voice-tour { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
+  .voice-tour[hidden] { display: none; }
+  .voice-tour span { color: var(--muted); font-weight: 600; margin-right: auto; }
+  .voice-tour button, .voice-cancel { border: 1px solid var(--line); background: var(--soft); color: inherit;
+    border-radius: 5px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+  .voice-tour button:hover, .voice-cancel:hover { background: var(--chip); }
+  .voice-cancel { margin-top: 7px; }
+  .voice-cancel[hidden] { display: none; }
   .voice-note { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); }
   .voice-note[hidden] { display: none; }
   .voice-form { display: flex; gap: 6px; margin-top: 9px; }
@@ -371,14 +381,40 @@
   .voice-form button { flex: none; border: 1px solid var(--line); background: var(--card); color: inherit;
     border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
   .voice-form button:hover { background: var(--soft); }
+  .voice-ai-panel { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--rule);
+    max-height: min(56vh, 420px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+  .voice-ai-panel[hidden] { display: none; }
+  .ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ai-row[hidden] { display: none; }
+  .ai-row label { flex: 0 0 68px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ai-row select, .ai-row input[type="text"], .ai-row input[type="password"], .ai-row input[type="url"] {
+    flex: 1 1 140px; min-width: 0; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--card); color: inherit; padding: 5px 8px; font: inherit; font-size: 12.5px; }
+  .ai-row button { flex: none; border: 1px solid var(--line); background: var(--card); color: inherit;
+    border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: pointer; }
+  .ai-row button:hover { background: var(--soft); }
+  .ai-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .ai-presets { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 180px; }
+  .ai-presets button { border: 1px solid var(--line); background: var(--soft); color: inherit;
+    border-radius: 999px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+  .ai-presets button[aria-pressed="true"] { background: var(--chip); border-color: var(--ink); font-weight: 600; }
+  .voice-ai-panel textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--card); color: inherit; padding: 6px 8px; font: inherit; font-size: 12.5px; resize: vertical; }
+  .ai-status { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; flex: 1 1 140px; }
+  .ai-preview { font-size: 12px; color: var(--muted); }
+  .ai-preview summary { cursor: pointer; font-weight: 600; }
+  .ai-preview pre { margin: 6px 0 0; padding: 8px; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--soft); color: var(--ink); white-space: pre-wrap; max-height: 140px; overflow-y: auto; font: 400 11px/1.4 var(--mono); }
+  .blueprint :is(.voicebar button, .voice-form input, .voice-ai-panel input, .voice-ai-panel select, .voice-ai-panel textarea) { border-radius: 0; }
   .ts-util :is(#bVoice, #bHand)[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
   .ts-util :is(#bVoice, #bHand) svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 640px) {
     .ts-util :is(#bVoice, #bHand) .lbl { display: none; }
     .voicebar { bottom: 8px; }
-    .voice-head { flex-wrap: wrap; row-gap: 6px; }
+    .voice-head { flex-wrap: wrap; row-gap: 6px; gap: 5px; }
     .voice-state { flex: 1 0 calc(100% - 20px); }
-    .voice-head button { padding: 4px 8px; }
+    .voice-head button { padding: 4px 7px; font-size: 12px; }
+    .ai-row label { flex: 1 0 100%; }
   }
   /* While the bar is open it is the view's hint: the hint pill under it steps aside. On a phone Voice takes Settings' place
      on the top bar so the title keeps its room; Help opens the same Controls guide, which starts with the settings. */
@@ -2219,17 +2255,69 @@
       <div class="voice-head">
         <span class="voice-dot" aria-hidden="true"></span>
         <span class="voice-state" id="voiceState" role="status">Say a command or ask about a part.</span>
+        <button type="button" id="bVoiceAI" aria-expanded="false" aria-controls="voiceAIPanel" title="Connect an AI model and customize AI guidance">AI</button>
         <button type="button" id="bVoiceListen" aria-label="Listen with microphone" title="Start or stop microphone listening (V)">Listen</button>
         <button type="button" id="bVoiceLang" aria-label="Switch English accent" title="Switch speech recognition accent (UK / US)">UK</button>
         <button type="button" id="bVoiceSpeak" aria-pressed="true" aria-label="Read answers aloud" title="Read answers aloud">Speak</button>
         <button type="button" id="bVoiceClose" aria-label="Close voice control">✕</button>
       </div>
       <p class="voice-answer" id="voiceAnswer" hidden></p>
+      <div class="voice-tour" id="voiceTour" hidden>
+        <span id="voiceTourStatus"></span>
+        <button type="button" id="bVoiceTourNext">Next step</button>
+        <button type="button" id="bVoiceTourStop">Stop tour</button>
+      </div>
+      <button type="button" class="voice-cancel" id="bVoiceCancel" hidden>Cancel request</button>
       <form class="voice-form" id="voiceForm">
         <input id="voiceText" type="text" autocomplete="off" aria-label="Type a voice command"
           placeholder="Try “inspect the TF coils” or “what does the pump do?”">
         <button type="submit">Go</button>
       </form>
+      <div class="voice-ai-panel" id="voiceAIPanel" hidden>
+        <div class="ai-row">
+          <label for="aiProvider">AI model</label>
+          <select id="aiProvider" aria-label="AI provider"></select>
+          <select id="aiRouting" aria-label="AI routing mode">
+            <option value="hybrid">Smart hybrid (fast local + AI)</option>
+            <option value="always">Always AI (Siri conversation)</option>
+          </select>
+        </div>
+        <div class="ai-row" id="aiModelRow">
+          <label for="aiModelSelect">Model ID</label>
+          <select id="aiModelSelect" aria-label="Choose model"></select>
+          <input id="aiModelCustom" type="text" autocomplete="off" placeholder="Custom model ID" aria-label="Custom model ID">
+          <button type="button" id="bAIFetchModels" title="Fetch available models from your provider">Fetch</button>
+        </div>
+        <div class="ai-row" id="aiBaseRow" hidden>
+          <label for="aiBaseUrl">Endpoint</label>
+          <input id="aiBaseUrl" type="url" autocomplete="off" placeholder="http://localhost:11434/v1">
+        </div>
+        <div class="ai-row" id="aiKeyRow" hidden>
+          <label for="aiApiKey">API key</label>
+          <input id="aiApiKey" type="password" autocomplete="off" placeholder="Paste your API key">
+          <button type="button" id="bAIKeyToggle">Show</button>
+          <button type="button" id="bAIKeyClear">Clear</button>
+          <label class="ai-check"><input type="checkbox" id="aiRememberKey"> Remember key</label>
+        </div>
+        <div class="ai-row">
+          <label>Guidance</label>
+          <div class="ai-presets" id="aiPresetRow"></div>
+        </div>
+        <textarea id="aiGuidance" rows="2" placeholder="Optional guidance for the AI (e.g. reply in simple terms, focus on vacuum seals, speak in another language, keep answers under 20 words)…"></textarea>
+        <div class="ai-row">
+          <label class="ai-check" style="flex:1 1 auto;"><input type="checkbox" id="aiConverse"> Listen automatically after AI speaks (Siri hands-free)</label>
+        </div>
+        <div class="ai-row">
+          <button type="button" id="bAITest">Test connection</button>
+          <button type="button" id="bAIClearChat">New chat</button>
+          <span class="ai-status" id="aiStatus" role="status"></span>
+        </div>
+        <details class="ai-preview">
+          <summary>Preview guidance &amp; scene context sent to AI</summary>
+          <pre id="aiGuidancePreview"></pre>
+        </details>
+        <p class="voice-note" style="margin:0;">Direct browser connection: your API key stays in this browser session (never sent to MinimaK servers).</p>
+      </div>
       <p class="voice-note" id="voiceNote" hidden></p>
     </section>
 
@@ -2356,6 +2444,7 @@
 
 <script src="parts.js"></script>
 <script src="voice.js"></script>
+<script src="llm.js"></script>
 <script src="hand.js"></script>
 <script src="joints.js"></script>
 <script src="device.js"></script>
@@ -7594,16 +7683,24 @@ function renderHelp(box) {
       ['Show me (on a sheet’s bar or a Made of row)', 'frame the sub-part close up; the links on the inspection bar go back'],
       ['Hold a finger still', 'a loupe shows the view under it at 3×, with the name of what it is on; slide to move it, lift to act as a tap there (preview the sheet, select, or answer). Lifting over nothing keeps the preview'],
     ]],
+    ['Voice and AI assistant', [
+      ['Voice button or V', 'open the voice bar to speak or type commands and grounded questions (“inspect the TF coils”, “take apart the viewports”, “what does the pump do?”)'],
+      ['AI button (in the voice bar)', 'keep Built-in (Offline, no key) or connect Google Gemini, OpenAI GPT, Anthropic Claude, OpenRouter, or a local/custom OpenAI-compatible server directly from your browser; API keys stay in this session unless Remember key is ticked'],
+      ['Guidance presets and custom box', 'pick a preset (Lab guide, First-year student, Technician, Tour host) and add custom instructions for depth, focus or language'],
+      ['Smart hybrid or Always AI', 'Smart hybrid runs simple one-shot commands locally at once and sends questions, multi-step commands and tours to the AI; Always AI routes every utterance for Siri-style conversation (with optional hands-free follow-up after speaking)'],
+      ['Advanced commands and tours', 'isolate a subsystem (“isolate the magnets”), focus a sub-part (“show me the copper gasket on the viewport”), open a joint sheet, or run a guided 3D tour (Next step / Stop tour)'],
+      ['Speak · UK/US · Esc', 'turn spoken answers on or off, switch English accent, or press Esc to close the AI panel or voice bar'],
+    ]],
     ['Hand (camera)', [
       ['Hand button or X', 'hand mode: the panel and tool bar fold away, a cursor ring follows your index finger. Video is processed on this device only'],
-      ['Point and hold', 'hold the ring on a part for half a second to select it. Pinch to inspect the selected part'],
-      ['Point at a button and pinch', 'use the edge controls, including Previous piece, Next piece and Done while inspecting'],
+      ['Point and hold, or pinch', 'hold the ring on a part for half a second (or pinch right away) to select it; pinch a selected part to inspect it'],
+      ['Point at a button and pinch', 'use the edge controls (including voice control buttons, Prev/Next step, Take apart, Ghost, Previous/Next piece and Done while inspecting)'],
       ['Apple grip', 'curve your fingers around an imaginary apple for a moment, then move your hand to turn the machine'],
       ['One or two fists', 'move a fist to pan, or close both grips after zooming and move both fists together to reposition the model'],
       ['One open palm', 'release immediately and reposition your arm'],
       ['Two apple grips', 'spread your hands to zoom in or bring them together to zoom out. Open either palm to stop'],
       ['V sign held still (index and middle finger)', 'start or stop voice control, since the keyboard is out of reach in hand mode'],
-      ['Calibrate (in the camera preview)', 'point at each corner and pinch. Then hold an open palm, apple grip and fist in turn. Hold each still until the prompt changes. Cancel keeps the previous settings'],
+      ['Calibrate and Setup (in the camera preview)', 'choose your screen distance profile, left/right controls side and camera, or Calibrate your reach and three poses (Reset calibration restores defaults)'],
     ]],
     ['Made of rows', [
       ['Click or Space', 'keep its sheet, or close it'],
@@ -9263,12 +9360,39 @@ $('instCsv').addEventListener('click', downloadCsv);
 $('instPrint').addEventListener('click', () => { buildPack(); window.print(); });
 window.addEventListener('beforeprint', () => { if (install.open) buildPack(); });
 
-// ---------- Voice control ----------
-// Push-to-talk with the browser's own speech recognition: no API key, no backend, and no model in
-// charge of the scene. voice.js turns a transcript into one validated action (or an answer grounded
-// in the page's full documentation); the action runs through the same functions as buttons and keys.
-// Typing in the bar does the same thing, for browsers without recognition and for quiet rooms.
+// ---------- Voice control + AI assistant ----------
+// Push-to-talk with the browser's own speech recognition: no backend and no server-side model.
+// voice.js handles instant deterministic commands and local grounded Q&A; llm.js optionally
+// connects to the user's chosen LLM directly from the browser for Siri-style conversation,
+// user-editable AI guidance, multi-step scene actions, and guided 3D tours.
 const Voice = window.SPM1_VOICE;
+const LLM = window.SPM1_LLM;
+const DEFAULT_AI = LLM ? { ...LLM.DEFAULT_CONFIG } : {
+  provider: 'builtin', model: '', baseUrl: '', routing: 'hybrid',
+  preset: 'lab', guidance: '', converse: false, rememberKey: false, apiKey: '',
+};
+function loadAIConfig() {
+  let saved = {};
+  try { saved = JSON.parse(store.get('spm1-voice-ai') || '{}') || {}; } catch { saved = {}; }
+  const cfg = { ...DEFAULT_AI, ...saved, apiKey: '' };
+  if (LLM && !LLM.PROVIDERS[cfg.provider]) cfg.provider = 'builtin';
+  try {
+    const sessKey = sessionStorage.getItem('spm1-voice-ai-key') || '';
+    const localKey = cfg.rememberKey ? (store.get('spm1-voice-ai-key') || '') : '';
+    cfg.apiKey = sessKey || localKey || '';
+  } catch { cfg.apiKey = ''; }
+  return cfg;
+}
+function saveAIConfig() {
+  const { apiKey, ...rest } = voice.ai;
+  store.set('spm1-voice-ai', JSON.stringify(rest));
+  try {
+    if (apiKey) sessionStorage.setItem('spm1-voice-ai-key', apiKey);
+    else sessionStorage.removeItem('spm1-voice-ai-key');
+  } catch { /* ignore */ }
+  if (rest.rememberKey && apiKey) store.set('spm1-voice-ai-key', apiKey);
+  else store.set('spm1-voice-ai-key', '');
+}
 const voice = {
   recognition: null,
   listening: false,
@@ -9278,6 +9402,12 @@ const voice = {
   lang: store.get('spm1-voice-lang') || null,
   lastTopicId: null,
   audioCtx: null,
+  ai: loadAIConfig(),
+  history: [],
+  inflight: null,
+  tour: null,
+  lastInputViaMic: false,
+  converseTimer: null,
 };
 function voicePieces() {
   const list = [];
@@ -9332,11 +9462,17 @@ function playVoiceCue(kind) {
   } catch { /* ignore blocked audio contexts */ }
 }
 // Speak formatted prose in short sentence chunks to avoid Chromium's ~15 s synthesis cutoff.
-function speakAnswer(text) {
-  if (!voice.speak || !('speechSynthesis' in window)) return;
+function speakAnswer(text, onDone = null) {
+  if (!voice.speak || !('speechSynthesis' in window)) {
+    if (onDone) onDone(false);
+    return;
+  }
   speechSynthesis.cancel();
   const clean = Voice.formatForSpeech ? Voice.formatForSpeech(text) : text;
-  if (!clean) return;
+  if (!clean) {
+    if (onDone) onDone(false);
+    return;
+  }
   const parts = clean.match(/[^.!?]+[.!?]*\s*/g) || [clean];
   let chunk = '';
   const queue = [];
@@ -9345,11 +9481,51 @@ function speakAnswer(text) {
     else chunk += s;
   }
   if (chunk.trim()) queue.push(chunk.trim());
-  for (const seg of queue) {
+  let settled = false;
+  const finishSpeak = () => {
+    if (settled) return;
+    settled = true;
+    if (onDone) onDone(true);
+  };
+  queue.forEach((seg, idx) => {
     const utterance = new SpeechSynthesisUtterance(seg);
     utterance.lang = voiceLang();
+    if (idx === queue.length - 1 && onDone) {
+      utterance.onend = finishSpeak;
+      utterance.onerror = finishSpeak;
+    }
     speechSynthesis.speak(utterance);
+  });
+}
+function clearConverseTimer() {
+  if (voice.converseTimer) { clearTimeout(voice.converseTimer); voice.converseTimer = null; }
+}
+function maybeFollowUpListen() {
+  clearConverseTimer();
+  if (!voice.ai.converse || voice.ai.provider === 'builtin' || !voice.lastInputViaMic) return;
+  if ($('voiceBar').hidden || document.hidden || voice.listening || voice.starting || voice.tour) return;
+  voice.converseTimer = setTimeout(() => {
+    voice.converseTimer = null;
+    if (!$('voiceBar').hidden && !document.hidden && !voice.listening && !voice.starting && !voice.tour) {
+      startListening();
+    }
+  }, 380);
+}
+function cancelVoiceRequest() {
+  if (voice.inflight) {
+    voice.inflight.abort();
+    voice.inflight = null;
   }
+  $('voiceBar').classList.remove('thinking');
+  $('bVoiceCancel').hidden = true;
+}
+function stopVoiceTour() {
+  if (voice.tour?.timer) clearTimeout(voice.tour.timer);
+  voice.tour = null;
+  $('voiceTour').hidden = true;
+  $('voiceTourStatus').textContent = '';
+  window.speechSynthesis?.cancel();
+  fitVoiceBar();
 }
 function showVoiceBar(open) {
   $('voiceBar').hidden = !open;
@@ -9360,8 +9536,14 @@ function showVoiceBar(open) {
     note.hidden = !open || !hasRec;
     if (open && hasRec) note.textContent = 'Microphone speech recognition uses your browser’s speech service. Type above to stay completely local.';
   }
-  if (open) { syncVoiceLangButton(); fitVoiceBar(); }
-  if (!open) { stopListening(true); window.speechSynthesis?.cancel(); }
+  if (open) { syncVoiceLangButton(); renderAIPanel(); fitVoiceBar(); }
+  if (!open) {
+    clearConverseTimer();
+    cancelVoiceRequest();
+    stopVoiceTour();
+    stopListening(true);
+    window.speechSynthesis?.cancel();
+  }
 }
 function stopListening(abort = false) {
   voice.sessionId++;
@@ -9379,37 +9561,82 @@ function stopListening(abort = false) {
 function voiceContext() {
   return (hand.on && hand.hoverPart) || iso.part || state.select;
 }
-function handleVoiceTranscript(raw) {
-  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces(), voiceContext(), voice.lastTopicId);
+function voiceSceneSnapshot() {
+  const activePart = iso.part || state.select || null;
+  const activePieces = activePart ? (piecesOf.get(activePart) || []).map((pc) => pc.userData.label) : [];
+  const activeSubparts = activePart ? [...subsOf(activePart, iso.focus || null).keys()] : [];
+  return {
+    selectedPart: state.select,
+    inspectedPart: iso.part,
+    focusedPiece: iso.focus?.userData.label || null,
+    apart: iso.apart,
+    jointOpen: iso.joint?.name || null,
+    step: iso.step,
+    stepCount: stepList().length,
+    ghost: iso.context,
+    explode: state.explode,
+    cutaway: state.cut,
+    hiddenParts: [...hidden],
+    theme: appearanceName(),
+    installOpen: install.open,
+    installJoint: install.joint,
+    handMode: hand.on,
+    handHoverPart: hand.on ? hand.hoverPart : null,
+    activePieces,
+    activeSubparts,
+  };
+}
+function matchSubpartLabel(partId, requested) {
+  const subs = [...subsOf(partId).keys()];
+  if (!subs.length) return null;
+  const q = String(requested || '').trim().toLowerCase();
+  if (!q) return null;
+  const exact = subs.find((s) => s.toLowerCase() === q);
+  if (exact) return exact;
+  const includes = subs.find((s) => s.toLowerCase().includes(q) || q.includes(s.toLowerCase()));
+  if (includes) return includes;
+  const words = q.split(/\s+/).filter((w) => w.length >= 2);
+  return subs.find((s) => {
+    const low = s.toLowerCase();
+    return words.every((w) => low.includes(w));
+  }) || null;
+}
+function framePartList(ids) {
+  const b = new THREE.Box3();
+  for (const id of ids) {
+    const partBox = boxOfPart(id);
+    if (!partBox.isEmpty()) b.union(partBox);
+  }
+  if (!b.isEmpty()) frameBox(b, 1.45);
+}
+function executeVoiceAction(cmd, opts = {}) {
+  const heard = opts.heard || '';
+  const quiet = !!opts.quiet;
   const part = cmd.partId ? partById.get(cmd.partId) : null;
   const piece = cmd.pieceLabel
     ? (piecesOf.get(cmd.partId) || []).find((pc) => pc.userData.label === cmd.pieceLabel) || null
     : null;
-  const heard = `“${String(raw).trim()}”`;
-  if (cmd.action !== 'question' && cmd.action !== 'help') window.speechSynthesis?.cancel();
-  if (cmd.action !== 'question') voice.lastTopicId = null;
-  if (cmd.action !== 'close' && cmd.action !== 'install') closeInstall();
-
   let spokenBrief = null;
+  let note = null;
+
   switch (cmd.action) {
     case 'close':
       showVoiceBar(false);
       break;
     case 'cancelled':
-      setVoiceState(`${heard} — okay, I will not do that.`);
+      note = `${heard} — okay, I will not do that.`;
       break;
     case 'reassemble':
       if (iso.part && iso.apart) setApart(false);
       else if (iso.part) endInspect();
       else if (state.explode) setExplode(false);
-      setVoiceState(`${heard} — back together.`);
+      note = `${heard} — back together.`;
       spokenBrief = 'Back together.';
       break;
     case 'help': {
       const text = 'Try “go to the TF coils”, “inspect the vacuum pump”, “take apart the viewports”, “next step”, “explode the machine”, “blueprint theme”, or ask “what does the Langmuir probe do?”';
-      setVoiceState(heard, text);
-      speakAnswer(text);
-      break;
+      if (!quiet) { setVoiceState(heard, text); speakAnswer(text); }
+      return { spokenBrief: text };
     }
     case 'question': {
       const result = Voice.answerQuestion(cmd.question, DOCS, voiceContext(), INST);
@@ -9417,102 +9644,178 @@ function handleVoiceTranscript(raw) {
       // Do not kick the user out of an active inspection just for asking a factual question.
       const keepInspect = !!(iso.part && result.partId && result.partId !== iso.part);
       if (result.partId && !keepInspect) select(result.partId);
-      setVoiceState(heard, result.answer, result.sources, keepInspect ? result.partId : null);
-      announce(result.answer);
-      speakAnswer(result.answer);
+      if (!quiet) {
+        setVoiceState(heard, result.answer, result.sources, keepInspect ? result.partId : null);
+        announce(result.answer);
+        speakAnswer(result.answer);
+      }
       if (hand.on) { renderHandTargets(); updateHandCard(); }
-      return { ...cmd, answer: result };
+      return { answer: result };
     }
     case 'select':
       if (hidden.has(cmd.partId)) setHidden([cmd.partId], false);
       select(cmd.partId);
-      setVoiceState(`${heard} — showing ${part.name}.`);
+      note = `${heard} — showing ${part.name}.`;
       spokenBrief = `Showing ${part.name}.`;
       break;
     case 'focus':
       if (hidden.has(cmd.partId)) setHidden([cmd.partId], false);
       if (piece) focusPiece(piece);
       else { select(cmd.partId); zoomToPart(cmd.partId); }
-      setVoiceState(`${heard} — ${piece ? piece.userData.label : part.name}.`);
+      note = `${heard} — ${piece ? piece.userData.label : part.name}.`;
       spokenBrief = piece ? piece.userData.label : part.name;
       break;
     case 'inspect':
+      if (hidden.has(cmd.partId)) setHidden([cmd.partId], false);
       inspect(cmd.partId, piece);
-      setVoiceState(`${heard} — inspecting ${piece ? piece.userData.label : part.name}.`);
+      note = `${heard} — inspecting ${piece ? piece.userData.label : part.name}.`;
       spokenBrief = `Inspecting ${piece ? piece.userData.label : part.name}.`;
       break;
     case 'apart':
+      if (hidden.has(cmd.partId)) setHidden([cmd.partId], false);
       inspect(cmd.partId, piece);
       setApart(true);
-      setVoiceState(iso.apart
+      note = iso.apart
         ? `${heard} — ${part.name} taken apart.`
-        : `${heard} — ${part.name} does not come apart in the drawing.`);
+        : `${heard} — ${part.name} does not come apart in the drawing.`;
       spokenBrief = iso.apart ? `${part.name} taken apart.` : `${part.name} does not come apart.`;
       break;
     case 'attach':
       if (iso.part === cmd.partId && iso.apart) setApart(false);
       else if (iso.part === cmd.partId) endInspect();
       else select(cmd.partId);
-      setVoiceState(`${heard} — ${part.name} back in place.`);
+      note = `${heard} — ${part.name} back in place.`;
       break;
     case 'hide':
       setHidden([cmd.partId], true);
-      setVoiceState(`${heard} — ${part.name} hidden.`);
+      note = `${heard} — ${part.name} hidden.`;
       break;
     case 'unhide':
       setHidden([cmd.partId], false);
       select(cmd.partId);
-      setVoiceState(`${heard} — ${part.name} shown.`);
+      note = `${heard} — ${part.name} shown.`;
       break;
     case 'unhideAll':
       if (hidden.size) setHidden([...hidden], false);
-      setVoiceState(`${heard} — all parts shown.`);
+      note = `${heard} — all parts shown.`;
       break;
+    case 'isolateGroup': {
+      const groupIds = DOCS.PARTS.filter((p) => p.group === cmd.group).map((p) => p.id);
+      const otherIds = DOCS.PARTS.filter((p) => p.group !== cmd.group).map((p) => p.id);
+      if (iso.part && !groupIds.includes(iso.part)) endInspect();
+      if (otherIds.length) setHidden(otherIds, true);
+      if (groupIds.length) setHidden(groupIds, false);
+      select(null);
+      framePartList(groupIds);
+      const gName = DOCS.GROUPS.find((g) => g.id === cmd.group)?.name || cmd.group;
+      note = `${heard} — showing ${gName}.`;
+      spokenBrief = `Showing ${gName}.`;
+      break;
+    }
+    case 'hideGroup': {
+      const ids = DOCS.PARTS.filter((p) => p.group === cmd.group).map((p) => p.id);
+      if (ids.length) setHidden(ids, true);
+      const gName = DOCS.GROUPS.find((g) => g.id === cmd.group)?.name || cmd.group;
+      note = `${heard} — ${gName} hidden.`;
+      break;
+    }
+    case 'unhideGroup': {
+      const ids = DOCS.PARTS.filter((p) => p.group === cmd.group).map((p) => p.id);
+      if (ids.length) setHidden(ids, false);
+      const gName = DOCS.GROUPS.find((g) => g.id === cmd.group)?.name || cmd.group;
+      note = `${heard} — ${gName} shown.`;
+      break;
+    }
+    case 'showOnly': {
+      const keep = new Set(cmd.partIds || []);
+      const otherIds = DOCS.PARTS.filter((p) => !keep.has(p.id)).map((p) => p.id);
+      if (iso.part && !keep.has(iso.part)) endInspect();
+      if (otherIds.length) setHidden(otherIds, true);
+      if (keep.size) setHidden([...keep], false);
+      if (keep.size === 1) select([...keep][0]);
+      else { select(null); framePartList([...keep]); }
+      note = `${heard} — isolated ${keep.size} part${keep.size === 1 ? '' : 's'}.`;
+      break;
+    }
+    case 'showSubpart': {
+      if (hidden.has(cmd.partId)) setHidden([cmd.partId], false);
+      const sub = matchSubpartLabel(cmd.partId, cmd.subLabel);
+      if (sub) {
+        showMe(cmd.partId, sub);
+        if (cmd.keepSheet) keepSheet(cmd.partId, sub);
+        note = `${heard} — ${sub}.`;
+        spokenBrief = `Showing ${sub}.`;
+      } else {
+        inspect(cmd.partId);
+        note = `${heard} — inspecting ${part.name}.`;
+      }
+      break;
+    }
+    case 'openJointById': {
+      const j = instById.get(cmd.jointId);
+      if (j) {
+        if (cmd.in3d) {
+          showJoint(j);
+          if (jointHere()) setJoint(true);
+        } else {
+          openInstall(j.id);
+        }
+        note = `${heard} — ${j.name}.`;
+        spokenBrief = j.name;
+      }
+      break;
+    }
     case 'explode':
       if (iso.part) endInspect();
       setExplode(cmd.on);
-      setVoiceState(cmd.on ? `${heard} — exploded.` : `${heard} — back together.`);
+      note = cmd.on ? `${heard} — exploded.` : `${heard} — back together.`;
       spokenBrief = cmd.on ? 'Machine exploded.' : 'Machine reassembled.';
       break;
     case 'cutaway':
       setCut(cmd.on);
-      setVoiceState(`${heard} — cutaway ${cmd.on ? 'on' : 'off'}.`);
+      note = `${heard} — cutaway ${cmd.on ? 'on' : 'off'}.`;
       break;
     case 'ghost':
       if (iso.part) setContext(cmd.on);
-      setVoiceState(iso.part ? `${heard} — ghost ${cmd.on ? 'on' : 'off'}.` : `${heard} — inspect a part first to toggle ghost.`);
+      note = iso.part ? `${heard} — ghost ${cmd.on ? 'on' : 'off'}.` : `${heard} — inspect a part first to toggle ghost.`;
       break;
     case 'labels':
       if ($('bLabels')) {
         setPressed('bLabels', cmd.on);
         ov.dirty = true;
-        setVoiceState(`${heard} — labels ${cmd.on ? 'on' : 'off'}.`);
+        note = `${heard} — labels ${cmd.on ? 'on' : 'off'}.`;
       } else {
-        setVoiceState(`${heard} — labels show when hovering or selecting a part.`);
+        note = `${heard} — labels show when hovering or selecting a part.`;
       }
       break;
     case 'install':
       if (cmd.on) openInstall(install.joint);
       else closeInstall();
-      setVoiceState(cmd.on ? `${heard} — Install reference open.` : `${heard} — back to 3D study.`);
+      note = cmd.on ? `${heard} — Install reference open.` : `${heard} — back to 3D study.`;
       break;
     case 'runGuide':
       if (iso.part) endInspect();
       setPanel('insp', true);
       setTab('run');
-      setVoiceState(`${heard} — Run guide.`);
+      note = `${heard} — Run guide.`;
       break;
     case 'turnToSee':
-      if (turnOffered()) { turnToSee(); setVoiceState(`${heard} — turned to see.`); }
-      else setVoiceState(`${heard} — sub-parts are already clear of each other.`);
+      if (turnOffered()) { turnToSee(); note = `${heard} — turned to see.`; }
+      else note = `${heard} — sub-parts are already clear of each other.`;
       break;
     case 'stepDisassembly':
       if (stepList().length) {
         if (cmd.step === 0) setStep(null);
         else stepBy(cmd.step);
-        setVoiceState(iso.step ? `${heard} — step ${iso.step} of ${stepList().length}.` : `${heard} — all steps.`);
+        note = iso.step ? `${heard} — step ${iso.step} of ${stepList().length}.` : `${heard} — all steps.`;
       } else {
-        setVoiceState(`${heard} — take a part apart or open a joint first.`);
+        note = `${heard} — take a part apart or open a joint first.`;
+      }
+      break;
+    case 'setStep':
+      if (stepList().length) {
+        setStep(cmd.step);
+        note = iso.step ? `${heard} — step ${iso.step} of ${stepList().length}.` : `${heard} — all steps.`;
       }
       break;
     case 'spread':
@@ -9520,94 +9823,274 @@ function handleVoiceTranscript(raw) {
         iso.apartSpread = clamp(iso.apartSpread + cmd.delta, 0.4, 2.5);
         $('sApart').value = iso.apartSpread; $('oApart').textContent = fmtSpread(iso.apartSpread);
         frameIsolated(false);
-        setVoiceState(`${heard} — spread ${fmtSpread(iso.apartSpread)}.`);
+        note = `${heard} — spread ${fmtSpread(iso.apartSpread)}.`;
       } else if (state.explode) {
         state.spread = clamp(state.spread + cmd.delta, 0.4, 2.5);
         $('sSpread').value = state.spread; $('oSpread').textContent = fmtSpread(state.spread);
         fitAll();
-        setVoiceState(`${heard} — spread ${fmtSpread(state.spread)}.`);
+        note = `${heard} — spread ${fmtSpread(state.spread)}.`;
       } else {
-        setVoiceState(`${heard} — explode the machine or take a part apart first.`);
+        note = `${heard} — explode the machine or take a part apart first.`;
+      }
+      break;
+    case 'setSpread':
+      if (iso.part && (iso.apart || iso.joint)) {
+        iso.apartSpread = clamp(cmd.value, 0.4, 2.5);
+        $('sApart').value = iso.apartSpread; $('oApart').textContent = fmtSpread(iso.apartSpread);
+        frameIsolated(false);
+        note = `${heard} — spread ${fmtSpread(iso.apartSpread)}.`;
+      } else if (state.explode) {
+        state.spread = clamp(cmd.value, 0.4, 2.5);
+        $('sSpread').value = state.spread; $('oSpread').textContent = fmtSpread(state.spread);
+        fitAll();
+        note = `${heard} — spread ${fmtSpread(state.spread)}.`;
       }
       break;
     case 'autorotate':
       setRotation(cmd.on);
-      setVoiceState(`${heard} — rotation ${cmd.on ? 'started' : 'stopped'}.`);
+      note = `${heard} — rotation ${cmd.on ? 'started' : 'stopped'}.`;
       break;
     case 'theme':
       setLook(LOOK_GONE[cmd.theme] || cmd.theme);
-      setVoiceState(`${heard} — theme updated.`);
+      note = `${heard} — theme updated.`;
       break;
     case 'joint': {
       const wasJoint = !!iso.joint;
       if (cmd.on) inspect(part ? cmd.partId : 'gaskets', piece);
       if (jointHere() || iso.joint) setJoint(cmd.on);
       if (cmd.on) {
-        setVoiceState(iso.joint ? `${heard} — joint open.` : `${heard} — no joint to open here.`);
+        note = iso.joint ? `${heard} — joint open.` : `${heard} — no joint to open here.`;
       } else {
-        setVoiceState(wasJoint && !iso.joint ? `${heard} — joint closed.` : `${heard} — no joint to close here.`);
+        note = wasJoint && !iso.joint ? `${heard} — joint closed.` : `${heard} — no joint to close here.`;
       }
       break;
     }
     case 'stepPiece':
       if (iso.part) stepPiece(cmd.step);
-      setVoiceState(iso.part ? heard : `${heard} — inspect a part first, then step through its pieces.`);
+      note = iso.part ? heard : `${heard} — inspect a part first, then step through its pieces.`;
       break;
     case 'allPieces':
       if (iso.part) setFocus(null);
-      setVoiceState(iso.part ? `${heard} — every piece.` : `${heard} — inspect a part first.`);
+      note = iso.part ? `${heard} — every piece.` : `${heard} — inspect a part first.`;
       break;
     case 'zoom':
       zoomBy(cmd.factor);
-      setVoiceState(heard);
+      note = heard;
       break;
     case 'pan':
       panBy(cmd.dx, cmd.dy);
-      setVoiceState(heard);
+      note = heard;
       break;
     case 'rotate':
       orbitBy(cmd.dx, cmd.dy);
-      setVoiceState(heard);
+      note = heard;
       break;
     case 'view':
       touched = true;
       lookFrom(...VIEWS[cmd.view]);
-      setVoiceState(heard);
+      note = heard;
       break;
     case 'done':
       endInspect();
-      setVoiceState(`${heard} — back to the assembly.`);
+      note = `${heard} — back to the assembly.`;
       spokenBrief = 'Back to the assembly.';
       break;
     case 'back':
       goBack();
-      setVoiceState(heard);
+      note = heard;
       break;
     case 'home':
       if (iso.part) endInspect();
       if (state.explode) setExplode(false);
       select(null);
       resetView();
-      setVoiceState(`${heard} — the whole machine.`);
+      note = `${heard} — the whole machine.`;
       spokenBrief = 'Home view.';
       break;
     default:
-      playVoiceCue('err');
-      setVoiceState(heard, 'I did not catch a part or command there. Try “inspect the TF coils”, or ask “what does the pump do?”');
-      break;
+      if (!quiet) {
+        playVoiceCue('err');
+        setVoiceState(heard, 'I did not catch a part or command there. Try “inspect the TF coils”, or ask “what does the pump do?”');
+      }
+      return { spokenBrief: null };
   }
+  if (!quiet && note) setVoiceState(note);
+  dirty = true;
+  return { spokenBrief };
+}
+function runVoiceTourBeat(index) {
+  const tour = voice.tour;
+  if (!tour) return;
+  if (index >= tour.steps.length) {
+    stopVoiceTour();
+    maybeFollowUpListen();
+    return;
+  }
+  if (tour.timer) { clearTimeout(tour.timer); tour.timer = null; }
+  tour.index = index;
+  const beat = tour.steps[index];
+  for (const act of beat.actions || []) {
+    if (act.action !== 'close' && act.action !== 'install' && act.action !== 'openJointById') closeInstall();
+    executeVoiceAction(act, { heard: tour.heard, quiet: true });
+  }
+  const hasMore = index + 1 < tour.steps.length;
+  $('voiceTour').hidden = false;
+  $('voiceTourStatus').textContent = `Guided tour · step ${index + 1} of ${tour.steps.length}`;
+  $('bVoiceTourNext').hidden = !hasMore;
+  setVoiceState(tour.heard, beat.say || `Step ${index + 1}`, index === 0 ? tour.sources : []);
+  if (beat.say) announce(beat.say);
+  if (hand.on) { renderHandTargets(); updateHandCard(); }
+  fitVoiceBar();
+
+  const advance = () => {
+    if (voice.tour !== tour || tour.index !== index) return;
+    if (hasMore) {
+      tour.timer = setTimeout(() => {
+        if (voice.tour === tour && tour.index === index) runVoiceTourBeat(index + 1);
+      }, beat.pauseMs ?? 650);
+    } else {
+      stopVoiceTour();
+      maybeFollowUpListen();
+    }
+  };
+  if (beat.say && voice.speak && ('speechSynthesis' in window)) {
+    speakAnswer(beat.say, () => advance());
+  } else if (hasMore) {
+    tour.timer = setTimeout(() => {
+      if (voice.tour === tour && tour.index === index) runVoiceTourBeat(index + 1);
+    }, Math.max(900, beat.pauseMs ?? 900));
+  }
+}
+function startVoiceTour(steps, sources, heard) {
+  stopVoiceTour();
+  if (!steps.length) return;
+  voice.tour = { steps, sources: sources || [], heard, index: 0, timer: null };
+  runVoiceTourBeat(0);
+}
+function applyLLMPlan(raw, heard, res) {
+  const plan = res.plan;
+  const provLabel = LLM?.PROVIDERS[voice.ai.provider]?.shortName || 'AI';
+  voice.history.push({ role: 'user', content: String(raw).trim() });
+  voice.history.push({
+    role: 'assistant',
+    content: JSON.stringify({
+      say: plan.say,
+      sources: plan.sources,
+      actions: plan.actions,
+      tour: plan.tour,
+      focusPartId: plan.focusPartId,
+    }),
+  });
+  if (voice.history.length > 12) voice.history.splice(0, voice.history.length - 12);
+
+  if (plan.tour.length) {
+    playVoiceCue('ok');
+    startVoiceTour(plan.tour, plan.sources, heard);
+    return plan;
+  }
+
+  let closed = false;
+  for (const act of plan.actions) {
+    if (act.action === 'close') { closed = true; showVoiceBar(false); break; }
+    if (act.action !== 'install' && act.action !== 'openJointById') closeInstall();
+    executeVoiceAction(act, { heard, quiet: true });
+  }
+  if (closed) return plan;
+
+  const targetPart = plan.focusPartId || plan.actions.find((a) => a.partId)?.partId || null;
+  if (targetPart) voice.lastTopicId = targetPart;
+  const keepInspect = !!(iso.part && !plan.actions.length && plan.focusPartId && plan.focusPartId !== iso.part);
+  if (!plan.actions.length && plan.focusPartId && !keepInspect) {
+    if (hidden.has(plan.focusPartId)) setHidden([plan.focusPartId], false);
+    select(plan.focusPartId);
+  }
+
+  const stateTitle = `${heard} — ${provLabel} (${res.model})`;
+  setVoiceState(stateTitle, plan.say || null, plan.sources, keepInspect ? plan.focusPartId : null);
+  if (plan.say) {
+    announce(plan.say);
+    speakAnswer(plan.say, () => maybeFollowUpListen());
+  } else {
+    maybeFollowUpListen();
+  }
+  if (hand.on) { renderHandTargets(); updateHandCard(); }
+  playVoiceCue('ok');
+  fitVoiceBar();
+  return plan;
+}
+function handleVoiceTranscript(raw, opts = {}) {
+  clearConverseTimer();
+  stopVoiceTour();
+  cancelVoiceRequest();
+  voice.lastInputViaMic = !!opts.fromMic;
+
+  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces(), voiceContext(), voice.lastTopicId);
+  const heard = `“${String(raw).trim()}”`;
+
+  if (LLM && LLM.shouldUseLLM(raw, cmd, voice.ai)) {
+    window.speechSynthesis?.cancel();
+    if ($('voiceBar').hidden) showVoiceBar(true);
+    const provLabel = LLM.PROVIDERS[voice.ai.provider]?.shortName || 'AI';
+    $('voiceBar').classList.add('thinking');
+    $('bVoiceCancel').hidden = false;
+    setVoiceState(`${heard} — asking ${provLabel}…`);
+    const ctrl = new AbortController();
+    voice.inflight = ctrl;
+    const promise = LLM.askLLM({
+      config: voice.ai,
+      transcript: raw,
+      history: voice.history,
+      docs: DOCS,
+      joints: INST,
+      pieces: voicePieces(),
+      scene: voiceSceneSnapshot(),
+      signal: ctrl.signal,
+    }).then((res) => {
+      if (voice.inflight === ctrl) voice.inflight = null;
+      $('voiceBar').classList.remove('thinking');
+      $('bVoiceCancel').hidden = true;
+      const plan = applyLLMPlan(raw, heard, res);
+      return { action: 'llm', transcript: raw, res, plan };
+    }).catch((err) => {
+      if (voice.inflight === ctrl) voice.inflight = null;
+      $('voiceBar').classList.remove('thinking');
+      $('bVoiceCancel').hidden = true;
+      if (ctrl.signal.aborted) {
+        setVoiceState(`${heard} — cancelled.`);
+        return { action: 'cancelled', transcript: raw };
+      }
+      if (cmd.action !== 'close' && cmd.action !== 'install') closeInstall();
+      const out = executeVoiceAction(cmd, { heard });
+      const errMsg = err?.message || 'AI unavailable';
+      if (cmd.action === 'unknown') {
+        setVoiceState(`${heard} — ${errMsg}`, 'Could not reach the AI model cleanly, and the offline parser did not recognise a command.');
+      } else {
+        $('voiceState').textContent = `${$('voiceState').textContent} (${errMsg} — ran offline)`;
+      }
+      return { ...cmd, llmError: errMsg, ...out };
+    });
+    return { action: 'llm', transcript: raw, localCmd: cmd, promise };
+  }
+
+  if (cmd.action !== 'question' && cmd.action !== 'help') window.speechSynthesis?.cancel();
+  if (cmd.action !== 'question') voice.lastTopicId = null;
+  if (cmd.action !== 'close' && cmd.action !== 'install') closeInstall();
+
+  const out = executeVoiceAction(cmd, { heard });
   if (cmd.action !== 'unknown' && cmd.action !== 'none' && cmd.action !== 'close') playVoiceCue('ok');
   // Keep hand-mode edge targets and part card in sync after voice commands,
   // and give brief spoken confirmation when standing back in hand mode.
-  if (hand.on) {
+  if (hand.on && cmd.action !== 'question') {
     renderHandTargets();
     updateHandCard();
-    if (spokenBrief) speakAnswer(spokenBrief);
+    if (out.spokenBrief) speakAnswer(out.spokenBrief);
+  } else if (cmd.action !== 'question' && cmd.action !== 'help' && cmd.action !== 'close') {
+    maybeFollowUpListen();
   }
-  dirty = true;
-  return cmd;
+  return out.answer ? { ...cmd, answer: out.answer } : cmd;
 }
 function startListening() {
+  clearConverseTimer();
   closeInstall();
   showVoiceBar(true);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -9644,12 +10127,14 @@ function startListening() {
       setVoiceState(`Listening… “${alternatives[0]}”`);
       return;
     }
-    // Prefer the first hearing that names a real part or command.
+    // Prefer the first hearing that names a real part or command when in built-in mode.
     const pieces = voicePieces();
-    const chosen = alternatives.find(
-      (text) => Voice.parseCommand(text, DOCS.PARTS, pieces, voiceContext(), voice.lastTopicId).action !== 'unknown',
-    ) || alternatives[0];
-    handleVoiceTranscript(chosen);
+    const chosen = voice.ai.provider === 'builtin'
+      ? (alternatives.find(
+          (text) => Voice.parseCommand(text, DOCS.PARTS, pieces, voiceContext(), voice.lastTopicId).action !== 'unknown',
+        ) || alternatives[0])
+      : alternatives[0];
+    handleVoiceTranscript(chosen, { fromMic: true });
   };
   recognition.onerror = (event) => {
     if (sid !== voice.sessionId || event.error === 'aborted') return;
@@ -9688,8 +10173,206 @@ function toggleVoice() {
   if (voice.listening || voice.starting) { stopListening(true); setVoiceState('Stopped listening.'); }
   else startListening();
 }
+function refreshVoiceAIBadge() {
+  const btn = $('bVoiceAI');
+  if (!btn || !LLM) return;
+  const spec = LLM.PROVIDERS[voice.ai.provider];
+  const connected = voice.ai.provider !== 'builtin' && (!spec?.needsKey || !!voice.ai.apiKey.trim());
+  btn.textContent = voice.ai.provider === 'builtin' ? 'AI' : `AI · ${spec?.shortName || voice.ai.provider}`;
+  btn.dataset.connected = connected ? 'true' : 'false';
+}
+function updateAIGuidancePreview() {
+  const pre = $('aiGuidancePreview');
+  if (!pre || !LLM) return;
+  const preset = LLM.GUIDANCE_PRESETS[voice.ai.preset] || LLM.GUIDANCE_PRESETS.lab;
+  const custom = String(voice.ai.guidance || '').trim();
+  const snap = voiceSceneSnapshot();
+  pre.textContent = [
+    `Preset (${preset.label}): ${preset.text}`,
+    custom ? `Custom guidance: ${custom}` : 'Custom guidance: (none)',
+    `Scene: theme=${snap.theme}, select=${snap.selectedPart || 'none'}, inspect=${snap.inspectedPart || 'none'}, explode=${snap.explode}, cutaway=${snap.cutaway}`,
+  ].join('\n');
+}
+function populateAIModelOptions(list = null) {
+  const sel = $('aiModelSelect');
+  const spec = LLM?.PROVIDERS[voice.ai.provider];
+  if (!sel || !spec) return;
+  const models = list || spec.models || [];
+  sel.replaceChildren();
+  for (const m of models) {
+    const opt = el('option', null, m.label || m.id);
+    opt.value = m.id;
+    sel.append(opt);
+  }
+  const hasMatch = models.some((m) => m.id === voice.ai.model);
+  if (!hasMatch && voice.ai.model && voice.ai.provider !== 'builtin') {
+    const customOpt = el('option', null, `Custom (${voice.ai.model})`);
+    customOpt.value = voice.ai.model;
+    sel.append(customOpt);
+  }
+  if (models.length || voice.ai.model) sel.value = voice.ai.model || models[0]?.id || '';
+  $('aiModelCustom').value = voice.ai.provider === 'builtin' ? '' : (voice.ai.model || '');
+}
+function renderAIPanel() {
+  if (!LLM) return;
+  const provSel = $('aiProvider');
+  if (!provSel.children.length) {
+    for (const spec of Object.values(LLM.PROVIDERS)) {
+      const opt = el('option', null, spec.name);
+      opt.value = spec.id;
+      provSel.append(opt);
+    }
+  }
+  provSel.value = voice.ai.provider;
+  const presetBox = $('aiPresetRow');
+  if (!presetBox.children.length) {
+    for (const preset of Object.values(LLM.GUIDANCE_PRESETS)) {
+      const b = el('button', null, preset.label);
+      b.type = 'button';
+      b.dataset.aiPreset = preset.id;
+      b.addEventListener('click', () => {
+        voice.ai.preset = preset.id;
+        saveAIConfig();
+        renderAIPanel();
+      });
+      presetBox.append(b);
+    }
+  }
+  for (const b of presetBox.querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', b.dataset.aiPreset === voice.ai.preset ? 'true' : 'false');
+  }
+  const spec = LLM.PROVIDERS[voice.ai.provider] || LLM.PROVIDERS.builtin;
+  const isBuiltin = spec.id === 'builtin';
+  $('aiModelRow').hidden = isBuiltin;
+  $('aiBaseRow').hidden = spec.id !== 'custom';
+  $('aiKeyRow').hidden = isBuiltin;
+  $('aiRouting').value = voice.ai.routing || 'hybrid';
+  $('aiBaseUrl').value = voice.ai.baseUrl || spec.apiBase || '';
+  $('aiApiKey').value = voice.ai.apiKey || '';
+  $('aiApiKey').placeholder = spec.keyPlaceholder || 'API key';
+  $('aiRememberKey').checked = !!voice.ai.rememberKey;
+  $('aiConverse').checked = !!voice.ai.converse;
+  $('aiGuidance').value = voice.ai.guidance || '';
+  $('bAITest').disabled = isBuiltin;
+  populateAIModelOptions();
+  refreshVoiceAIBadge();
+  updateAIGuidancePreview();
+}
+function toggleAIPanel(force = null) {
+  const panel = $('voiceAIPanel');
+  const open = force == null ? panel.hidden : !!force;
+  panel.hidden = !open;
+  $('bVoiceAI').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('bVoiceAI').setAttribute('aria-pressed', open ? 'true' : 'false');
+  if (open) renderAIPanel();
+  fitVoiceBar();
+}
 $('bVoice').addEventListener('click', toggleVoice);
 $('bVoiceListen').addEventListener('click', toggleVoice);
+$('bVoiceAI').addEventListener('click', () => toggleAIPanel());
+$('bVoiceCancel').addEventListener('click', () => cancelVoiceRequest());
+$('bVoiceTourNext').addEventListener('click', () => {
+  if (!voice.tour) return;
+  window.speechSynthesis?.cancel();
+  runVoiceTourBeat(voice.tour.index + 1);
+});
+$('bVoiceTourStop').addEventListener('click', () => {
+  stopVoiceTour();
+  setVoiceState('Guided tour stopped.');
+});
+$('aiProvider').addEventListener('change', (e) => {
+  const next = e.target.value;
+  voice.ai.provider = next;
+  const spec = LLM?.PROVIDERS[next];
+  if (spec?.models?.length) voice.ai.model = spec.models[0].id;
+  if (next === 'custom' && !voice.ai.baseUrl) voice.ai.baseUrl = spec.apiBase;
+  voice.history = [];
+  saveAIConfig();
+  renderAIPanel();
+  $('aiStatus').textContent = '';
+  fitVoiceBar();
+});
+$('aiRouting').addEventListener('change', (e) => {
+  voice.ai.routing = e.target.value;
+  saveAIConfig();
+});
+$('aiModelSelect').addEventListener('change', (e) => {
+  voice.ai.model = e.target.value;
+  $('aiModelCustom').value = e.target.value;
+  saveAIConfig();
+  refreshVoiceAIBadge();
+});
+$('aiModelCustom').addEventListener('input', (e) => {
+  voice.ai.model = e.target.value.trim();
+  saveAIConfig();
+  refreshVoiceAIBadge();
+});
+$('aiBaseUrl').addEventListener('input', (e) => {
+  voice.ai.baseUrl = e.target.value.trim();
+  saveAIConfig();
+});
+$('aiApiKey').addEventListener('input', (e) => {
+  voice.ai.apiKey = e.target.value.trim();
+  saveAIConfig();
+  refreshVoiceAIBadge();
+});
+$('bAIKeyToggle').addEventListener('click', () => {
+  const inp = $('aiApiKey');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('bAIKeyToggle').textContent = show ? 'Hide' : 'Show';
+});
+$('bAIKeyClear').addEventListener('click', () => {
+  voice.ai.apiKey = '';
+  $('aiApiKey').value = '';
+  saveAIConfig();
+  refreshVoiceAIBadge();
+  $('aiStatus').textContent = 'API key cleared.';
+});
+$('aiRememberKey').addEventListener('change', (e) => {
+  voice.ai.rememberKey = !!e.target.checked;
+  saveAIConfig();
+});
+$('aiConverse').addEventListener('change', (e) => {
+  voice.ai.converse = !!e.target.checked;
+  saveAIConfig();
+});
+$('aiGuidance').addEventListener('input', (e) => {
+  voice.ai.guidance = e.target.value;
+  saveAIConfig();
+  updateAIGuidancePreview();
+});
+$('bAIClearChat').addEventListener('click', () => {
+  voice.history = [];
+  voice.lastTopicId = null;
+  $('aiStatus').textContent = 'Conversation history cleared.';
+});
+$('bAIFetchModels').addEventListener('click', async () => {
+  if (!LLM) return;
+  $('aiStatus').textContent = 'Fetching models…';
+  try {
+    const models = await LLM.fetchProviderModels(voice.ai);
+    if (!models.length) { $('aiStatus').textContent = 'No models returned — enter a custom model ID.'; return; }
+    if (!models.some((m) => m.id === voice.ai.model)) voice.ai.model = models[0].id;
+    populateAIModelOptions(models);
+    saveAIConfig();
+    $('aiStatus').textContent = `Loaded ${models.length} models.`;
+  } catch (err) {
+    $('aiStatus').textContent = err?.message || 'Could not fetch models.';
+  }
+});
+$('bAITest').addEventListener('click', async () => {
+  if (!LLM) return;
+  $('aiStatus').textContent = 'Testing connection…';
+  try {
+    const res = await LLM.testConnection({
+      config: voice.ai, docs: DOCS, joints: INST, pieces: voicePieces(), scene: voiceSceneSnapshot(),
+    });
+    $('aiStatus').textContent = `Ready · ${res.model} (${res.latencyMs} ms)`;
+  } catch (err) {
+    $('aiStatus').textContent = err?.message || 'Connection failed.';
+  }
+});
 $('bVoiceLang').addEventListener('click', () => {
   const next = voiceLang().toLowerCase().startsWith('en-us') ? 'en-GB' : 'en-US';
   voice.lang = next;
@@ -9711,9 +10394,14 @@ $('bVoiceSpeak').addEventListener('click', () => {
 });
 $('voiceBar').addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  // Esc here closes the bar only; it must not also step back out of the part on the page.
+  // Esc here closes the AI panel first if open, else closes the bar only.
   event.preventDefault();
   event.stopPropagation();
+  if (!$('voiceAIPanel').hidden) {
+    toggleAIPanel(false);
+    $('bVoiceAI').focus({ preventScroll: true });
+    return;
+  }
   showVoiceBar(false);
   $('bVoice').focus({ preventScroll: true });
 });
@@ -9722,14 +10410,18 @@ $('voiceForm').addEventListener('submit', (event) => {
   const text = $('voiceText').value.trim();
   if (!text) return;
   $('voiceText').value = '';
-  handleVoiceTranscript(text);
+  handleVoiceTranscript(text, { fromMic: false });
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (voice.listening || voice.starting)) {
+  if (document.hidden && (voice.listening || voice.starting || voice.tour || voice.inflight)) {
+    clearConverseTimer();
+    cancelVoiceRequest();
+    stopVoiceTour();
     stopListening(true);
     window.speechSynthesis?.cancel();
   }
 });
+refreshVoiceAIBadge();
 
 
 // ---------- Hand control ----------
@@ -10523,7 +11215,7 @@ window.__spm1 = { hasDrawn: () => footFitted, strip, syncStrip, view, goal, iso,
   tableWeights: () => solids.filter(m => m.userData.part === 'table').map(m => ({ sub: m.userData.sub, dim: m.userData.dim })),
   lineInfo, setTab, joinOf, setScale, setLetterKeys, dockLayout, linkOf, draft, dimAt,
   install, openInstall, closeInstall, openJoint, kitOf, csvOf, buildPack,
-  voiceCommand: handleVoiceTranscript, voice,
+  voiceCommand: handleVoiceTranscript, voice, llm: LLM, renderAIPanel, toggleAIPanel,
   handLandmarks, handTest, handStop: stopHand, hand, observeHandFrames,
   setGrid: (v) => { draft.grid = v; applyTheme(); },
   showMe, endShow, boxOfSub, seatBox, freeRect, toScreen, screenRect, ov,

@@ -19,5 +19,7 @@
   {"name":"hologram","w":1280,"h":800,"dpr":2,"theme":"dark","dark":true,"steps":[{"wait":2500},{"keys":["0"]},{"wait":2000},{"shot":"hologram"}]},
   {"name":"phone","w":390,"h":844,"mobile":true,"theme":"light","steps":[{"wait":3000},{"shot":"phone"}]},
   {"name":"phone-inspect","w":390,"h":844,"mobile":true,"theme":"light","steps":[{"wait":1500},{"js":"__spm1.applyLink('#part=viewport&piece=left&apart=1&sheets=viewport-flange')"},{"wait":4500},{"shot":"phone-inspect"},{"js":"document.getElementById('bMore').click()"},{"wait":600},{"shot":"phone-more"}]},
+  {"name":"voice-ai","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"__spm1.select('tf'); document.getElementById('voiceBar').hidden = false; __spm1.toggleAIPanel(true);"},{"wait":600},{"shot":"voice-ai"}]},
+  {"name":"hand","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2000},{"js":"__spm1.handTest(); __spm1.select('pump');"},{"wait":600},{"shot":"hand"}]},
   {"name":"install","w":1280,"h":800,"dpr":2,"theme":"light","steps":[{"wait":2500},{"js":"__spm1.applyLink('#install=vessel-rb')"},{"wait":800},{"shot":"install"}]}
 ]

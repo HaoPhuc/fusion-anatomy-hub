@@ -137,11 +137,13 @@
         <li><span>7</span><span>Sheets and Show me</span><span>8</span></li>
         <li><span>8</span><span>Where the numbers come from</span><span>9</span></li>
         <li><span>9</span><span>The whole machine: Explode and Cutaway</span><span>10</span></li>
-        <li><span>10</span><span>Three themes</span><span>11</span></li>
+        <li><span>10</span><span>Four themes</span><span>11</span></li>
         <li><span>11</span><span>Phones and tablets</span><span>12</span></li>
         <li><span>12</span><span>Links, settings and access</span><span>13</span></li>
         <li><span>13</span><span>Install: joint sheets and kits</span><span>14</span></li>
-        <li><span>14</span><span>Keys and gestures</span><span>15</span></li>
+        <li><span>14</span><span>Voice control and AI assistant</span><span>15</span></li>
+        <li><span>15</span><span>Hand control (camera)</span><span>16</span></li>
+        <li><span>16</span><span>Keys and gestures</span><span>17</span></li>
       </ol>
     </div>
   </div>
@@ -626,7 +628,74 @@
 
 <!-- ============================================================ 14 -->
 <section>
-  <h1><span class="n">14</span>Keys and gestures</h1>
+  <h1><span class="n">14</span>Voice control and AI assistant</h1>
+  <p class="lede"><b>Voice</b> on the top bar (<kbd>V</kbd>) opens the voice bar over the foot of the view. Use the offline parser for instant local commands, or click <b>AI</b> inside the bar to connect your own LLM with custom guidance, advanced multi-step commands and guided 3D tours.</p>
+  <figure style="width:136mm;margin:0 auto 2.5mm">
+    <img src="img/voice-ai.jpg" alt="The voice bar with its AI setup and guidance drawer open">
+    <figcaption>The voice bar with the AI model selector, routing mode, guidance presets and custom guidance drawer open.</figcaption>
+  </figure>
+  <div class="cols">
+    <div>
+      <h2 style="margin-top:0">Built-in offline voice</h2>
+      <ul>
+        <li>Works with your browser’s speech recognition (<b>Listen</b>) or typed commands in the bar, with no API key required.</li>
+        <li>Supports part selection, inspection, take-apart, joints, views and grounded questions (for example, <code>what does the pump do?</code> or <code>what O-ring does KF40 use?</code>), citing the page’s source tags.</li>
+        <li><b>Speak</b> reads answers aloud with scientific symbols spoken as words; <b>UK/US</b> switches the recognition accent.</li>
+      </ul>
+      <h2>Connecting an AI model</h2>
+      <ul>
+        <li>Open <b>AI</b> in the voice bar to choose <b>Built-in</b> or connect directly from your browser to <b>Google Gemini</b>, <b>OpenAI GPT</b>, <b>Anthropic Claude</b>, <b>OpenRouter</b> or a <b>Local / Custom</b> OpenAI-compatible server (Ollama, LM Studio or proxy).</li>
+        <li><b>Fetch</b> loads live models from the provider, and <b>Test connection</b> verifies your setup. API keys stay in this browser session unless <b>Remember key</b> is ticked.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Guiding the AI</h2>
+      <ul>
+        <li>Every AI request includes a compact grounded digest of SPM1 specs, sub-part sheets, glossary terms, run steps, upgrades and all 21 joints, plus the live 3D scene state.</li>
+        <li>Pick a <b>Guidance</b> preset (<b>Lab guide</b>, <b>First-year student</b>, <b>Technician</b> or <b>Tour host</b>) and add your own rules in the guidance box (depth, language, focus or length). Open <b>Preview guidance &amp; scene context sent to AI</b> to inspect what is sent.</li>
+      </ul>
+      <h2>Advanced commands &amp; tours</h2>
+      <ul>
+        <li><b>Smart hybrid</b> runs quick single commands locally and routes questions, multi-step commands and tours to your AI. <b>Always AI</b> enables Siri-style conversation across every turn (plus optional hands-free follow-up listening after the AI finishes speaking).</li>
+        <li>Ask for subsystem isolation (<code>isolate the magnets in blueprint</code>), sub-part close-ups (<code>show me the copper gasket on the viewport</code>), joint sheets or multi-step 3D tours with <b>Next step</b> and <b>Stop tour</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section>
+  <h1><span class="n">15</span>Hand control (camera)</h1>
+  <p class="lede">On a laptop or larger display, <b>Hand</b> on the top bar (<kbd>X</kbd>) turns hand mode on: the side panel and dense tool bar fold away, large edge buttons appear and your webcam tracks one or two hands on this device. No video leaves the machine.</p>
+  <figure style="width:136mm;margin:0 auto 2.5mm">
+    <img src="img/hand.jpg" alt="Hand mode over the machine with edge targets, part card, camera preview and Setup">
+    <figcaption>Hand mode: large edge buttons, live part card and the camera preview with its landmark overlay.</figcaption>
+  </figure>
+  <div class="cols">
+    <div>
+      <h2 style="margin-top:0">Gestures</h2>
+      <ul>
+        <li><b>Point</b> to move the cursor ring and preview part names. Hold still for half a second (or <b>pinch</b> right away) to select a part; pinch a selected part to inspect it. Point at an edge or voice-bar button and pinch to press it.</li>
+        <li><b>Apple grip</b> (fingers curved around an imaginary apple): hold briefly, then move to turn the model.</li>
+        <li><b>Closed fist</b>: hold briefly, then move to pan. <b>Open palm</b>: release immediately.</li>
+        <li><b>Two hands</b>: spread or bring two apple grips together to zoom; close two fists and move together to pan.</li>
+        <li><b>V sign</b> (index and middle fingers spread): hold until the progress bar fills to toggle voice control hands-free.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Setup &amp; calibration</h2>
+      <ul>
+        <li>In the camera preview, click <b>Setup</b> to pick your screen distance profile, switch edge buttons between <b>Controls on left</b> and <b>Controls on right</b>, or pick another webcam.</li>
+        <li>Click <b>Calibrate</b> to teach your comfortable reach (point and pinch at the 4 corner rings) and your own open palm, apple grip and fist curl levels. <b>Reset calibration</b> restores profile defaults.</li>
+        <li>Exit anytime with <b>Exit hand mode</b>, by closing the tab, or with <kbd>Esc</kbd> (when not calibrating or in voice control).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section>
+  <h1><span class="n">16</span>Keys and gestures</h1>
   <p class="lede">Click the model first so it has the keys. With single-letter keys turned off, only the arrows, <kbd>Esc</kbd> and <kbd>Backspace</kbd> work.</p>
   <div class="cheat">
     <div>
@@ -650,6 +719,8 @@
         <tr><td><kbd>C</kbd></td><td>Cutaway</td></tr>
         <tr><td><kbd>H</kbd></td><td>Hide the selected part</td></tr>
         <tr><td><kbd>I</kbd></td><td>Inspect the selected part</td></tr>
+        <tr><td><kbd>V</kbd></td><td>Voice control &amp; AI assistant</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Hand control (camera)</td></tr>
       </tbody></table>
       <h2>Mouse</h2>
       <table class="keys"><tbody>
