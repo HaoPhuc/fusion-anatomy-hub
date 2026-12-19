@@ -1,9 +1,36 @@
-// Fusion Anatomy Hub: builds device showcase & upcoming directory from devices.json,
-// wires the interactive dissection scrubber & component specimen inspector, starts
-// scroll scenes via Stage, and manages reveal & contrast-aware navigation.
+// Fusion Anatomy Hub: builds multi-device confinement atlas & live device showcase
+// from devices.json, wires the interactive dissection scrubber & component specimen
+// inspector, drives the 4-topology morphing magnetic field canvas, starts scroll
+// scenes via Stage, and manages reveal & contrast-aware navigation.
 
 import devicesData from '../devices.json';
 import './dissect.js';
+import './surface-darkroom.css';
+import { initFluxSurface, setFluxTopology, TOPOLOGY_META } from './surface-flux.js';
+
+initFluxSurface('smt');
+
+function monolithBtn(href, label, small = false) {
+  const cls = small ? 'btn-monolith btn-sm' : 'btn-monolith';
+  return `<a class="${cls}" href="${href}"><span class="btn-roll"><span class="btn-t">${label}</span><span class="btn-t" aria-hidden="true">${label}</span></span></a>`;
+}
+
+const fieldBtns = [...document.querySelectorAll('.field-bar [data-topology]')];
+const fieldReadout = document.getElementById('fieldReadout');
+
+function selectTopology(id) {
+  if (!id || !TOPOLOGY_META?.[id]) return;
+  setFluxTopology(id);
+  fieldBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.topology === id ? 'true' : 'false'));
+  if (fieldReadout) fieldReadout.textContent = TOPOLOGY_META[id].readout;
+  document.querySelectorAll('#atlasList .atlas-row[data-topology]').forEach((row) => {
+    row.classList.toggle('is-field-active', row.dataset.topology === id);
+  });
+}
+
+fieldBtns.forEach((btn) => {
+  btn.addEventListener('click', () => selectTopology(btn.dataset.topology));
+});
 
 const SPECIMENS = {
   tf: {
@@ -30,53 +57,75 @@ const SPECIMENS = {
   },
   gaskets: {
     name: 'OFHC Copper gaskets',
-    summary: 'Single-use oxygen-free high-conductivity copper rings compressed between opposing ConFlat knife edges for an all-metal UHV seal.',
+    summary: 'Oxygen-free high-conductivity copper seal rings crushed between knife-edges inside every ConFlat joint for ultra-high vacuum.',
     rows: [
-      ['Vessel flange', 'DN160CF · 20 bolts'],
-      ['Leak tested to', '10⁻⁹ mbar (UHV)'],
-      ['Tightening order', 'ASME PCC-1 star sequence'],
-      ['Torque / grade', 'Awaiting owner data'],
+      ['Joint standard', 'DN100CF knife-edge'],
+      ['Material', 'OFHC copper'],
+      ['Seal type', 'Single-use compression'],
+      ['Leak rating', 'UHV metal-to-metal'],
     ],
-    source: 'Reference joints S6 & S9 (Wikipedia · MBE · joints.js)',
+    source: 'Reference standard ISO 3669 (S9 · S10)',
   },
   pump: {
     name: 'Rotary vane pump',
-    summary: 'Roughing pump seated on the lower stand frame, connected to the right lateral port via a flexible stainless bellows line.',
+    summary: 'Roughing pump mounted beneath the optical breadboard and connected via a corrugated stainless steel flex hose.',
     rows: [
-      ['Line coupling', 'KF40 quick-clamp'],
-      ['O-ring size', 'AS568-326 (KF40)'],
-      ['Gauge flange', 'KF16 (AS568-314)'],
-      ['Working gas', 'Nitrogen (N₂) or Helium'],
+      ['Target pressure', '10^-3 to 10^-2 mbar'],
+      ['Working gases', 'N2 or He discharge'],
+      ['Connection', 'Corrugated flex hose'],
+      ['Mount', 'Lower instrument shelf'],
     ],
-    source: 'Published in S4 & S6 (webinar 2025 · vacuum flange notes)',
+    source: 'Published in S1 & S4 (minitmak.com)',
   },
 };
 
-// ---------- Hero masked-line load entrance ----------
+// ---------- Hero Masked Line Entrance ----------
 const hero = document.getElementById('overview');
-const title = document.getElementById('heroTitle');
+const heroTitle = document.getElementById('heroTitle');
 requestAnimationFrame(() => {
-  requestAnimationFrame(() => {
-    title?.classList.add('in');
-    hero?.classList.add('in');
-  });
+  hero?.classList.add('in');
+  heroTitle?.classList.add('in');
 });
 
-// Scroll cue fade once visitor scrolls.
-const scrollNote = document.getElementById('scrollNote');
-if (scrollNote) {
-  const onScroll = () => {
-    if (window.scrollY > 56) {
-      scrollNote.classList.add('gone');
-      window.removeEventListener('scroll', onScroll);
-    }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
+// ---------- Multi-Device Confinement Atlas (#atlas) ----------
+const atlasList = document.getElementById('atlasList');
+for (const family of devicesData.families ?? []) {
+  const row = document.createElement('article');
+  row.className = family.live ? 'atlas-row is-live reveal' : 'atlas-row reveal';
+  if (family.topology) row.dataset.topology = family.topology;
+  row.tabIndex = 0;
+  const dot = family.live ? '<span class="status-dot" aria-hidden="true"></span>' : '';
+  const action = family.live && family.href ? monolithBtn(family.href, family.actionLabel || 'Open 3D study', true) : '';
+  row.innerHTML = `
+    <p class="atlas-code">${family.code}</p>
+    <div class="atlas-name">
+      <h3>${family.name}</h3>
+      <p class="atlas-kind">${family.deviceName}</p>
+    </div>
+    <p class="atlas-desc">${family.summary}</p>
+    <div class="atlas-status">
+      <p class="atlas-state">${dot}<span>${family.status}</span></p>
+      ${action}
+    </div>
+  `;
+  if (family.topology) {
+    row.addEventListener('pointerenter', () => selectTopology(family.topology));
+    row.addEventListener('focus', () => selectTopology(family.topology));
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      selectTopology(family.topology);
+    });
+  }
+  atlasList?.append(row);
 }
+selectTopology('smt');
 
-// ---------- Interactive Hardware Scrubber & Specimen Inspector ----------
+// ---------- Interactive Capabilities Scrubber & Specimen Inspector ----------
 const primaryDevice = devicesData.devices[0];
-const benchStates = primaryDevice?.views ? Object.values(primaryDevice.views) : [];
+const benchStates = primaryDevice?.views
+  ? Object.values(primaryDevice.views)
+  : [{ src: '/heroes/spm1-assembled.webp', label: 'Assembled', caption: '' }];
+
 const benchImg = document.getElementById('benchImg');
 const stateLabel = document.getElementById('stateLabel');
 const benchCaption = document.getElementById('benchCaption');
@@ -128,7 +177,7 @@ function setSpecimen(id) {
 setSpecimen('tf');
 specTabs.forEach((btn) => btn.addEventListener('click', () => setSpecimen(btn.dataset.specId)));
 
-// ---------- Device Showcase from devices.json ----------
+// ---------- Live Devices Showcase from devices.json ----------
 const showcase = document.getElementById('deviceShowcase');
 for (const device of devicesData.devices) {
   const entry = device.entry ?? 'index.html';
@@ -162,11 +211,11 @@ for (const device of devicesData.devices) {
     </figure>
     <div class="device-stage-copy">
       <h3>${device.name}</h3>
-      <p class="device-kind">${device.kind}</p>
+      <p class="device-kind"><span class="status-dot" aria-hidden="true"></span><span>${device.kind} · Live</span></p>
       <p class="device-desc">${device.description}</p>
       ${specsHtml ? `<dl class="device-specs">${specsHtml}</dl>` : ''}
       <div class="device-actions">
-        <a class="btn-primary" href="${href}">Open ${device.name} anatomy</a>
+        ${monolithBtn(href, `Open ${device.name}`)}
         ${linksHtml}
       </div>
     </div>
@@ -189,19 +238,6 @@ for (const device of devicesData.devices) {
   }
 
   showcase?.append(card);
-}
-
-// ---------- Upcoming Devices List ----------
-const upcomingList = document.getElementById('upcomingList');
-for (const item of devicesData.upcoming ?? []) {
-  const el = document.createElement('article');
-  el.className = 'upcoming-item';
-  el.innerHTML = `
-    <h3>${item.name}</h3>
-    <p class="upcoming-kind">${item.kind} · ${item.status}</p>
-    <p>${item.note}</p>
-  `;
-  upcomingList?.append(el);
 }
 
 // ---------- Scroll Scenes, Reveals & Contrast-Aware Topbar ----------
@@ -231,7 +267,7 @@ if ('IntersectionObserver' in window) {
 // Flip topbar ground over light sections and highlight active chapter link.
 const topbar = document.getElementById('topbar');
 const navLinks = [...document.querySelectorAll('.nav-links a')];
-const sections = ['overview', 'dissect', 'capabilities', 'devices', 'credits']
+const sections = ['overview', 'atlas', 'dissect', 'capabilities', 'devices', 'credits']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
@@ -246,11 +282,6 @@ function syncHeaderOnScroll() {
       currentId = sec.id;
       onLight = sec.classList.contains('band-light') || sec.classList.contains('band-stone');
     }
-  }
-  const upcomingSec = document.getElementById('upcoming');
-  if (upcomingSec && y >= upcomingSec.offsetTop && y < upcomingSec.offsetTop + upcomingSec.offsetHeight) {
-    onLight = true;
-    currentId = 'devices';
   }
   topbar?.classList.toggle('on-light', onLight);
   navLinks.forEach((a) => a.classList.toggle('active', a.hash === `#${currentId}`));
