@@ -69,22 +69,19 @@
   <section class="scene band band-slate dissect-scene" id="dissect" data-scene="dissect" data-options='{"hold":3.0}' aria-labelledby="dissectTitle">
     <div class="scene-stage">
       <div class="wrap dissect-grid">
-        <div class="dissect-visual" data-move tabindex="0" role="region" aria-label="Interactive 360-degree hardware preview. Drag left or right, or use arrow keys, to rotate.">
+        <div class="dissect-visual can-rotate" data-move tabindex="0" role="region" aria-label="Interactive 360-degree assembled hardware preview. Drag left or right, or use arrow keys, to rotate.">
           <div class="stage-frame is-a" data-turn-key="assembled">
             <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 assembled configuration" width="1100" height="1100" draggable="false">
             <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
           </div>
-          <div class="stage-frame is-b" data-turn-key="exploded">
+          <div class="stage-frame is-b">
             <img src="/heroes/spm1-exploded.webp" alt="MinimaK SPM1 exploded into vessel, coils, and diagnostics" width="1100" height="1100" draggable="false">
-            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
           </div>
-          <div class="stage-frame is-c" data-turn-key="cutaway">
+          <div class="stage-frame is-c">
             <img src="/heroes/spm1-cutaway.webp" alt="MinimaK SPM1 quarter sector cutaway showing glow discharge" width="1100" height="1100" draggable="false">
-            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
           </div>
-          <div class="stage-frame is-d" data-turn-key="viewport">
+          <div class="stage-frame is-d">
             <img src="/heroes/spm1-viewport.webp" alt="Close-up of a DN100CF viewport with copper gasket and bolts" width="900" height="900" draggable="false">
-            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
           </div>
           <div class="orbit-cue" aria-hidden="true">
             <svg viewBox="0 0 96 28" fill="none" width="96" height="28">
@@ -114,7 +111,7 @@
               <p>Isolate a DN100CF viewport joint in assembly order: hex bolts, glass flange, copper gasket, and nuts paired with published dimensions and sources.</p>
             </article>
           </div>
-          <p class="beat-fallback">Drag the hardware to rotate 360 degrees, or scroll through assembled, exploded, cutaway, and close-up states.</p>
+          <p class="beat-fallback">Drag the assembled machine to rotate 360 degrees, or scroll through all four inspection states.</p>
         </div>
       </div>
     </div>

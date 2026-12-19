@@ -280,12 +280,15 @@ a { color: inherit; }
   max-width: 560px;
   aspect-ratio: 1;
   margin-inline: auto;
-  cursor: grab;
+  cursor: default;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
-.dissect-visual.is-dragging {
+.dissect-visual.can-rotate {
+  cursor: grab;
+}
+.dissect-visual.can-rotate.is-dragging {
   cursor: grabbing;
 }
 .dissect-visual .stage-frame {
@@ -320,9 +323,12 @@ a { color: inherit; }
   color: #ffffff;
   pointer-events: none;
   z-index: 4;
+}
+.orbit-cue svg {
+  display: block;
   animation: orbit-cue 3.2s ease-in-out infinite;
 }
-.dissect-visual.is-dragging .orbit-cue {
+.dissect-visual.is-dragging .orbit-cue svg {
   opacity: 0.14;
   animation: none;
 }
@@ -778,7 +784,7 @@ a { color: inherit; }
     opacity: 1;
     transform: none;
   }
-  .orbit-cue {
+  .orbit-cue svg {
     animation: none;
     opacity: 0.7;
   }

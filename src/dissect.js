@@ -1,26 +1,28 @@
 // Scroll-choreographed 4-stage hardware dissection scene registered on window.Scenes,
-// paired with a drag-to-rotate 360-degree turntable controller driven by 6x4 RGBA sprite sheets.
+// paired with a smooth 72-angle (5-degree) drag-to-rotate turntable strictly on Step 01.
 (() => {
   window.Scenes = window.Scenes || {};
 
   const SHEET_COLS = 6;
-  const SHEET_ROWS = 4;
-  const SHEET_FRAMES = SHEET_COLS * SHEET_ROWS;
+  const PER_SHEET = 36;
+  const TOTAL_FRAMES = 72;
   const CELL = 600;
   const BEAT_STOPS = [0.0, 0.36, 0.62, 0.88];
 
-  function buildTimeline(tl, frames, beats, visual, isPhone) {
+  function buildTimeline(tl, frames, beats, visual, orbitCue, isPhone) {
     if (frames.length < 4 || beats.length < 4) return;
 
     window.gsap.set(frames[0], { autoAlpha: 1, scale: 1, y: 0 });
     window.gsap.set([frames[1], frames[2], frames[3]], { autoAlpha: 0, scale: 0.96, y: 12 });
     window.gsap.set(beats[0], { opacity: 1 });
     window.gsap.set([beats[1], beats[2], beats[3]], { opacity: 0.42 });
+    if (orbitCue) window.gsap.set(orbitCue, { autoAlpha: 1 });
 
     tl.set(frames[0], { autoAlpha: 1, scale: 1, y: 0 }, 0)
       .set([frames[1], frames[2], frames[3]], { autoAlpha: 0, scale: 0.96, y: 12 }, 0)
       .set(beats[0], { opacity: 1 }, 0)
       .set([beats[1], beats[2], beats[3]], { opacity: 0.42 }, 0);
+    if (orbitCue) tl.set(orbitCue, { autoAlpha: 1 }, 0);
 
     if (visual && !isPhone) {
       tl.fromTo(visual, { y: 14 }, { y: -14, duration: 1 }, 0);
@@ -28,11 +30,12 @@
       tl.to({}, { duration: 1 }, 0);
     }
 
-    // Beat 0 -> 1: Assembled -> Exploded
+    // Beat 0 -> 1: Assembled -> Exploded (hide orbit arrow as Step 01 exits)
     tl.to(frames[0], { autoAlpha: 0, scale: 0.96, y: -10, duration: 0.08 }, 0.22)
       .to(frames[1], { autoAlpha: 1, scale: 1, y: 0, duration: 0.08 }, 0.22)
       .to(beats[0], { opacity: 0.42, duration: 0.08 }, 0.22)
       .to(beats[1], { opacity: 1, duration: 0.08 }, 0.22);
+    if (orbitCue) tl.to(orbitCue, { autoAlpha: 0, duration: 0.08 }, 0.22);
 
     // Beat 1 -> 2: Exploded -> Cutaway (unobstructed full stage)
     tl.to(frames[1], { autoAlpha: 0, scale: 0.96, y: -10, duration: 0.08 }, 0.48)
@@ -52,83 +55,104 @@
     root.__turntableReady = true;
 
     const visual = root.querySelector('.dissect-visual');
-    const frames = [...root.querySelectorAll('.stage-frame[data-turn-key]')];
+    const frameEl = root.querySelector('.stage-frame.is-a[data-turn-key="assembled"]');
+    const canvas = frameEl?.querySelector('.turn-canvas');
+    const ctx = canvas?.getContext('2d');
     const beats = [...root.querySelectorAll('.beat[data-beat-panel]')];
-    if (!visual || !frames.length) return;
+    if (!visual || !frameEl || !ctx) return;
 
-    const sheets = new Map();
-    const loading = new Map();
-    let trioIdx = 0;
-    let vpIdx = 0;
+    const sheets = [null, null];
     let startedPreload = false;
+    let targetFrame = 0;
+    let displayFrame = 0;
+    let lastDrawnIdx = 0;
+    let velocity = 0;
+    let rafId = null;
 
-    function modFrame(n) {
-      return ((n % SHEET_FRAMES) + SHEET_FRAMES) % SHEET_FRAMES;
+    let dragging = false;
+    let pointerId = null;
+    let startX = 0;
+    let startFrame = 0;
+    let lastX = 0;
+    let lastT = 0;
+
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isStepOne = () => !root.dataset.beat || root.dataset.beat === '0';
+    const wrapIdx = (n) => ((n % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
+
+    root.__turnIdx = () => lastDrawnIdx;
+
+    function syncStepState() {
+      const active = isStepOne() && !root.classList.contains('is-rest');
+      visual.classList.toggle('can-rotate', active);
+      if (!active && dragging) endDrag();
     }
 
-    function activeKey() {
-      const idx = Number(root.dataset.beat ?? 0);
-      return frames[Math.min(Math.max(idx, 0), frames.length - 1)]?.dataset.turnKey || 'assembled';
-    }
+    const beatObs = new MutationObserver(syncStepState);
+    beatObs.observe(root, { attributes: true, attributeFilter: ['data-beat', 'class'] });
+    syncStepState();
 
-    function loadSheet(key) {
-      if (sheets.has(key)) return Promise.resolve(sheets.get(key));
-      if (loading.has(key)) return loading.get(key);
-      const p = new Promise((resolve) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          sheets.set(key, img);
-          loading.delete(key);
-          renderAll();
-          resolve(img);
-        };
-        img.onerror = () => {
-          loading.delete(key);
-          resolve(null);
-        };
-        img.src = `/heroes/spm1-turntable-${key}.webp`;
-      });
-      loading.set(key, p);
-      return p;
-    }
-
-    function preloadAll() {
-      if (startedPreload) return;
-      startedPreload = true;
-      for (const f of frames) loadSheet(f.dataset.turnKey);
-    }
-
-    function drawFrame(frameEl) {
-      const key = frameEl.dataset.turnKey;
-      const idx = key === 'viewport' ? vpIdx : trioIdx;
-      const canvas = frameEl.querySelector('.turn-canvas');
-      if (!canvas) return;
-
-      const sheet = sheets.get(key);
+    function drawCurrent() {
+      const idx = wrapIdx(Math.round(displayFrame));
+      lastDrawnIdx = idx;
+      const sheet = sheets[idx < PER_SHEET ? 0 : 1];
       if (idx === 0 || !sheet) {
         frameEl.classList.remove('has-turn');
         return;
       }
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const sx = (idx % SHEET_COLS) * CELL;
-      const sy = Math.floor(idx / SHEET_COLS) * CELL;
+      const local = idx % PER_SHEET;
+      const sx = (local % SHEET_COLS) * CELL;
+      const sy = Math.floor(local / SHEET_COLS) * CELL;
       ctx.clearRect(0, 0, CELL, CELL);
       ctx.drawImage(sheet, sx, sy, CELL, CELL, 0, 0, CELL, CELL);
       frameEl.classList.add('has-turn');
     }
 
-    function renderAll() {
-      for (const f of frames) drawFrame(f);
+    function stepLoop() {
+      if (reduced()) {
+        displayFrame = targetFrame;
+        velocity = 0;
+        drawCurrent();
+        rafId = null;
+        return;
+      }
+
+      if (!dragging && Math.abs(velocity) > 0.03) {
+        targetFrame += velocity;
+        velocity *= 0.88;
+      } else if (!dragging) {
+        velocity = 0;
+      }
+
+      const diff = targetFrame - displayFrame;
+      displayFrame += diff * 0.24;
+      drawCurrent();
+
+      if (Math.abs(diff) > 0.02 || (!dragging && Math.abs(velocity) > 0.03)) {
+        rafId = requestAnimationFrame(stepLoop);
+      } else {
+        displayFrame = targetFrame;
+        drawCurrent();
+        rafId = null;
+      }
     }
 
-    function setAngle(key, nextIdx) {
-      const wrapped = modFrame(nextIdx);
-      if (key === 'viewport') vpIdx = wrapped;
-      else trioIdx = wrapped;
-      renderAll();
+    function wakeLoop() {
+      if (rafId == null) rafId = requestAnimationFrame(stepLoop);
+    }
+
+    function preloadAll() {
+      if (startedPreload) return;
+      startedPreload = true;
+      [0, 1].forEach((s) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          sheets[s] = img;
+          drawCurrent();
+        };
+        img.src = `/heroes/spm1-turntable-${s}.webp`;
+      });
     }
 
     // Preload lazily when #dissect approaches the viewport.
@@ -140,58 +164,66 @@
             io.disconnect();
           }
         },
-        { rootMargin: '600px 0px' },
+        { rootMargin: '800px 0px' },
       );
       io.observe(root);
     } else {
       preloadAll();
     }
 
-    let dragging = false;
-    let pointerId = null;
-    let startX = 0;
-    let startIdx = 0;
-    let dragKey = 'assembled';
-
-    visual.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      preloadAll();
-      dragging = true;
-      pointerId = e.pointerId;
-      startX = e.clientX;
-      dragKey = activeKey();
-      startIdx = dragKey === 'viewport' ? vpIdx : trioIdx;
-      visual.classList.add('is-dragging');
-      visual.setPointerCapture?.(e.pointerId);
-    });
-
-    visual.addEventListener('pointermove', (e) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      const dx = e.clientX - startX;
-      const step = Math.round(dx / 16);
-      setAngle(dragKey, startIdx + step);
-    });
-
     function endDrag(e) {
-      if (!dragging || (e && e.pointerId !== pointerId)) return;
+      if (!dragging || (e && pointerId != null && e.pointerId !== pointerId)) return;
       dragging = false;
       visual.classList.remove('is-dragging');
       if (pointerId != null) {
         try { visual.releasePointerCapture?.(pointerId); } catch {}
       }
       pointerId = null;
+      wakeLoop();
     }
+
+    visual.addEventListener('pointerdown', (e) => {
+      if (!isStepOne() || root.classList.contains('is-rest')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      preloadAll();
+      dragging = true;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      lastX = e.clientX;
+      lastT = performance.now();
+      startFrame = targetFrame;
+      velocity = 0;
+      visual.classList.add('is-dragging');
+      visual.setPointerCapture?.(e.pointerId);
+    });
+
+    visual.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const now = performance.now();
+      const dx = e.clientX - startX;
+      // Moving mouse LEFT (dx < 0) increases az so the front face turns LEFT with the pointer.
+      const nextTarget = startFrame - dx / 5.5;
+      const dt = Math.max(8, now - lastT);
+      const instVel = -((e.clientX - lastX) / 5.5) * (16 / dt);
+      velocity = Math.max(-1.6, Math.min(1.6, instVel));
+      lastX = e.clientX;
+      lastT = now;
+      targetFrame = nextTarget;
+      wakeLoop();
+    });
 
     visual.addEventListener('pointerup', endDrag);
     visual.addEventListener('pointercancel', endDrag);
 
     visual.addEventListener('keydown', (e) => {
+      if (!isStepOne() || root.classList.contains('is-rest')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
       preloadAll();
-      const key = activeKey();
-      const cur = key === 'viewport' ? vpIdx : trioIdx;
-      setAngle(key, cur + (e.key === 'ArrowRight' ? 1 : -1));
+      velocity = 0;
+      // ArrowLeft turns the front LEFT (+2 frames = +10 deg); ArrowRight turns RIGHT (-2 frames = -10 deg).
+      targetFrame += e.key === 'ArrowLeft' ? 2 : -2;
+      wakeLoop();
     });
 
     // Clicking any beat smoothly scrolls to that stage inside #dissect.
@@ -217,11 +249,11 @@
       phone: {
         hold: 2.2,
         build(tl, { q }) {
-          buildTimeline(tl, q('.stage-frame'), q('.beat'), q('.dissect-visual')[0], true);
+          buildTimeline(tl, q('.stage-frame'), q('.beat'), q('.dissect-visual')[0], q('.orbit-cue')[0], true);
         },
       },
       build(tl, { q }) {
-        buildTimeline(tl, q('.stage-frame'), q('.beat'), q('.dissect-visual')[0], false);
+        buildTimeline(tl, q('.stage-frame'), q('.beat'), q('.dissect-visual')[0], q('.orbit-cue')[0], false);
       },
     });
   };

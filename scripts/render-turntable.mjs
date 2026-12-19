@@ -1,5 +1,5 @@
-// Captures 24-angle transparent 360-degree turntable sprite sheets (6x4 grid,
-// 600x600 cells -> 3600x2400 RGBA WebP) for the Fusion Anatomy Hub dissection scene.
+// Captures 72-angle (5-degree step) transparent 360-degree turntable sprite sheets
+// for Step 01 (assembled MinimaK SPM1) split across two 6x6 RGBA WebP sheets (3600x3600 each).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,9 +8,10 @@ import { spawn, execFileSync } from 'node:child_process';
 
 const ROOT = 'S:/TU Eindhoven/Projects/Minimak/fusion-anatomy-hub/.devices/spm1';
 const HERO_DIR = 'S:/TU Eindhoven/Projects/Minimak/fusion-anatomy-hub/public/heroes';
-const FRAMES = 24;
+const FRAMES = 72;
+const PER_SHEET = 36;
 const COLS = 6;
-const ROWS = 4;
+const ROWS = 6;
 const CELL = 600;
 
 const types = {
@@ -29,8 +30,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/index.html`;
 
-const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'spm1-turn-'));
-const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'spm1-turn-raw-'));
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'spm1-turn72-'));
+const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'spm1-turn72-raw-'));
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`,
   '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
@@ -60,14 +61,14 @@ const evalJs = async (expr) => {
 };
 
 const HIDE_CHROME = '.app>*:not(#card),#card>*:not(#stage),#stage>*:not(#canvas){display:none!important}';
-const waitFrames = () => evalJs(`await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))); return true;`);
+const waitFrames = () => evalJs(`await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
 const waitSettle = async () => {
   for (let i = 0; i < 50; i++) {
     await sleep(80);
     const done = await evalJs(`const { view: v, goal: g } = __spm1; return Math.abs(v.zoom - g.zoom) < 1e-4 * g.zoom && v.target.distanceTo(g.target) < 1e-3 && Math.abs(v.az - g.az) < 0.01 && Math.abs(v.el - g.el) < 0.01;`);
     if (done) break;
   }
-  await sleep(220);
+  await sleep(250);
   await waitFrames();
 };
 
@@ -85,18 +86,6 @@ async function openFresh(width, height, dpr = 1.5) {
   await sleep(700);
 }
 
-const snapAz = (az, el) => evalJs(`
-  __spm1.lookFrom(${az}, ${el});
-  __spm1.view.az = ${az};
-  __spm1.goal.az = ${az};
-  __spm1.view.el = ${el};
-  __spm1.goal.el = ${el};
-  __spm1.view.zoom = __spm1.goal.zoom;
-  __spm1.setCutout(true);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
-  return true;
-`);
-
 const partUnionBox = () => evalJs(`
   const ids = window.SPM1_DOCS.PARTS.map((p) => p.id);
   const c = document.getElementById('canvas').getBoundingClientRect();
@@ -111,24 +100,7 @@ const partUnionBox = () => evalJs(`
   return { x0: c.left + x0, y0: c.top + y0, x1: c.left + x1, y1: c.top + y1, w: c.width, h: c.height, l: c.left, t: c.top };
 `);
 
-const vpUnionBox = () => evalJs(`
-  const c = document.getElementById('canvas').getBoundingClientRect();
-  const b = __spm1.boxOfPiece(__spm1.iso.focus || __spm1.piecesOf.get('viewport')[0]);
-  const s = __spm1.screenRect(b);
-  return { x0: c.left + s.x0, y0: c.top + s.y0, x1: c.left + s.x1, y1: c.top + s.y1, w: c.width, h: c.height, l: c.left, t: c.top };
-`);
-
-function mergeBoxes(boxes) {
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  const { w, h, l, t } = boxes[0];
-  for (const b of boxes) {
-    x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0);
-    x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1);
-  }
-  return { x0, y0, x1, y1, w, h, l, t };
-}
-
-function toClip(box, pad = 1.06) {
+function toClip(box, pad = 1.08) {
   const side = Math.min(Math.max(box.x1 - box.x0, box.y1 - box.y0) * pad + 16, box.w, box.h);
   const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
   const x = Math.min(Math.max(cx - side / 2, box.l), box.l + box.w - side);
@@ -136,22 +108,20 @@ function toClip(box, pad = 1.06) {
   return { x, y, width: side, height: side };
 }
 
-async function capturePng(dir, idx, clip) {
+async function capturePng(idx, clip) {
   const params = {
     format: 'png',
     fromSurface: true,
     clip: { x: Math.round(clip.x), y: Math.round(clip.y), width: Math.round(clip.width), height: Math.round(clip.height), scale: 1 },
   };
   const shot = await send('Page.captureScreenshot', params);
-  if (!shot.result?.data) throw new Error(`captureScreenshot failed for ${dir}/${idx}: ${JSON.stringify(shot)}`);
-  const outDir = path.join(tmpOut, dir);
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, `${String(idx).padStart(2, '0')}.png`), Buffer.from(shot.result.data, 'base64'));
+  if (!shot.result?.data) throw new Error(`captureScreenshot failed for frame ${idx}: ${JSON.stringify(shot)}`);
+  fs.writeFileSync(path.join(tmpOut, `${String(idx).padStart(2, '0')}.png`), Buffer.from(shot.result.data, 'base64'));
 }
 
 fs.mkdirSync(HERO_DIR, { recursive: true });
 
-// 1. Trio states (exploded, assembled, cutaway) locked to identical azimuths & rotation-safe clip.
+// Match scripts/render-hero.mjs framing identically so frame 0 aligns pixel-for-pixel with spm1-assembled.webp.
 await openFresh(1200, 960, 1.5);
 await evalJs(`
   document.head.insertAdjacentHTML('beforeend', '<style>${HIDE_CHROME}</style>');
@@ -166,120 +136,58 @@ await evalJs(`
 `);
 await sleep(900);
 await waitSettle();
-await evalJs(`
-  __spm1.goal.zoom *= 0.86;
-  __spm1.view.zoom = __spm1.goal.zoom;
-  __spm1.setCutout(true);
-  return true;
-`);
-await waitFrames();
-const baseCam = await evalJs(`return { az: __spm1.view.az, el: __spm1.view.el, zoom: __spm1.view.zoom };`);
-const sampleBoxes = [];
-for (const k of [0, 3, 6, 9]) {
-  await snapAz(baseCam.az + (k * 360) / FRAMES, baseCam.el);
-  sampleBoxes.push(await partUnionBox());
-}
-const trioClip = toClip(mergeBoxes(sampleBoxes), 1.06);
-console.log('trioClip:', JSON.stringify(trioClip), 'baseCam:', JSON.stringify(baseCam));
+const explodedBox = await partUnionBox();
+const trioClip = toClip(explodedBox, 1.08);
 
-// Exploded
-for (let k = 0; k < FRAMES; k++) {
-  await snapAz(baseCam.az + (k * 360) / FRAMES, baseCam.el);
-  await capturePng('exploded', k, trioClip);
-}
-console.log('captured exploded x24');
-
-// Assembled
 await evalJs(`__spm1.setExplode(false); return true;`);
 await sleep(900);
 await waitSettle();
-await evalJs(`
-  __spm1.goal.zoom = ${baseCam.zoom};
-  __spm1.view.zoom = ${baseCam.zoom};
-  __spm1.setCutout(true);
-  return true;
-`);
-for (let k = 0; k < FRAMES; k++) {
-  await snapAz(baseCam.az + (k * 360) / FRAMES, baseCam.el);
-  await capturePng('assembled', k, trioClip);
-}
-console.log('captured assembled x24');
 
-// Cutaway
-await evalJs(`__spm1.setCut(true); return true;`);
-await sleep(350);
-await waitSettle();
-await evalJs(`
-  __spm1.goal.zoom = ${baseCam.zoom};
-  __spm1.view.zoom = ${baseCam.zoom};
-  __spm1.setCutout(true);
-  return true;
-`);
-for (let k = 0; k < FRAMES; k++) {
-  await snapAz(baseCam.az + (k * 360) / FRAMES, baseCam.el);
-  await capturePng('cutaway', k, trioClip);
-}
-console.log('captured cutaway x24');
-
-// 2. Viewport close-up turntable (isolated DN100CF viewport assembly, apart=1, ghost off).
-await openFresh(1200, 960, 1.5);
-await evalJs(`
-  document.head.insertAdjacentHTML('beforeend', '<style>${HIDE_CHROME}</style>');
-  document.getElementById('bPanels').click();
-  __spm1.setScreens(false);
-  __spm1.setCutout(true);
-  __spm1.applyLink('#part=viewport&piece=left&apart=1');
-  if (__spm1.iso.context) document.getElementById('bContext').click();
-  return true;
-`);
-await sleep(1200);
-await waitSettle();
-await evalJs(`
-  __spm1.lookFrom(__spm1.view.az, __spm1.view.el);
-  __spm1.goal.zoom *= 0.78;
-  __spm1.view.zoom = __spm1.goal.zoom;
-  __spm1.setCutout(true);
-  return true;
-`);
-await waitFrames();
-const vpCam = await evalJs(`return { az: __spm1.view.az, el: __spm1.view.el };`);
-const vpBoxes = [];
-for (const k of [0, 3, 6, 9]) {
-  await snapAz(vpCam.az + (k * 360) / FRAMES, vpCam.el);
-  vpBoxes.push(await vpUnionBox());
-}
-const vpClip = toClip(mergeBoxes(vpBoxes), 1.15);
-console.log('vpClip:', JSON.stringify(vpClip), 'vpCam:', JSON.stringify(vpCam));
+const baseCam = await evalJs(`return { az: __spm1.view.az, el: __spm1.view.el, zoom: __spm1.view.zoom };`);
+console.log('trioClip:', JSON.stringify(trioClip), 'baseCam:', JSON.stringify(baseCam));
 
 for (let k = 0; k < FRAMES; k++) {
-  await snapAz(vpCam.az + (k * 360) / FRAMES, vpCam.el);
-  await capturePng('viewport', k, vpClip);
+  const az = baseCam.az + (k * 360) / FRAMES;
+  await evalJs(`
+    __spm1.lookFrom(${az}, ${baseCam.el});
+    __spm1.view.az = ${az};
+    __spm1.goal.az = ${az};
+    __spm1.view.el = ${baseCam.el};
+    __spm1.goal.el = ${baseCam.el};
+    __spm1.view.zoom = ${baseCam.zoom};
+    __spm1.goal.zoom = ${baseCam.zoom};
+    __spm1.setCutout(true);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return true;
+  `);
+  await capturePng(k, trioClip);
+  if ((k + 1) % 18 === 0) console.log(`captured ${k + 1}/${FRAMES}`);
 }
-console.log('captured viewport x24');
 
 ws.close();
 chrome.kill();
 server.close();
 
-// Stitch 24-frame sequences into 6x4 RGBA WebP sprite sheets.
+// Stitch 72 frames into two 6x6 RGBA WebP sprite sheets (0..35 and 36..71).
 const pyScript = `
 import os
 from PIL import Image
 
 raw = ${JSON.stringify(tmpOut)}
 out = ${JSON.stringify(HERO_DIR)}
-cols, rows, cell = ${COLS}, ${ROWS}, ${CELL}
-for name in ('assembled', 'exploded', 'cutaway', 'viewport'):
+cols, rows, cell, per_sheet = ${COLS}, ${ROWS}, ${CELL}, ${PER_SHEET}
+for s in range(2):
   sheet = Image.new('RGBA', (cols * cell, rows * cell), (0, 0, 0, 0))
-  for k in range(cols * rows):
-    p = os.path.join(raw, name, f'{k:02d}.png')
+  for local in range(per_sheet):
+    k = s * per_sheet + local
+    p = os.path.join(raw, f'{k:02d}.png')
     im = Image.open(p).convert('RGBA')
     if im.size != (cell, cell):
       im = im.resize((cell, cell), Image.LANCZOS)
-    x = (k % cols) * cell
-    y = (k // cols) * cell
+    x = (local % cols) * cell
+    y = (local // cols) * cell
     sheet.paste(im, (x, y))
-  dst = os.path.join(out, f'spm1-turntable-{name}.webp')
+  dst = os.path.join(out, f'spm1-turntable-{s}.webp')
   sheet.save(dst, 'WEBP', quality=82, method=4)
   print('wrote', dst, os.path.getsize(dst), 'bytes', sheet.size)
 `;
