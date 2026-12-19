@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-surface="atlas">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fusion Anatomy Hub | Interactive Fusion Hardware Studies</title>
-  <meta name="description" content="Explore fusion engineering devices in interactive 3D: orbit full assemblies, detach subsystems, trace specifications to primary sources, and drive models by voice or hand gesture.">
-  <meta name="theme-color" content="#0c0f14">
+  <title>Fusion Anatomy Hub | Multi-Device Fusion Hardware Atlas</title>
+  <meta name="description" content="Open interactive 3D hardware atlas of fusion confinement machines: orbit assemblies, detach subsystems, trace specifications to primary sources, and inspect by voice or hand gesture.">
+  <meta name="theme-color" content="#090a0c">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://api.fontshare.com">
@@ -30,13 +30,12 @@
 
     <nav class="nav-links" aria-label="Page chapters">
       <a href="#overview">Overview</a>
+      <a href="#atlas">Atlas</a>
       <a href="#dissect">Take apart</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#devices">Devices</a>
       <a href="#credits">Credits</a>
     </nav>
-
-    <a class="nav-cta" href="/devices/spm1/index.html">Launch SPM1</a>
   </div>
 </header>
 
@@ -50,22 +49,48 @@
           <span class="line-wrap"><span class="line">anatomy.</span></span>
         </h1>
         <p class="lead hero-lead">
-          Interactive 3D hardware studies built for TU Eindhoven students. Orbit a complete fusion device, detach assemblies step by step, trace published specifications to source documents, and inspect by voice or hand gesture.
+          An open interactive 3D atlas of fusion confinement devices built for TU Eindhoven students. Compare machine architectures, detach assemblies step by step, trace published specifications to source documents, and inspect by voice or hand gesture.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#devices">Explore the devices</a>
-          <a class="link-plain" href="/devices/spm1/index.html">Open MinimaK SPM1 directly</a>
+          <a class="btn-monolith" href="#atlas">
+            <span class="btn-roll">
+              <span class="btn-t">Explore the atlas</span>
+              <span class="btn-t" aria-hidden="true">Explore the atlas</span>
+            </span>
+          </a>
+          <a class="link-plain" href="#devices">See live studies</a>
         </div>
-        <p class="scroll-note" id="scrollNote" aria-hidden="true">Scroll to dissect</p>
+        <div class="field-bar" data-ui role="group" aria-label="Magnetic field topology preview">
+          <div class="field-tabs">
+            <button type="button" data-topology="smt" aria-pressed="true">Simple torus</button>
+            <button type="button" data-topology="spherical" aria-pressed="false">Spherical</button>
+            <button type="button" data-topology="stellarator" aria-pressed="false">Stellarator</button>
+            <button type="button" data-topology="linear" aria-pressed="false">Linear</button>
+          </div>
+          <span class="field-readout" id="fieldReadout">B_T + B_V · Open helical</span>
+        </div>
       </div>
 
       <figure class="hero-stage">
-        <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus with copper toroidal field coils, stainless vacuum vessel, power supplies and pump" width="1100" height="1100" fetchpriority="high">
+        <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus representing the first live study in the Fusion Anatomy atlas" width="1100" height="1100" fetchpriority="high">
       </figure>
     </div>
   </section>
 
-  <!-- ==================== CHAPTER 2: SCROLL-CHOREOGRAPHED DISSECTION SCENE ==================== -->
+  <!-- ==================== CHAPTER 2: MULTI-DEVICE CONFINEMENT ATLAS ==================== -->
+  <section class="atlas band band-light" id="atlas" aria-labelledby="atlasTitle">
+    <div class="wrap">
+      <div class="atlas-head reveal">
+        <h2 class="sec-title" id="atlasTitle">Confinement families in the atlas</h2>
+        <p class="statement">
+          Four fusion device architectures belong to this directory. Study 01 is live today; three more join as their CAD references and measurements are completed.
+        </p>
+      </div>
+      <div class="atlas-list" id="atlasList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 3: SCROLL-CHOREOGRAPHED DISSECTION SCENE ==================== -->
   <section class="scene band band-slate dissect-scene" id="dissect" data-scene="dissect" data-options='{"hold":3.0}' aria-labelledby="dissectTitle">
     <div class="scene-stage">
       <div class="wrap dissect-grid">
@@ -117,7 +142,7 @@
     </div>
   </section>
 
-  <!-- ==================== CHAPTER 3: CAPABILITIES & INTERACTIVE BENCH ==================== -->
+  <!-- ==================== CHAPTER 4: CAPABILITIES & INTERACTIVE BENCH ==================== -->
   <section class="band band-light capabilities" id="capabilities" aria-labelledby="capTitle">
     <div class="wrap">
       <div class="cap-head reveal">
@@ -207,35 +232,22 @@
     </div>
   </section>
 
-  <!-- ==================== CHAPTER 4: DEVICES SHOWCASE ==================== -->
+  <!-- ==================== CHAPTER 5: LIVE DEVICES SHOWCASE ==================== -->
   <section class="band band-dark devices" id="devices" aria-labelledby="devicesTitle">
     <div class="wrap">
       <div class="devices-head reveal">
-        <h2 class="sec-title" id="devicesTitle">The fusion devices</h2>
+        <h2 class="sec-title" id="devicesTitle">Live interactive studies</h2>
         <p class="lead">
-          Each device lives in its own repository and arrives in this directory automatically with its latest verified build.
+          Each device lives in its own repository and arrives in this atlas automatically with its latest verified build.
         </p>
       </div>
 
       <div id="deviceShowcase"></div>
     </div>
   </section>
-
-  <!-- ==================== PLANNED NEXT IN THE DIRECTORY ==================== -->
-  <section class="band band-stone upcoming" id="upcoming" aria-labelledby="upcomingTitle">
-    <div class="wrap">
-      <div class="upcoming-head reveal">
-        <h2 class="sec-title" id="upcomingTitle">Planned next in the directory</h2>
-        <p class="upcoming-note">
-          Each study adds to the library as its measurements and CAD references are verified.
-        </p>
-      </div>
-      <div class="upcoming-list reveal" id="upcomingList"></div>
-    </div>
-  </section>
 </main>
 
-<!-- ==================== CHAPTER 5: FOOTER, CREDITS & REPOSITORIES ==================== -->
+<!-- ==================== CHAPTER 6: FOOTER, CREDITS & REPOSITORIES ==================== -->
 <footer class="band band-dark site-footer" id="credits" aria-labelledby="creditsTitle">
   <div class="wrap">
     <div class="footer-top reveal">
@@ -249,11 +261,11 @@
       <div>
         <h3>Explore</h3>
         <ul class="footer-links">
-          <li><a href="/devices/spm1/index.html">Launch MinimaK SPM1</a></li>
-          <li><a href="/devices/spm1/docs/user-guide.pdf">Download user guide (PDF)</a></li>
           <li><a href="#overview">Overview</a></li>
+          <li><a href="#atlas">Confinement atlas</a></li>
           <li><a href="#capabilities">Capabilities</a></li>
-          <li><a href="#devices">Devices</a></li>
+          <li><a href="#devices">Live studies</a></li>
+          <li><a href="/devices/spm1/docs/user-guide.pdf">MinimaK SPM1 user guide (PDF)</a></li>
         </ul>
       </div>
       <div>
@@ -267,8 +279,8 @@
       <div>
         <h3>Repositories &amp; contact</h3>
         <ul class="footer-links">
-          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 anatomy repository</a></li>
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub">Fusion Anatomy Hub repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 anatomy repository</a></li>
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub/issues">Questions &amp; feedback on GitHub Issues</a></li>
         </ul>
       </div>

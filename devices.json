@@ -1,9 +1,54 @@
 {
+  "families": [
+    {
+      "code": "Study 01",
+      "name": "Simple Magnetised Torus",
+      "deviceName": "MinimaK SPM1",
+      "topology": "smt",
+      "fieldTag": "B_T + B_V · Open helical",
+      "status": "Live",
+      "live": true,
+      "href": "/devices/spm1/index.html",
+      "actionLabel": "Open 3D study",
+      "summary": "Tabletop magnetised torus with open helical field lines, eight copper toroidal field coils, ConFlat vacuum joints, and full published source traceability."
+    },
+    {
+      "code": "Study 02",
+      "name": "Spherical Torus",
+      "deviceName": "Compact spherical torus",
+      "topology": "spherical",
+      "fieldTag": "Low-A · X-point separatrix",
+      "status": "Assets in production",
+      "live": false,
+      "summary": "Low-aspect-ratio tokamak topology featuring a slender central solenoid column, D-shaped toroidal field limbs, and diverter chamber architecture."
+    },
+    {
+      "code": "Study 03",
+      "name": "Modular Stellarator",
+      "deviceName": "Modular stellarator sector",
+      "topology": "stellarator",
+      "fieldTag": "3D non-planar · Twisted flux",
+      "status": "Assets in production",
+      "live": false,
+      "summary": "Non-planar 3D modular coil geometry generating rotational transform externally, vacuum vessel cryostat section, and diagnostic port arrays."
+    },
+    {
+      "code": "Study 04",
+      "name": "Linear Plasma Device",
+      "deviceName": "Linear plasma bench",
+      "topology": "linear",
+      "fieldTag": "Axial solenoid · Mirror pinch",
+      "status": "Assets in production",
+      "live": false,
+      "summary": "Axial solenoid column for plasma-surface interaction studies, source chamber, differentially pumped target station, and optical diagnostics."
+    }
+  ],
   "devices": [
     {
       "id": "spm1",
       "name": "MinimaK SPM1",
       "kind": "Simple magnetised torus",
+      "topology": "smt",
       "status": "available",
       "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, explode its subsystems, inspect every ConFlat flange, bolt, gasket and coil, and trace every published specification to its source.",
       "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
@@ -45,7 +90,7 @@
     },
     {
       "name": "Linear plasma device",
-      "kind": "Plasma–surface interaction bench",
+      "kind": "Plasma-surface interaction bench",
       "status": "Planned",
       "note": "Solenoid column, source chamber, differentially pumped target and diagnostics."
     }
