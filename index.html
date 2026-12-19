@@ -66,32 +66,55 @@
   </section>
 
   <!-- ==================== CHAPTER 2: SCROLL-CHOREOGRAPHED DISSECTION SCENE ==================== -->
-  <section class="scene band band-slate dissect-scene" id="dissect" data-scene="dissect" data-options='{"hold":2.2}' aria-labelledby="dissectTitle">
+  <section class="scene band band-slate dissect-scene" id="dissect" data-scene="dissect" data-options='{"hold":3.0}' aria-labelledby="dissectTitle">
     <div class="scene-stage">
       <div class="wrap dissect-grid">
-        <div class="dissect-visual" data-move>
-          <img class="stage-frame is-a" src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 assembled configuration" width="1100" height="1100">
-          <img class="stage-frame is-b" src="/heroes/spm1-exploded.webp" alt="MinimaK SPM1 exploded into vessel, coils, and diagnostics" width="1100" height="1100">
-          <img class="stage-frame is-c" src="/heroes/spm1-cutaway.webp" alt="MinimaK SPM1 quarter sector cutaway showing glow discharge" width="1100" height="1100">
-          <img class="stage-frame is-d" src="/heroes/spm1-viewport.webp" alt="Close-up of a DN100CF viewport with copper gasket and bolts" width="900" height="900">
+        <div class="dissect-visual" data-move tabindex="0" role="region" aria-label="Interactive 360-degree hardware preview. Drag left or right, or use arrow keys, to rotate.">
+          <div class="stage-frame is-a" data-turn-key="assembled">
+            <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 assembled configuration" width="1100" height="1100" draggable="false">
+            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
+          </div>
+          <div class="stage-frame is-b" data-turn-key="exploded">
+            <img src="/heroes/spm1-exploded.webp" alt="MinimaK SPM1 exploded into vessel, coils, and diagnostics" width="1100" height="1100" draggable="false">
+            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
+          </div>
+          <div class="stage-frame is-c" data-turn-key="cutaway">
+            <img src="/heroes/spm1-cutaway.webp" alt="MinimaK SPM1 quarter sector cutaway showing glow discharge" width="1100" height="1100" draggable="false">
+            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
+          </div>
+          <div class="stage-frame is-d" data-turn-key="viewport">
+            <img src="/heroes/spm1-viewport.webp" alt="Close-up of a DN100CF viewport with copper gasket and bolts" width="900" height="900" draggable="false">
+            <canvas class="turn-canvas" width="600" height="600" aria-hidden="true"></canvas>
+          </div>
+          <div class="orbit-cue" aria-hidden="true">
+            <svg viewBox="0 0 96 28" fill="none" width="96" height="28">
+              <path d="M18 11 C34 21, 62 21, 78 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M24 7 L16 11 L21 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M72 7 L80 11 L75 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
         </div>
         <div class="dissect-copy">
-          <h2 class="sec-title" id="dissectTitle">Three ways inside a machine</h2>
+          <h2 class="sec-title" id="dissectTitle">Four ways inside a machine</h2>
           <div class="beats">
             <article class="beat is-active" data-beat-panel="0">
               <h3>01 · Turn the full machine</h3>
-              <p>Inspect the complete assembly from any angle in Colour, Greyscale, Blueprint drafting sheets, or Hologram view with true-to-scale readout.</p>
+              <p>Drag left or right to orbit the complete assembly from any angle, or switch between Colour, Greyscale, Blueprint, and Hologram views in the app.</p>
             </article>
             <article class="beat" data-beat-panel="1">
               <h3>02 · Separate every subsystem</h3>
-              <p>Explode the machine outward or isolate a single flange joint step by step: nuts, bolts, flanges, and copper gaskets separated in assembly order.</p>
+              <p>Explode the entire torus outward to see how coils, vessel quarters, diagnostics, power supplies, and vacuum hardware pack together.</p>
             </article>
             <article class="beat" data-beat-panel="2">
-              <h3>03 · Open the vessel and read sources</h3>
-              <p>Cut away a torus sector to view the plasma chamber inside, then open any component sheet to verify dimensions and published references.</p>
+              <h3>03 · Open the plasma chamber</h3>
+              <p>Cut away a torus sector to inspect the plasma chamber and glow discharge inside the stainless vacuum vessel.</p>
+            </article>
+            <article class="beat" data-beat-panel="3">
+              <h3>04 · Inspect every joint close up</h3>
+              <p>Isolate a DN100CF viewport joint in assembly order: hex bolts, glass flange, copper gasket, and nuts paired with published dimensions and sources.</p>
             </article>
           </div>
-          <p class="beat-fallback">Scroll moves smoothly through assembled, exploded, and cutaway inspection states.</p>
+          <p class="beat-fallback">Drag the hardware to rotate 360 degrees, or scroll through assembled, exploded, cutaway, and close-up states.</p>
         </div>
       </div>
     </div>
