@@ -10,13 +10,25 @@ import { initFluxSurface, setFluxTopology, TOPOLOGY_META } from './surface-flux.
 
 initFluxSurface('smt');
 
+function isExternalUrl(href) {
+  return /^https?:\/\//i.test(href || '');
+}
+
 function monolithBtn(href, label, small = false) {
   const cls = small ? 'btn-monolith btn-sm' : 'btn-monolith';
-  return `<a class="${cls}" href="${href}"><span class="btn-roll"><span class="btn-t">${label}</span><span class="btn-t" aria-hidden="true">${label}</span></span></a>`;
+  const ext = isExternalUrl(href) ? ' target="_blank" rel="noopener"' : '';
+  return `<a class="${cls}" href="${href}"${ext}><span class="btn-roll"><span class="btn-t">${label}</span><span class="btn-t" aria-hidden="true">${label}</span></span></a>`;
 }
+
+const familyByTopo = new Map(
+  (devicesData.families ?? []).filter((f) => f.topology).map((f) => [f.topology, f]),
+);
 
 const fieldBtns = [...document.querySelectorAll('.field-bar [data-topology]')];
 const fieldReadout = document.getElementById('fieldReadout');
+const heroStage = document.getElementById('heroStage');
+const heroImg = document.getElementById('heroImg');
+const heroCaption = document.getElementById('heroCaption');
 
 function selectTopology(id) {
   if (!id || !TOPOLOGY_META?.[id]) return;
@@ -26,6 +38,20 @@ function selectTopology(id) {
   document.querySelectorAll('#atlasList .atlas-row[data-topology]').forEach((row) => {
     row.classList.toggle('is-field-active', row.dataset.topology === id);
   });
+
+  const fam = familyByTopo.get(id);
+  if (fam && heroImg && heroStage) {
+    if (fam.hero) {
+      if (heroImg.getAttribute('src') !== fam.hero) {
+        heroImg.src = fam.hero;
+      }
+      heroImg.alt = fam.heroAlt || `${fam.deviceName} cutaway preview`;
+      heroStage.classList.remove('is-pending');
+    } else {
+      heroStage.classList.add('is-pending');
+    }
+    if (heroCaption && fam.heroCaption) heroCaption.textContent = fam.heroCaption;
+  }
 }
 
 fieldBtns.forEach((btn) => {
@@ -179,22 +205,26 @@ specTabs.forEach((btn) => btn.addEventListener('click', () => setSpecimen(btn.da
 
 // ---------- Live Devices Showcase from devices.json ----------
 const showcase = document.getElementById('deviceShowcase');
-for (const device of devicesData.devices) {
+devicesData.devices.forEach((device, idx) => {
   const entry = device.entry ?? 'index.html';
-  const href = `/devices/${device.id}/${entry}`;
+  const href = device.url || `/devices/${device.id}/${entry}`;
   const views = device.views ? Object.entries(device.views) : [];
   const viewEntries = views.map(([key, v], i) => ({ key, ...v, idx: i }));
 
   const card = document.createElement('article');
-  card.className = 'device-stage-card reveal';
+  card.className = idx % 2 === 1 ? 'device-stage-card is-flip reveal' : 'device-stage-card reveal';
   card.id = device.id;
+  if (device.topology) card.dataset.topology = device.topology;
 
   const specsHtml = (device.specs ?? [])
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
     .join('');
 
   const linksHtml = (device.links ?? [])
-    .map((l) => `<a class="link-plain" href="${l.href}">${l.label}</a>`)
+    .map((l) => {
+      const ext = isExternalUrl(l.href) ? ' target="_blank" rel="noopener"' : '';
+      return `<a class="link-plain" href="${l.href}"${ext}>${l.label}</a>`;
+    })
     .join('');
 
   const viewTabsHtml = viewEntries
@@ -221,6 +251,11 @@ for (const device of devicesData.devices) {
     </div>
   `;
 
+  if (device.topology) {
+    card.addEventListener('pointerenter', () => selectTopology(device.topology));
+    card.addEventListener('focusin', () => selectTopology(device.topology));
+  }
+
   if (viewEntries.length) {
     const imgEl = card.querySelector('img');
     const capEl = card.querySelector('figcaption');
@@ -238,7 +273,7 @@ for (const device of devicesData.devices) {
   }
 
   showcase?.append(card);
-}
+});
 
 // ---------- Scroll Scenes, Reveals & Contrast-Aware Topbar ----------
 if (window.Stage) {

@@ -63,7 +63,7 @@
         <div class="field-bar" data-ui role="group" aria-label="Magnetic field topology preview">
           <div class="field-tabs">
             <button type="button" data-topology="smt" aria-pressed="true">Simple torus</button>
-            <button type="button" data-topology="spherical" aria-pressed="false">Spherical</button>
+            <button type="button" data-topology="spherical" aria-pressed="false">Tokamak</button>
             <button type="button" data-topology="stellarator" aria-pressed="false">Stellarator</button>
             <button type="button" data-topology="linear" aria-pressed="false">Linear</button>
           </div>
@@ -71,8 +71,9 @@
         </div>
       </div>
 
-      <figure class="hero-stage">
-        <img src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus representing the first live study in the Fusion Anatomy atlas" width="1100" height="1100" fetchpriority="high">
+      <figure class="hero-stage" id="heroStage">
+        <img id="heroImg" src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus representing the first live study in the Fusion Anatomy atlas" width="1100" height="1100" fetchpriority="high">
+        <figcaption class="hero-caption" id="heroCaption">MinimaK SPM1 · Simple magnetised torus</figcaption>
       </figure>
     </div>
   </section>
@@ -83,7 +84,7 @@
       <div class="atlas-head reveal">
         <h2 class="sec-title" id="atlasTitle">Confinement families in the atlas</h2>
         <p class="statement">
-          Four fusion device architectures belong to this directory. Study 01 is live today; three more join as their CAD references and measurements are completed.
+          Three fusion machine anatomies are live today: MinimaK SPM1, WEST Phase 2, and Wendelstein 7-X. The linear plasma bench joins next.
         </p>
       </div>
       <div class="atlas-list" id="atlasList"></div>
@@ -263,9 +264,9 @@
         <ul class="footer-links">
           <li><a href="#overview">Overview</a></li>
           <li><a href="#atlas">Confinement atlas</a></li>
-          <li><a href="#capabilities">Capabilities</a></li>
-          <li><a href="#devices">Live studies</a></li>
-          <li><a href="/devices/spm1/docs/user-guide.pdf">MinimaK SPM1 user guide (PDF)</a></li>
+          <li><a href="/devices/spm1/index.html">MinimaK SPM1</a></li>
+          <li><a href="https://west-tokamak-anatomy.vercel.app/" target="_blank" rel="noopener">WEST Phase 2</a></li>
+          <li><a href="https://wendelstein-7x-anatomy.vercel.app/" target="_blank" rel="noopener">Wendelstein 7-X</a></li>
         </ul>
       </div>
       <div>
@@ -273,14 +274,16 @@
         <ul class="footer-meta">
           <li>TU Eindhoven (TU/e) MinimaK programme</li>
           <li>Created by Phuc Huynh</li>
-          <li>Hardware specifications &amp; reference documentation from Rideo Systems Ltd.</li>
+          <li>Reference sources: Rideo Systems Ltd., CEA / IRFM, and Max Planck Institute for Plasma Physics (IPP).</li>
         </ul>
       </div>
       <div>
         <h3>Repositories &amp; contact</h3>
         <ul class="footer-links">
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub">Fusion Anatomy Hub repository</a></li>
-          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 anatomy repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/west-tokamak-anatomy">WEST Phase 2 repository</a></li>
+          <li><a href="https://github.com/HaoPhuc/wendelstein-7x-anatomy">Wendelstein 7-X repository</a></li>
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub/issues">Questions &amp; feedback on GitHub Issues</a></li>
         </ul>
       </div>

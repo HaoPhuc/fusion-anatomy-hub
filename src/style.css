@@ -407,13 +407,25 @@ a {
   position: relative;
   margin: 0;
   display: grid;
-  place-items: center;
+  justify-items: center;
 }
 
 .hero-stage img {
   width: min(100%, 580px);
   aspect-ratio: 1;
   object-fit: contain;
+  transition: opacity 240ms ease;
+}
+
+.hero-stage.is-pending img {
+  opacity: 0.28;
+}
+
+.hero-caption {
+  margin: 10px 0 0;
+  font-size: var(--s-small);
+  color: var(--dark-muted);
+  text-align: center;
 }
 
 /* ---------- Chapter 2: Multi-Device Confinement Atlas ---------- */
@@ -908,11 +920,25 @@ a {
 }
 
 .device-stage-card {
-  margin-top: clamp(44px, 6vw, 72px);
+  margin-top: clamp(56px, 7vw, 96px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: clamp(28px, 5vw, 64px);
   align-items: center;
+}
+
+.device-stage-card:first-child {
+  margin-top: clamp(44px, 6vw, 72px);
+}
+
+.device-stage-card.is-flip .device-stage-visual {
+  order: 2;
+}
+
+@media (max-width: 960px) {
+  .device-stage-card.is-flip .device-stage-visual {
+    order: 0;
+  }
 }
 
 .device-stage-visual {

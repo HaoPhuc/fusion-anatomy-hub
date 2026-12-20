@@ -6,31 +6,47 @@
       "deviceName": "MinimaK SPM1",
       "topology": "smt",
       "fieldTag": "B_T + B_V · Open helical",
+      "hero": "/heroes/spm1-assembled.webp",
+      "heroAlt": "MinimaK SPM1 tabletop magnetised torus with copper toroidal field coils, stainless vacuum vessel, power supplies and pump",
+      "heroCaption": "MinimaK SPM1 · Simple magnetised torus",
       "status": "Live",
       "live": true,
+      "external": false,
       "href": "/devices/spm1/index.html",
       "actionLabel": "Open 3D study",
       "summary": "Tabletop magnetised torus with open helical field lines, eight copper toroidal field coils, ConFlat vacuum joints, and full published source traceability."
     },
     {
       "code": "Study 02",
-      "name": "Spherical Torus",
-      "deviceName": "Compact spherical torus",
+      "name": "Superconducting Tokamak",
+      "deviceName": "WEST Phase 2",
       "topology": "spherical",
-      "fieldTag": "Low-A · X-point separatrix",
-      "status": "Assets in production",
-      "live": false,
-      "summary": "Low-aspect-ratio tokamak topology featuring a slender central solenoid column, D-shaped toroidal field limbs, and diverter chamber architecture."
+      "fieldTag": "Diverted tokamak · X-point separatrix",
+      "hero": "/heroes/west-cutaway.webp",
+      "heroAlt": "WEST Phase 2 superconducting tokamak cutaway showing magenta plasma boundary, circular toroidal field coils, and tungsten lower divertor",
+      "heroCaption": "WEST Phase 2 · Superconducting tokamak",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://west-tokamak-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Actively cooled full-tungsten divertor tokamak at CEA Cadarache with 18 NbTi toroidal field coils, 456 lower monoblock PFUs, and RF heating launchers."
     },
     {
       "code": "Study 03",
       "name": "Modular Stellarator",
-      "deviceName": "Modular stellarator sector",
+      "deviceName": "Wendelstein 7-X",
       "topology": "stellarator",
       "fieldTag": "3D non-planar · Twisted flux",
-      "status": "Assets in production",
-      "live": false,
-      "summary": "Non-planar 3D modular coil geometry generating rotational transform externally, vacuum vessel cryostat section, and diagnostic port arrays."
+      "hero": "/heroes/w7x-assembled.webp",
+      "heroAlt": "Wendelstein 7-X OP2 stellarator cutaway revealing 50 non-planar superconducting coils, cryostat outer vessel, and twisted plasma boundary",
+      "heroCaption": "Wendelstein 7-X · Modular stellarator",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://wendelstein-7x-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "OP2 standard-configuration stellarator at IPP Greifswald featuring 50 non-planar and 20 planar NbTi coils, five-module cryostat, and island divertor units."
     },
     {
       "code": "Study 04",
@@ -38,6 +54,7 @@
       "deviceName": "Linear plasma bench",
       "topology": "linear",
       "fieldTag": "Axial solenoid · Mirror pinch",
+      "heroCaption": "Linear plasma bench · 3D study in preparation",
       "status": "Assets in production",
       "live": false,
       "summary": "Axial solenoid column for plasma-surface interaction studies, source chamber, differentially pumped target station, and optical diagnostics."
@@ -73,21 +90,63 @@
         { "label": "User guide (PDF)", "href": "/devices/spm1/docs/user-guide.pdf" },
         { "label": "Source repository", "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy" }
       ]
+    },
+    {
+      "id": "west",
+      "name": "WEST Phase 2",
+      "kind": "Superconducting tokamak",
+      "topology": "spherical",
+      "sync": false,
+      "url": "https://west-tokamak-anatomy.vercel.app/",
+      "status": "available",
+      "description": "Offline-capable anatomy of WEST at CEA Cadarache, France. Open the cutaway to inspect the 2021 full-tungsten lower divertor, explode the toroidal and poloidal coil sets, and step inside a single plasma-facing unit with its cooling tube and twisted tape.",
+      "repo": "https://github.com/HaoPhuc/west-tokamak-anatomy",
+      "thumb": "/heroes/west-cutaway.webp",
+      "thumbLabel": "WEST Phase 2 cutaway showing magenta plasma and lower tungsten divertor",
+      "views": {
+        "cutaway": { "src": "/heroes/west-cutaway.webp", "label": "Cutaway", "caption": "Cutaway revealing the nominal D-shaped plasma boundary, central winding, and tungsten targets." },
+        "exploded": { "src": "/heroes/west-exploded.webp", "label": "Exploded", "caption": "Circular NbTi toroidal field coils, poloidal rings, vessel shell, and RF launchers separated." },
+        "divertor": { "src": "/heroes/west-divertor.webp", "label": "Lower divertor", "caption": "Actively cooled tungsten monoblock sector separated into target array, attachments, and plate." }
+      },
+      "specs": [
+        ["Major / minor radius", "2.5 m / 0.5 m"],
+        ["Toroidal field", "3.7 T · 18 NbTi coils"],
+        ["Lower divertor", "456 PFUs · 15,960 blocks"],
+        ["RF heating design", "9 MW ICRH · 7 MW LHCD"]
+      ],
+      "links": [
+        { "label": "Source repository", "href": "https://github.com/HaoPhuc/west-tokamak-anatomy" }
+      ]
+    },
+    {
+      "id": "w7x",
+      "name": "Wendelstein 7-X",
+      "kind": "Modular stellarator",
+      "topology": "stellarator",
+      "sync": false,
+      "url": "https://wendelstein-7x-anatomy.vercel.app/",
+      "status": "available",
+      "description": "OP2 standard-configuration anatomy of Wendelstein 7-X at IPP Greifswald, Germany. Built from published CAD coil Fourier centrelines and VMEC plasma boundary modes with five-fold stellarator symmetry, 315 sourced rows, and zero verify tags.",
+      "repo": "https://github.com/HaoPhuc/wendelstein-7x-anatomy",
+      "thumb": "/heroes/w7x-assembled.webp",
+      "thumbLabel": "Wendelstein 7-X OP2 cutaway exposing 50 non-planar coils and plasma boundary",
+      "views": {
+        "assembled": { "src": "/heroes/w7x-assembled.webp", "label": "Cutaway", "caption": "Modules 3 and 4 cryostat shell drawn opposite the camera to reveal the coils and plasma." },
+        "exploded": { "src": "/heroes/w7x-exploded.webp", "label": "Exploded", "caption": "Outer cryostat, plasma vessel sectors, non-planar and planar coils, and support ring separated." },
+        "divertor": { "src": "/heroes/w7x-divertor.webp", "label": "Island divertor", "caption": "Actively water-cooled OP2 island divertor assembly isolated and taken apart." }
+      },
+      "specs": [
+        ["Major / minor radius", "5.5 m / 0.53 m"],
+        ["Magnetic field", "3 T max · −2.52 T on axis"],
+        ["Coil system", "50 non-planar · 20 planar"],
+        ["Steady-state target", "30 m³ plasma · 30 min pulse"]
+      ],
+      "links": [
+        { "label": "Source repository", "href": "https://github.com/HaoPhuc/wendelstein-7x-anatomy" }
+      ]
     }
   ],
   "upcoming": [
-    {
-      "name": "Compact spherical torus",
-      "kind": "Low-aspect-ratio tokamak study",
-      "status": "Planned",
-      "note": "Central column, D-shaped toroidal field limbs and diverter chamber architecture."
-    },
-    {
-      "name": "Modular stellarator sector",
-      "kind": "Non-planar 3D coil geometry",
-      "status": "Planned",
-      "note": "Twisted modular coils, vacuum vessel cryostat section and port assembly."
-    },
     {
       "name": "Linear plasma device",
       "kind": "Plasma-surface interaction bench",

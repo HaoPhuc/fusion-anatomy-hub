@@ -26,7 +26,11 @@ function git(args, cwd) {
 }
 
 function syncOne(device) {
-  const { id, repo, ref = 'main' } = device;
+  const { id, repo, ref = 'main', sync = true } = device;
+  if (sync === false) {
+    console.log(`skipped ${id} (external url)`);
+    return;
+  }
   if (!id || !repo) throw new Error(`Device entry needs "id" and "repo": ${JSON.stringify(device)}`);
   const target = join(publicDevices, id);
   const cached = join(cache, id);
