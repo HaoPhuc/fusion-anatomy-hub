@@ -17,35 +17,72 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.woff2': 'font/woff2',
 };
 
+function mustReplace(str, pattern, replacement, label) {
+  const out = str.replace(pattern, replacement);
+  if (out === str) {
+    throw new Error(`transformHtml failed: pattern did not match for "${label}"`);
+  }
+  return out;
+}
+
 function transformHtml(kind, html) {
-  let out = html.replace(
+  let out = mustReplace(
+    html,
     'new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true })',
     'new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true })',
+    `${kind}: WebGLRenderer alpha`,
+  );
+  out = mustReplace(
+    out,
+    /function insets\(\)\s*\{[\s\S]*?\r?\n\}/,
+    'function insets() { return { l: 0, r: 0, t: 0, b: 0 }; }',
+    `${kind}: insets()`,
+  );
+  out = mustReplace(
+    out,
+    'renderer.setRenderTarget(null); renderer.render(postScene, postCam);',
+    'renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(postScene, postCam);',
+    `${kind}: clear before post pass`,
   );
   if (kind === 'w7x') {
-    out = out.replace(
-      'uInk: U.uInk, uLitC: U.uLitC, uDetail: { value: 1 }, uDpr: U.uDpr, uDepthT: { value: 0.4 }',
-      'uInk: U.uInk, uLitC: U.uLitC, uPaper: U.uPaper, uDetail: { value: 1 }, uDpr: U.uDpr, uDepthT: { value: 0.4 }',
+    out = mustReplace(
+      out,
+      'vec3 bg = backgroundAt(px);',
+      'vec3 bg = vec3(0.0);',
+      'w7x: empty bg',
     );
-    out = out.replace(
-      'uniform vec3 uInk, uLitC;',
-      'uniform vec3 uInk, uLitC, uPaper;',
+    out = mustReplace(
+      out,
+      'backgroundAt(px) * (1.0 - col.a) + col.rgb',
+      'col.rgb',
+      'w7x: translucent bg',
     );
-    out = out.replace(
-      'gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), 1.0);',
-      'float _bgA = max(step(0.001, c0.a), max(clamp(e, 0.0, 1.0), smoothstep(0.015, 0.055, length(texture2D(tColor, vUv).rgb - uPaper)))); gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), _bgA);',
+    out = mustReplace(
+      out,
+      'gl_FragColor = vec4(mix(c, selLine, line * 0.92), 1.0);',
+      'float _bgA = (d0 > uRange - 0.1) ? clamp(col.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, selLine, line * 0.92), _bgA);',
+      'w7x: post alpha',
     );
   } else {
-    out = out.replace(/if\(c0\.a==0\. && d0>uRange-\.1\)\{[\s\S]*?\}/, '');
-    out = out.replace(
+    out = mustReplace(
+      out,
+      'if(empty)c+=workspaceAt(gl_FragCoord.xy/uDpr)*(1.-paint.a);',
+      '/* transparent sky */',
+      'west: empty sky',
+    );
+    out = mustReplace(
+      out,
+      'c=mix(c,uInk,clamp(e,0.,1.)*weight);',
+      'if(!empty)c=mix(c,uInk,clamp(e,0.,1.)*weight);',
+      'west: ink edge mask',
+    );
+    out = mustReplace(
+      out,
       'gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), 1.0);',
-      'float _bgA = (c0.a < 0.001 && d0 > uRange - 0.1 && e < 0.05) ? 0.0 : 1.0; gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), _bgA);',
+      'float _bgA = empty ? clamp(paint.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), _bgA);',
+      'west: post alpha',
     );
   }
-  out = out.replace(
-    'depthTest: false, depthWrite: false,',
-    'transparent: true, depthTest: false, depthWrite: false,',
-  );
   return out;
 }
 
@@ -72,7 +109,7 @@ function startServer(root, kind) {
   });
 }
 
-const HIDE_CSS = 'html,body,.app,#stage,#canvas{background:transparent!important;border:0!important} header,aside,nav,.side,.bar,.top,.hud,.isobar,#compass,.viewport,.controls,.sheet,#sheets,#fallback{display:none!important} .app>*:not(#stage),#stage>*:not(#canvas){display:none!important} .app,#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;display:block!important;margin:0!important;padding:0!important;grid-template-columns:none!important} #canvas{width:100vw!important;height:100vh!important;display:block!important}';
+const HIDE_CSS = 'html,body,.app,#card,#stage,#canvas{background:transparent!important;border:0!important} body>*:not(.app),.app>*:not(#card),#card>*:not(#stage),#stage>*:not(#canvas){display:none!important} .app,#card,#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;display:block!important;margin:0!important;padding:0!important;grid-template-columns:none!important} #canvas{width:100vw!important;height:100vh!important;display:block!important}';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-hero-'));
@@ -147,9 +184,15 @@ async function captureUnion(name) {
     const c = document.getElementById('canvas');
     const r = c.getBoundingClientRect();
     const gl = c.getContext('webgl2') || c.getContext('webgl');
-    let mid = null;
-    if (gl) { const px = new Uint8Array(4); gl.readPixels(Math.floor(c.width/2), Math.floor(c.height/2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); mid = Array.from(px); }
-    return { cw: c.width, ch: c.height, rect: { x: r.x, y: r.y, w: r.width, h: r.height }, disp: getComputedStyle(c).display, vis: getComputedStyle(c).visibility, mid };
+    let mid = null, corner = null;
+    if (gl) {
+      const px = new Uint8Array(4);
+      gl.readPixels(Math.floor(c.width/2), Math.floor(c.height/2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      mid = Array.from(px);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      corner = Array.from(px);
+    }
+    return { cw: c.width, ch: c.height, rect: { x: r.x, y: r.y, w: r.width, h: r.height }, disp: getComputedStyle(c).display, vis: getComputedStyle(c).visibility, mid, corner };
   `);
   console.log(`  diag ${name}:`, JSON.stringify(diag));
   const shot = await send('Page.captureScreenshot', {
@@ -164,106 +207,67 @@ async function captureUnion(name) {
 
 fs.mkdirSync(HERO_DIR, { recursive: true });
 
-// 1. Wendelstein 7-X
+// 1. Wendelstein 7-X (studio PBR 'lab' theme)
 const w7xSrv = await startServer(W7X_ROOT, 'w7x');
 await openApp(w7xSrv.url);
-await evalJs(`__app.setTheme('drawing'); __app.homeView(); return true;`);
+await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
 await waitStill(600);
-await captureUnion('w7x-assembled', 1.12);
-
-await evalJs(`__app.setExplode(true); __app.setSpread(1.35); __app.homeView(); return true;`);
-await waitStill(700);
-await captureUnion('w7x-exploded', 1.12);
-
-await evalJs(`__app.setExplode(false); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
-await waitStill(900);
-await captureUnion('w7x-divertor', 1.24, ['divertor']);
-w7xSrv.srv.close();
-
-// 2. WEST Phase 2
-const westSrv = await startServer(WEST_ROOT, 'west');
-await openApp(westSrv.url);
-await evalJs(`__app.setTheme('drawing'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
-await waitStill(600);
-await captureUnion('west-cutaway', 1.10);
+await captureUnion('w7x-assembled');
 
 await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
 await waitStill(700);
-await captureUnion('west-exploded', 1.10);
+await captureUnion('w7x-exploded');
+
+await evalJs(`__app.setMode('full'); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
+await waitStill(900);
+await captureUnion('w7x-divertor');
+w7xSrv.srv.close();
+
+// 2. WEST Phase 2 (studio PBR 'lab' theme)
+const westSrv = await startServer(WEST_ROOT, 'west');
+await openApp(westSrv.url);
+await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
+await waitStill(600);
+await captureUnion('west-cutaway');
+
+await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+await waitStill(700);
+await captureUnion('west-exploded');
 
 await evalJs(`__app.setMode('cut'); __app.applyLink('#part=lower&apart=1'); __app.setGhost(false); return true;`);
 await waitStill(900);
-await captureUnion('west-divertor', 1.24, ['lower']);
+await captureUnion('west-divertor');
 westSrv.srv.close();
 
 ws.close();
 chrome.kill();
 
-// Key out flat paper background -> crisp transparent 1100x1100 RGBA WebPs with centered bbox.
+// Direct alpha-channel bbox crop -> crisp transparent 1100x1100 RGBA WebPs centered in frame.
 const pyScript = `
 import os
-from collections import deque
 from PIL import Image
 
 raw = ${JSON.stringify(tmpOut)}
 out = ${JSON.stringify(HERO_DIR)}
 names = ['w7x-assembled', 'w7x-exploded', 'w7x-divertor', 'west-cutaway', 'west-exploded', 'west-divertor']
 
-def knock_bg(im, tol_edge=12, tol_hole=3):
-  im = im.convert('RGBA')
-  w, h = im.size
-  px = im.load()
-  br, bg, bb, _ = px[0, 0]
-  def dist(r, g, b):
-    return max(abs(r - br), abs(g - bg), abs(b - bb))
-  # 1. Flood fill from all 4 outer borders with generous anti-alias edge tolerance.
-  seen = bytearray(w * h)
-  q = deque()
-  for x in range(w):
-    q.append((x, 0))
-    q.append((x, h - 1))
-  for y in range(h):
-    q.append((0, y))
-    q.append((w - 1, y))
-  while q:
-    x, y = q.popleft()
-    idx = y * w + x
-    if seen[idx]:
-      continue
-    seen[idx] = 1
-    r, g, b, a = px[x, y]
-    if dist(r, g, b) <= tol_edge:
-      px[x, y] = (r, g, b, 0)
-      if x > 0: q.append((x - 1, y))
-      if x + 1 < w: q.append((x + 1, y))
-      if y > 0: q.append((x, y - 1))
-      if y + 1 < h: q.append((x, y + 1))
-  # 2. Clear enclosed background holes (e.g. inside torus / coils) matching exact paper tone.
-  for y in range(h):
-    for x in range(w):
-      r, g, b, a = px[x, y]
-      if a > 0 and dist(r, g, b) <= tol_hole:
-        px[x, y] = (r, g, b, 0)
-  return im
-
 for name in names:
-  im = knock_bg(Image.open(os.path.join(raw, f'{name}.png')))
+  im = Image.open(os.path.join(raw, f'{name}.png')).convert('RGBA')
+  corner_a = im.getpixel((0, 0))[3]
+  assert corner_a == 0, f'{name} background not transparent (corner alpha={corner_a})'
   bbox = im.getbbox()
-  if bbox:
-    crop = im.crop(bbox)
-    cw, ch = crop.size
-    target_box = 980
-    scale = min(target_box / max(1, cw), target_box / max(1, ch))
-    nw, nh = max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))
-    crop = crop.resize((nw, nh), Image.LANCZOS)
-    canvas = Image.new('RGBA', (1100, 1100), (0, 0, 0, 0))
-    canvas.paste(crop, ((1100 - nw) // 2, (1100 - nh) // 2))
-    im = canvas
-  else:
-    im = im.resize((1100, 1100), Image.LANCZOS)
+  assert bbox is not None, f'{name} image is completely empty'
+  crop = im.crop(bbox)
+  cw, ch = crop.size
+  target_box = 980
+  scale = min(target_box / max(1, cw), target_box / max(1, ch))
+  nw, nh = max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))
+  crop = crop.resize((nw, nh), Image.LANCZOS)
+  canvas = Image.new('RGBA', (1100, 1100), (0, 0, 0, 0))
+  canvas.paste(crop, ((1100 - nw) // 2, (1100 - nh) // 2))
   dst = os.path.join(out, f'{name}.webp')
-  im.save(dst, 'WEBP', quality=88, method=6)
-  print('wrote', dst, os.path.getsize(dst), 'bytes', im.size, 'bbox=', bbox)
+  canvas.save(dst, 'WEBP', quality=90, method=6)
+  print('wrote', dst, os.path.getsize(dst), 'bytes', canvas.size, 'bbox=', bbox, 'corner_a=', corner_a)
 `;
 execFileSync('python', ['-c', pyScript], { stdio: 'inherit' });
 setTimeout(() => {
