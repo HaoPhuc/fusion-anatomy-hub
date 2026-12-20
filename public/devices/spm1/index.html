@@ -2499,21 +2499,35 @@ const savedTheme = LOOK_GONE[store.get('spm1-theme')] || store.get('spm1-theme')
 if (LOOKS.includes(savedTheme)) { document.documentElement.dataset.theme = savedTheme; store.set('spm1-theme', savedTheme); }
 
 const TONES = {
-  steel: '#cfd4da', vessel: '#d4d7dc', steel2: '#dce0e6', bolt: '#d8dde3', copper: '#e48249', black: '#22262c', ink: '#12151a',
-  tape: '#1f2328', hose: '#24282e', alu: '#cfd3d8', slot: '#6e737a', table: '#c5cad1', hole: '#5a6068', frame: '#1a1d22',
-  glass: '#8ea8ba', lcd: '#26342c', led: '#314539', brass: '#e0b462', ceramic: '#ebe8e1', tip: '#1b1d21',
-  panel: '#3d424a', red: '#c4382c', yellow: '#d9aa28', pink: '#df7aa0', pumpgrey: '#adb4bc', oil: '#be8f34',
-  cable: '#6d9ec4', white: '#e8e6e0', bronze: '#cd8c57', gaugeblue: '#2e65ad', tapeline: '#9a6540', yellowtag: '#d9aa28',
+  steel: '#dadce0', vessel: '#e4e2dd', steel2: '#ebeae6', bolt: '#e6e8ec', copper: '#cf6234', black: '#181b20', ink: '#12151a',
+  tape: '#15171b', hose: '#1d2026', alu: '#d4d7dc', slot: '#4a4f57', table: '#d2d5da', hole: '#2d3138', frame: '#111317',
+  glass: '#8ea8ba', lcd: '#26342c', led: '#314539', brass: '#dfa852', ceramic: '#ebe8e1', tip: '#1b1d21',
+  panel: '#32373f', red: '#c83428', yellow: '#dfa922', pink: '#e0588e', pumpgrey: '#b6bcc4', oil: '#be8f34',
+  cable: '#5da0db', white: '#e8e6e0', bronze: '#c47a44', gaugeblue: '#2c68b8', tapeline: '#9a6540', yellowtag: '#dfa922',
   grey: '#8d939b', pcb: '#356b47', hvlcd: '#2f2525',
 };
 // In Colour the bare metals reflect a high-contrast dark photography studio (see METAL_SHADE):
 // `tint` is the metal's own colour, `rough` its finish from mirror (0) to satin (1), `amount`
 // (default 1) how far the reflection replaces diffuse shading, and `gain` its studio brightness.
 const METAL = {
-  vessel: { tint: '#d4d7dc', rough: 0.24, gain: 1.05 }, steel: { tint: '#cfd4da', rough: 0.26, gain: 1.02 }, steel2: { tint: '#dce0e6', rough: 0.14, gain: 1.08 },
-  bolt: { tint: '#d8dde3', rough: 0.11, gain: 1.12 }, copper: { tint: '#e48249', rough: 0.14, gain: 1.14 }, brass: { tint: '#e0b462', rough: 0.16, gain: 1.08 },
-  bronze: { tint: '#cd8c57', rough: 0.22, gain: 1.04 }, alu: { tint: '#cfd3d8', rough: 0.42, amount: 0.78, gain: 0.98 },
-  table: { tint: '#c5cad1', rough: 0.22, gain: 0.94 },
+  vessel: { tint: '#e4e2dd', rough: 0.19, gain: 1.24 }, steel: { tint: '#dadce0', rough: 0.20, gain: 1.20 }, steel2: { tint: '#ebeae6', rough: 0.10, gain: 1.28 },
+  bolt: { tint: '#e6e8ec', rough: 0.08, gain: 1.32 }, copper: { tint: '#cf6234', rough: 0.14, gain: 1.32 }, brass: { tint: '#dfa852', rough: 0.15, gain: 1.18 },
+  bronze: { tint: '#c47a44', rough: 0.20, gain: 1.12 }, alu: { tint: '#d4d7dc', rough: 0.30, amount: 0.88, gain: 1.12 },
+  table: { tint: '#d2d5da', rough: 0.18, gain: 1.06 },
+};
+// Per-material specular tuning for non-metals in Colour (`uMetal.x = 0`, `y = exponent`, `z = strength`).
+const DIELECTRIC = {
+  frame: { exp: 56, spec: 0.65 },
+  tape: { exp: 24, spec: 0.72 },
+  black: { exp: 38, spec: 0.48 },
+  hose: { exp: 30, spec: 0.42 },
+  panel: { exp: 36, spec: 0.38 },
+  red: { exp: 64, spec: 0.60 },
+  yellow: { exp: 48, spec: 0.45 },
+  gaugeblue: { exp: 52, spec: 0.50 },
+  cable: { exp: 42, spec: 0.52 },
+  pink: { exp: 42, spec: 0.52 },
+  ceramic: { exp: 68, spec: 0.55 },
 };
 // The dark theme is a hologram: light added on black, so `paper` is the clear colour, `ink` the glowing edge colour,
 // `ghost` how bright the context stays while one part is inspected, and `shadowInk` the projector floor's colour.
@@ -2530,7 +2544,7 @@ const METAL = {
 // lines carry more and fade less.
 // Blueprint is a contact print: Prussian-blue paper, white drafting lines (`ink`), faces nearly flat (uFlat).
 const THEME = {
-  light: { lineFar: 0.28, paper: '#acb6ca', cut: '#e4e6eb', ink: '#12151a', lit: '#008080', shadow: 0.22, shadowInk: '#090b0f', inkAlpha: 0.14, ghost: 0.12, glass: 0.24 },
+  light: { lineFar: 0.28, paper: '#acb6ca', cut: '#e4e6eb', ink: '#12151a', lit: '#008080', shadow: 0.22, shadowInk: '#090b0f', inkAlpha: 0.04, ghost: 0.12, glass: 0.24 },
   greyscale: { lineFar: 0.7, paper: '#ffffff', cut: '#dcdcda', ink: '#0e0e0e', lit: '#ff7a1a', shadow: 0, shadowInk: '#000000', inkAlpha: 0.94, ghost: 0.1, glass: 0.32, light: [-0.55, 0.6, 0.6] },
   blueprint: { lineFar: 0.55, paper: '#1d4f8c', cut: '#2b5f9e', ink: '#eef4ff', lit: '#ff5a4a', shadow: 0, shadowInk: '#0a2546', inkAlpha: 0.9, ghost: 0.14, glass: 0.16 },
   dark: { lineFar: 0.45, paper: '#000000', cut: '#000000', ink: '#c8d6fa', lit: '#ff7a1a', shadow: 0.6, shadowInk: '#7fd3ec', inkAlpha: 0.9, ghost: 0.14, glass: 0.3 },
@@ -2725,46 +2739,45 @@ const LIT_LAYER = /* glsl */`
 // the metals' materials (METAL), so the software renderer, which runs both sides of a branch, keeps its pace.
 const METAL_SHADE = /* glsl */`
   #ifdef METAL
-  uniform vec3 uMetal;
   uniform float uEye;
-  // Dark photography studio environment: deep matte floor, crisp horizon contrast band,
-  // warm overhead key softbox, cool left fill panel, clean rim light, and a faint whisper
-  // of aurora-teal ambience matching the studio cyclorama.
-  float lamp(float t, float o, float w) { return 1.0 - smoothstep(0.32 * w, w, abs(t - o)); }
+  // High-contrast darkroom studio environment: deep matte blacks, crisp HDR twin softbox
+  // strips, directional warm key, cool fill, subtle warm copper bounce on adjacent metal,
+  // and chroma-faithful metallic Fresnel so copper stays rich reddish-copper.
+  float lamp(float t, float o, float w) { return 1.0 - smoothstep(0.28 * w, w, abs(t - o)); }
   vec3 studio(vec3 r, vec3 light, float s) {
-    vec3 floorC = vec3(0.08, 0.09, 0.11);
-    vec3 midC = vec3(0.16, 0.19, 0.23);
-    vec3 skyC = vec3(0.56, 0.61, 0.68);
-    vec3 L = mix(mix(floorC, midC, smoothstep(-0.85, -0.04, r.y)), skyC, smoothstep(0.14 - 0.22 * s, 0.72 + 0.18 * s, r.y));
-    float band = (1.0 - smoothstep(0.02, 0.14 + s, abs(r.y - 0.02))) * mix(1.0, 0.30, smoothstep(0.25, 0.92, r.z));
-    L = mix(L, vec3(0.05, 0.06, 0.08), band);
-    // Faint aurora-teal reflection tint on side-facing metal curves.
-    L += vec3(0.14, 0.22, 0.26) * smoothstep(-0.2, 0.5, r.y) * smoothstep(0.35, 0.95, abs(r.x)) * 0.45;
+    vec3 floorC = vec3(0.03, 0.035, 0.045);
+    vec3 midC = vec3(0.11, 0.13, 0.16);
+    vec3 skyC = vec3(0.46, 0.50, 0.56);
+    vec3 L = mix(mix(floorC, midC, smoothstep(-0.85, -0.04, r.y)), skyC, smoothstep(0.16 - 0.20 * s, 0.74 + 0.16 * s, r.y));
+    float band = (1.0 - smoothstep(0.02, 0.16 + s, abs(r.y - 0.01))) * mix(1.0, 0.26, smoothstep(0.25, 0.90, r.z));
+    L = mix(L, vec3(0.02, 0.022, 0.028), band);
+    // Warm copper bounce lobe on side-facing curves beside the toroidal coils.
+    L += vec3(0.28, 0.14, 0.07) * (1.0 - smoothstep(0.12, 0.55, abs(r.y - 0.04))) * smoothstep(0.32, 0.95, abs(r.x));
     // Soft rim wrap behind the hardware and gentle viewer fill so front faces read cleanly.
-    L += vec3(0.32, 0.35, 0.40) * smoothstep(0.45, 1.0, r.z);
-    L += vec3(0.95, 1.02, 1.15) * smoothstep(0.68, 0.96, -r.z) * 0.62;
-    float w = 0.035 + 0.54 * s;
-    // Overhead softbox strip panels (warm-neutral key above, crisp twin ceiling bands).
-    L += vec3(1.12, 1.08, 1.02) * lamp(r.y, 0.56, w) * 0.78;
-    L += vec3(0.92, 0.98, 1.08) * lamp(r.y, 0.84, w) * 0.65;
-    // Cool left fill softbox and neutral right strip light for cylindrical tubes and coils.
-    float sideMask = (1.0 - smoothstep(0.48, 0.86, abs(r.y))) * (1.0 - smoothstep(0.18, 0.62, r.z));
-    L += vec3(0.75, 0.88, 1.08) * sideMask * lamp(r.x, -0.78, w);
-    L += vec3(0.82, 0.84, 0.88) * sideMask * lamp(r.x, 0.74, w) * 0.82;
-    // Primary warm overhead key softbox aligned to the directional light.
-    L += vec3(1.45, 1.38, 1.28) * smoothstep(0.90 - 0.36 * s, 0.994 - 0.03 * s, dot(r, light));
+    L += vec3(0.22, 0.25, 0.30) * smoothstep(0.48, 1.0, r.z);
+    L += vec3(1.05, 1.12, 1.24) * smoothstep(0.68, 0.96, -r.z) * 0.65;
+    float w = 0.03 + 0.48 * s;
+    // Crisp HDR twin overhead softbox strips.
+    L += vec3(1.95, 1.90, 1.82) * lamp(r.y, 0.52, w) * 0.95;
+    L += vec3(2.35, 2.38, 2.45) * lamp(r.y, 0.80, w) * 0.85;
+    // Crisp left/right strip lights for cylindrical stainless tubes, bolts, and copper windings.
+    float sideMask = (1.0 - smoothstep(0.46, 0.84, abs(r.y))) * (1.0 - smoothstep(0.18, 0.62, r.z));
+    L += vec3(1.15, 1.24, 1.38) * sideMask * lamp(r.x, -0.78, w);
+    L += vec3(0.95, 0.97, 1.02) * sideMask * lamp(r.x, 0.74, w) * 0.92;
+    // Primary directional warm-neutral key softbox.
+    L += vec3(2.15, 2.04, 1.88) * smoothstep(0.90 - 0.32 * s, 0.994 - 0.025 * s, dot(r, light));
     return L;
   }
   vec3 metal(vec3 tint, vec3 n, vec3 light, float rough, float gain, float shade, float shadow) {
     vec2 p = (viewMatrix * vec4(vWp, 1.0)).xy;
     vec3 r = reflect(-normalize(vec3(-p, uEye)), n);
-    float brushed = sin(vWp.x * 3.1 + vWp.y * 3.1 + vWp.z * 2.2) * 0.028 + sin(vWp.z * 11.0 + vWp.x * 4.0) * 0.014;
-    float grain = 1.0 + brushed * (1.0 - rough * 0.65);
-    float shMod = mix(0.62, 1.0, shadow);
-    vec3 L = studio(r, light, 0.03 + 0.36 * rough) * gain * grain * shMod;
+    float brushed = sin(vWp.x * 3.8 + vWp.y * 3.8 + vWp.z * 2.6) * 0.032 + sin(vWp.z * 14.0 + vWp.x * 5.0) * 0.016;
+    float grain = 1.0 + brushed * (1.0 - rough * 0.6);
+    float shMod = mix(0.48, 1.0, shadow);
+    vec3 L = studio(r, light, 0.025 + 0.34 * rough) * gain * grain * shMod;
     vec3 F0 = tint;
     float ndv = clamp(abs(n.z), 0.0, 1.0);
-    vec3 F = F0 + (vec3(1.0) - F0) * pow(1.0 - ndv, 4.2);
+    vec3 F = F0 + (mix(F0, vec3(1.0), 0.52) - F0) * pow(1.0 - ndv, 4.5);
     return F * L * shade;
   }
   #endif
@@ -2778,6 +2791,7 @@ const FRAG_COLOR = /* glsl */`
   uniform vec3 uLight;
   uniform vec3 uCut;
   uniform vec3 uInk;
+  uniform vec3 uMetal;
   uniform float uDpr;
   uniform float uFlat;
   uniform sampler2D tShadow;
@@ -2833,25 +2847,32 @@ const FRAG_COLOR = /* glsl */`
       return;
     }
     float sh = sunlitColor(nw);
-    float occ = mix(0.76, 1.04, smoothstep(-0.85, 0.78, nw.z));
-    // 3-point dark studio lighting for dielectrics (anodized frame, rack panels, hoses, plastic).
+    float occ = mix(0.68, 1.06, smoothstep(-0.85, 0.78, nw.z));
+    // High-contrast 3-point darkroom studio lighting for dielectrics with per-material specular.
     vec3 fillDir = normalize(vec3(0.72, -0.35, 0.45));
     float fillW = smoothstep(-0.4, 1.0, dot(n, fillDir));
-    vec3 keyL = vec3(1.06, 1.01, 0.94) * (0.14 + 0.86 * w * mix(0.32, 1.0, sh));
-    vec3 fillL = vec3(0.42, 0.49, 0.58) * (0.28 + 0.42 * fillW);
-    vec3 bounceL = vec3(0.18, 0.21, 0.25) * (0.25 + 0.75 * top);
-    float micro = 1.0 + sin(vWp.x * 9.0 + vWp.y * 7.5 + vWp.z * 6.0) * 0.015;
-    float spec = pow(max(dot(n, normalize(uLight + vec3(0.0, 0.0, 1.0))), 0.0), 42.0) * sh;
-    float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-    vec3 rimCol = vec3(0.56, 0.65, 0.78) * fresnel * (0.35 + 0.65 * top);
-    vec3 c = uColor * (keyL + fillL + bounceL) * occ * micro + vec3(1.04, 1.0, 0.95) * spec * 0.26 + rimCol * 0.55;
+    vec3 keyL = vec3(1.12, 1.06, 0.98) * (0.08 + 0.92 * w * mix(0.24, 1.0, sh));
+    vec3 fillL = vec3(0.26, 0.31, 0.38) * (0.22 + 0.44 * fillW);
+    vec3 bounceL = vec3(0.09, 0.11, 0.14) * (0.25 + 0.75 * top);
+    float micro = 1.0 + sin(vWp.x * 10.0 + vWp.y * 8.0 + vWp.z * 6.5) * 0.018;
+    float dExp = uMetal.y > 0.0 ? uMetal.y : 36.0;
+    float dSpec = uMetal.z > 0.0 ? uMetal.z : 0.30;
+    vec3 hKey = normalize(uLight + vec3(0.0, 0.0, 1.0));
+    vec3 hFill = normalize(fillDir + vec3(0.0, 0.0, 1.0));
+    float spec = pow(max(dot(n, hKey), 0.0), dExp) * sh + pow(max(dot(n, hFill), 0.0), dExp * 0.6) * 0.32;
+    float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 4.5);
+    vec3 rimCol = vec3(0.62, 0.70, 0.82) * fresnel * (0.30 + 0.70 * top);
+    vec3 c = uColor * (keyL + fillL + bounceL) * occ * micro + vec3(1.06, 1.03, 0.98) * spec * dSpec * 0.65 + rimCol * 0.68;
     #ifdef METAL
       if (uMetal.x > 0.0) {
-        vec3 mCol = metal(uColor, n, uLight, uMetal.y, uMetal.z, mix(0.78, 1.12, w) * occ + 0.05 * top, sh);
+        vec3 mCol = metal(uColor, n, uLight, uMetal.y, uMetal.z, mix(0.72, 1.15, w) * occ + 0.05 * top, sh);
         c = mix(c, mCol, uMetal.x);
       }
     #endif
-    c = aces(c * 1.18);
+    // Chroma-preserving saturation lift before ACES filmic roll-off keeps copper rich and stainless crisp.
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = max(vec3(0.0), mix(vec3(lum), c, 1.12));
+    c = aces(c * 1.12);
     c = litLayer(c, n, uLight);
     gl_FragColor = vec4(c + uEmit, 1.0);
   }
@@ -2886,6 +2907,7 @@ const FRAG_GHOST = /* glsl */`
   uniform float uSolid;
   uniform vec3 uColor;
   uniform vec3 uLight;
+  uniform vec3 uMetal;
   varying vec3 vNv;
   varying vec3 vNw;
   varying vec3 vWp;
@@ -3030,20 +3052,28 @@ const FRAG_GLASS = /* glsl */`
   uniform vec3 uLight;
   uniform float uGlass;
   uniform float uLoose;
+  uniform float uFlat;
   varying vec3 vNv;
   varying vec3 vNw;
   void main() {
     #include <clipping_planes_fragment>
     vec3 n = normalize(vNv);
     float ndv = clamp(abs(n.z), 0.0, 1.0);
-    float fresnel = 0.06 + 0.78 * pow(1.0 - ndv, 4.0);
+    float fresnel = 0.06 + 0.80 * pow(1.0 - ndv, 3.6);
     vec3 h1 = normalize(uLight + vec3(0.0, 0.0, 1.0));
     vec3 h2 = normalize(vec3(0.65, 0.35, 0.75) + vec3(0.0, 0.0, 1.0));
-    float g1 = pow(max(dot(n, h1), 0.0), 42.0);
-    float g2 = pow(max(dot(n, h2), 0.0), 18.0) * 0.45;
+    float g1 = pow(max(dot(n, h1), 0.0), 48.0);
+    float g2 = pow(max(dot(n, h2), 0.0), 20.0) * 0.45;
     float glint = g1 + g2;
-    vec3 c = mix(uColor, uLitColor, uLit) + vec3(0.92, 0.96, 1.0) * (0.65 * glint + 0.22 * fresnel);
-    float alpha = clamp(uGlass * (0.42 + 1.35 * fresnel) * (1.0 + 1.2 * uLoose) + 0.32 * uLit + 0.38 * glint, 0.0, 0.92);
+    vec3 c = mix(uColor, uLitColor, uLit);
+    float isColour = (1.0 - step(0.5, uFlat)) * step(0.02, uColor.b - uColor.r);
+    if (isColour > 0.5) {
+      vec3 deepChamber = mix(vec3(0.06, 0.08, 0.14), uColor * 0.72, 0.35);
+      float coreShimmer = pow(ndv, 2.2) * (1.0 - uLoose) * 0.75;
+      c = mix(deepChamber, uLitColor, uLit) + vec3(0.46, 0.30, 0.88) * coreShimmer;
+    }
+    c += vec3(0.90, 0.95, 1.0) * (0.72 * glint + 0.28 * fresnel);
+    float alpha = clamp(uGlass * (0.48 + 1.40 * fresnel) * (1.0 + 1.1 * uLoose) + 0.30 * uLit + 0.38 * glint, 0.0, 0.92);
     gl_FragColor = vec4(c, alpha);
   }
 `;
@@ -3102,6 +3132,7 @@ const FRAG_DIM = /* glsl */`
   uniform vec3 uColor;
   uniform vec3 uPaper;
   uniform vec3 uLight;
+  uniform vec3 uMetal;
   varying vec3 vNv;
   varying vec3 vNw;
   void main() {
@@ -8182,9 +8213,10 @@ function applyTheme() {
   for (const m of colorMats.values()) {
     const glass = m.userData.tone === 'glass';
     m.uniforms.uColor.value.copy(toneColor(m.userData.tone, t));
-    // Only Colour's parts are metal; the other drawings keep their own flat shades.
+    // In Colour, metals get studio IBL parameters; non-metals receive per-material dielectric specular.
     const mt = t === 'light' && METAL[m.userData.tone];
-    m.uniforms.uMetal.value.set(mt ? mt.amount ?? 1 : 0, mt ? mt.rough : 0, mt ? mt.gain ?? 1 : 1);
+    const dl = t === 'light' && !mt ? (DIELECTRIC[m.userData.tone] || { exp: 36, spec: 0.30 }) : null;
+    m.uniforms.uMetal.value.set(mt ? mt.amount ?? 1 : 0, mt ? mt.rough : dl ? dl.exp : 0, mt ? mt.gain ?? 1 : dl ? dl.spec : 1);
     m.fragmentShader = holo ? FRAG_HOLO : glass ? FRAG_GLASS : greyscale ? FRAG_GREY : FRAG_COLOR;
     m.blending = holo ? THREE.AdditiveBlending : THREE.NormalBlending;
     m.transparent = holo || glass;
