@@ -23,7 +23,7 @@
       "topology": "spherical",
       "fieldTag": "Diverted tokamak · X-point separatrix",
       "hero": "/heroes/west-cutaway.webp",
-      "heroAlt": "WEST Phase 2 superconducting tokamak cutaway showing magenta plasma boundary, circular toroidal field coils, and tungsten lower divertor",
+      "heroAlt": "WEST Phase 2 superconducting tokamak cutaway showing blue-violet plasma boundary, circular toroidal field coils, and tungsten lower divertor",
       "heroCaption": "WEST Phase 2 · Superconducting tokamak",
       "status": "Live",
       "live": true,
@@ -102,7 +102,7 @@
       "description": "Offline-capable anatomy of WEST at CEA Cadarache, France. Open the cutaway to inspect the 2021 full-tungsten lower divertor, explode the toroidal and poloidal coil sets, and step inside a single plasma-facing unit with its cooling tube and twisted tape.",
       "repo": "https://github.com/HaoPhuc/west-tokamak-anatomy",
       "thumb": "/heroes/west-cutaway.webp",
-      "thumbLabel": "WEST Phase 2 cutaway showing magenta plasma and lower tungsten divertor",
+      "thumbLabel": "WEST Phase 2 cutaway showing blue-violet plasma and lower tungsten divertor",
       "views": {
         "cutaway": { "src": "/heroes/west-cutaway.webp", "label": "Cutaway", "caption": "Cutaway revealing the nominal D-shaped plasma boundary, central winding, and tungsten targets." },
         "exploded": { "src": "/heroes/west-exploded.webp", "label": "Exploded", "caption": "Circular NbTi toroidal field coils, poloidal rings, vessel shell, and RF launchers separated." },

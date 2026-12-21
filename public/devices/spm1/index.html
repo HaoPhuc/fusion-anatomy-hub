@@ -3337,60 +3337,81 @@ const composite = (id) => partById.get(id)?.count === 1 && (piecesOf.get(id) || 
 
 // ---------- Plasma glow (layer 1, no ink) and a soft floor shadow ----------
 const GLOW_VERT = /* glsl */`
-  uniform float uR0;
-  uniform float uMinor;
-  uniform float uZ;
-  varying vec3 vNv;
-  varying float vPhi;
+  uniform float uMinor, uR0;
+  varying vec3 vEntry, vStep;
   void main() {
-    float phi = atan(position.y, position.x);
-    vec3 c = vec3(uR0 * cos(phi), uR0 * sin(phi), 0.0);
-    vec3 p = c + (position - c) * uMinor;
-    p.z += uZ;
-    vNv = normalize(normalMatrix * normal);
-    vPhi = phi;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    vec3 axis = vec3(normalize(position.xy) * uR0, 0.0);
+    vEntry = axis + (position - axis) * uMinor;
+    vStep = vec3(0.0, 0.0, -0.2 * uMinor) * mat3(modelViewMatrix);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(vEntry, 1.0);
   }
 `;
 const GLOW_FRAG = /* glsl */`
-  uniform vec3 uCore;
-  uniform vec3 uRim;
-  uniform float uI;
-  uniform float uTime;
-  uniform float uStip;
-  uniform float uStri;
-  // The hologram's hot core: the middle of the ring, turned to the eye, whitens (0 in the other themes).
-  uniform float uHot;
-  varying vec3 vNv;
-  varying float vPhi;
+  uniform float uMinor, uR0, uI, uStip, uAmber, uTime, uHolo;
+  varying vec3 vEntry, vStep;
+  float interior(vec3 p) {
+    vec2 q = vec2(length(p.xy) - uR0, p.z) / uMinor;
+    return 1.0 - dot(q, q);
+  }
   void main() {
-    float f = abs(normalize(vNv).z);
-    float core = pow(f, 1.6);
-    float s = 1.0 - uStri * (0.5 - 0.5 * cos(vPhi * 22.0 - uTime * 0.8));
-    float a = clamp(uI * (0.16 + 0.84 * core) * s, 0.0, 0.95);
-    // Blueprint: a drawing cannot glow, so the plasma is stippled, denser at its core.
+    // Integrate the whole sight line once, even where two lobes overlap.
+    // Anchor samples to the machine so changing the entry face cannot cause
+    // a seam. The axial bounds shorten the loop for elevated views.
+    vec2 uBounds = vec2(uR0 + uMinor, uMinor);
+    float unit = length(vStep);
+    vec3 origin = vEntry - vStep * (dot(vEntry, vStep) / (unit * unit));
+    float lo = -uBounds.x / unit, hi = -lo;
+    if (abs(vStep.z) > 0.00001) {
+      float mid = -origin.z / vStep.z, span = uBounds.y / abs(vStep.z);
+      lo = max(lo, mid - span);
+      hi = min(hi, mid + span);
+    }
+    float light = 0.0, hue = 0.0;
+    for (int i = 0; i < 144; ++i) {
+      float t = floor(lo) + float(i) + 0.5;
+      if (t > hi) break;
+      vec3 p = origin + vStep * t;
+      float d = interior(p);
+      if (d <= 0.0) continue;
+      // Illustrative variation in the discharge, not a measured profile.
+      float phi = atan(p.y, p.x), z = p.z / unit * 0.2;
+      float fold = sin(3.0 * phi + 1.7 * z) + 0.55 * sin(7.0 * phi - 2.4 * z);
+      float veil = sin(11.0 * phi + fold + 0.7 * sin(4.0 * z + phi));
+      float weight = smoothstep(0.0, 1.0, d) * (1.0 + 0.16 * veil);
+      light += weight;
+      hue += weight * sin(3.0 * phi + fold * 0.56 + 0.5 * veil + 0.45 + 0.42 * uHolo * sin(uTime * 1.4));
+    }
+    float warmth = 0.52 + 0.47 * hue / max(0.001, light);
+    float depth = light * (0.15 + 0.025 * warmth);
+    float core = smoothstep(0.02, 1.45, depth);
+    vec3 blue = mix(vec3(0.085, 0.22, 0.96), vec3(0.32, 0.24, 0.90), warmth);
+    vec3 lilac = mix(vec3(0.35, 0.50, 1.0), vec3(0.82, 0.74, 1.0), warmth);
+    vec3 c = mix(blue, lilac, core);
+    float alpha = 1.0 - exp(-2.8 * depth);
     if (uStip > 0.5) {
       vec2 q = mod(gl_FragCoord.xy, 5.0) - 2.5;
-      float dotm = step(length(q), 0.7 + 0.9 * core);
-      gl_FragColor = vec4(0.93, 0.96, 1.0, dotm * clamp(uI * (0.35 + 0.65 * core), 0.0, 0.9));
-      return;
+      alpha *= step(length(q), 0.7 + 0.9 * core);
+      c = vec3(0.93, 0.96, 1.0);
     }
-    gl_FragColor = vec4(mix(uRim, uCore, core * core) + uHot * pow(core, 8.0), a);
+    if (uAmber > 0.5) c = mix(vec3(0.72, 0.39, 0.06), vec3(0.94, 0.65, 0.25), core);
+    if (uHolo > 0.5) c *= vec3(1.05, 0.75, 1.0);
+    gl_FragColor = vec4(c, clamp(alpha * uI, 0.0, 1.0));
   }
 `;
-const torusUnit = new THREE.TorusGeometry(R0, 1, 40, 320);
-const glow = [[1, 5.0], [1.38, 5.0]].map(([sc, minor], i) => {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uR0: { value: R0 }, uMinor: { value: minor * sc }, uCore: { value: new THREE.Color('#ffe2f6') }, uRim: { value: new THREE.Color('#b84ad6') }, uI: { value: 0 }, uTime: { value: 0 }, uStip: { value: 0 }, uZ: { value: 0 }, uStri: { value: 0.12 }, uHot: { value: 0 } },
-    vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false,
-  });
-  mat.userData.scale = sc;
-  const mesh = new THREE.Mesh(torusUnit, mat);
-  mesh.layers.set(1);
-  mesh.renderOrder = 2 + i;
-  scene.add(mesh);
-  return mesh;
-});
+const glow = new THREE.Mesh(new THREE.TorusGeometry(R0, 1, 40, 320), new THREE.ShaderMaterial({
+  uniforms: {
+    uR0: { value: R0 }, uMinor: { value: 6.8 }, uI: { value: 0 }, uStip: { value: 0 },
+    uTime: shared.uTime, uHolo: { value: 0 }, uAmber: { value: 0 },
+  },
+  vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false,
+  stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp,
+  // Store the remaining background fraction in alpha for the stage composite.
+  blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+}));
+glow.layers.set(1);
+glow.renderOrder = 2;
+glow.frustumCulled = false; // the vertex shader expands the unit tube
+scene.add(glow);
 
 // Blueprint: centre lines. Each line keeps its dash-dot pattern in screen pixels at every zoom (uCmPx).
 const CL_VERT = /* glsl */`
@@ -3955,9 +3976,11 @@ const post = (() => {
           if (uStage > 0.5 && uCutout < 0.5 && texture2D(tNid, vUv).a <= 0.0) {
             vec3 stage = stageAt();
             vec3 ratio = col / max(uPaper, vec3(0.01));
-            col = ratio * stage;
+            // The plasma emits its own light. Only its background takes the stage colour.
+            float background = texture2D(tColor, vUv).a;
+            col = mix(col, ratio * stage, background);
             // Keep the bright floor marks visible against dark backgrounds.
-            if (uWorkspace == 1.0) {
+            if (uWorkspace == 1.0 && background == 1.0) {
               col = mix(col, vec3(0.93,0.68,0.46), clamp((ratio.r - ratio.b) * 1.15, 0.0, 1.0));
             }
           }
@@ -4008,7 +4031,7 @@ const post = (() => {
         // the light lies over the night as light does on a screen, so the backdrop never lifts it past white.
         vec3 tc = holoTone(col);
         vec3 c = bg + tc * (1.0 - bg);
-        // The lines: pale aqua to ice white (the theme's ink), carrying a little of what they bound (the plasma's pink
+        // The lines: pale aqua to ice white (the theme's ink), carrying a little of what they bound (the plasma's violet
         // seen through the walls), laid over the glass rather than added to it, so they stay crisp and never blow out.
         vec3 lc = mix(uInk, ec, 0.28) * (0.1 + 0.8 * k);
         float line = clamp(e * uInkAlpha, 0.0, 1.0);
@@ -4159,7 +4182,7 @@ let dirty = true;
 const holoFloat = () => holo && !!renderer && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
 function colorTarget(w, h) {
   rtColor?.dispose();
-  rtColor = new THREE.WebGLRenderTarget(w, h, { samples: 4, type: holoFloat() ? THREE.HalfFloatType : THREE.UnsignedByteType });
+  rtColor = new THREE.WebGLRenderTarget(w, h, { stencilBuffer: true, samples: 4, type: holoFloat() ? THREE.HalfFloatType : THREE.UnsignedByteType });
   post.mat.uniforms.tColor.value = rtColor.texture;
 }
 function resize() {
@@ -4645,24 +4668,11 @@ function applyLook() {
   const boost = state.select === 'plasma' || state.hover === 'plasma' || state.legendHot === 'plasma' ? 1.25 : 1;
   const apart = Math.max(...dev.groups.filter((g) => g.obj.name.startsWith('quarter')).map((g) => g.p));
   const I = (iso.part === 'plasma' ? 1.15 : 0.95 * (1 - apart)) * ease(state.pNow) * boost;
-  const glowI = I * (t === 'dark' ? 0.8 : 1);
-  for (const g of glow) {
-    const u = g.material.uniforms, sc = g.material.userData.scale;
-    u.uI.value = (sc > 1 ? glowI * (t === 'dark' ? 0.14 : 0.32) : glowI);
-    // In the hologram the ring is drawn a little slimmer, so it reads as a ring of light inside the glass, not a fog;
-    // inspected, it keeps its own size.
-    u.uMinor.value = (t === 'dark' && iso.part !== 'plasma' ? 4 : 5) * sc;
-    u.uZ.value = 0;
-    u.uStri.value = 0.12;
-    g.visible = state.pNow > 0;
-    // In greyscale the plasma keeps the drawing's pink-violet, the colour nitrogen glows: a grey glow on the white and grey parts
-    // could not be seen. It turns amber while it is selected or under the pointer, but not while it is inspected, as
-    // an inspected part keeps its own look.
-    if (t === 'greyscale') {
-      if (boost > 1 && !iso.part) { u.uCore.value.set('#f0a540'); u.uRim.value.set('#b8650f'); }
-      else { u.uCore.value.set('#ffe2f6'); u.uRim.value.set('#b84ad6'); }
-    }
-  }
+  const plasma = glow.material.uniforms;
+  plasma.uI.value = I * (t === 'dark' ? 0.8 : 1);
+  plasma.uMinor.value = t === 'dark' && iso.part !== 'plasma' ? 5.4 : 6.8;
+  plasma.uAmber.value = t === 'greyscale' && boost > 1 && !iso.part ? 1 : 0;
+  glow.visible = state.pNow > 0;
   // Lit displays and LEDs: green and red in colour, a pale grey glow in greyscale, and in the hologram its own blue, a
   // step paler, so the plasma stays the one other colour there.
   const lcdOn = new THREE.Color(t === 'dark' ? '#8fd8f0' : '#5fbf78').multiplyScalar(t === 'dark' ? 0.4 : 0.5);
@@ -8260,19 +8270,11 @@ function applyTheme() {
     l.material.blending = holo ? THREE.AdditiveBlending : THREE.NormalBlending;
     l.material.needsUpdate = true;
   }
-  // The plasma is the one thing that glows: pink in the drawing and in greyscale (applyLook), brighter in the hologram,
-  // and stippled in Blueprint, where nothing glows.
-  for (const g of glow) {
-    const u = g.material.uniforms;
-    u.uStip.value = blueprint ? 1 : 0;
-    u.uCore.value.set(holo ? '#ff4fc8' : '#ffe2f6');
-    u.uRim.value.set(holo ? '#7a3ad0' : '#b84ad6');
-    u.uHot.value = holo ? 0.3 : 0;
-    g.material.blending = holo ? THREE.AdditiveBlending : THREE.NormalBlending;
-    // In the hologram the vessel is glass of light, so the ring shows through its walls, as the light it is.
-    g.material.depthTest = !holo;
-    g.material.needsUpdate = true;
-  }
+  glow.material.uniforms.uStip.value = blueprint ? 1 : 0;
+  glow.material.uniforms.uHolo.value = holo ? 1 : 0;
+  glow.material.blending = holo ? THREE.AdditiveBlending : THREE.CustomBlending;
+  glow.material.depthTest = !holo;
+  glow.material.needsUpdate = true;
   for (const b of lookBtns) {
     b.setAttribute('aria-checked', b.dataset.look === look ? 'true' : 'false');
     b.tabIndex = b.dataset.look === look ? 0 : -1;

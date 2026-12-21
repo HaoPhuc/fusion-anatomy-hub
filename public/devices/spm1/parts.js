@@ -315,7 +315,7 @@
         ['Volume', '≈ 25 L, the whole chamber', 'derived'],
       ],
       connects: ['vessel', 'electrode', 'probe'],
-      know: 'N₂ glows pink-violet, He peach. It is a cold plasma: no fusion, no neutrons, and no significant plasma current.',
+      know: 'The blue-violet glow is illustrative. Colour alone does not identify the gas. It is a cold plasma: no fusion, no neutrons, and no significant plasma current.',
       sources: ['S2', 'S4'],
     },
     {

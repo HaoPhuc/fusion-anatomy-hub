@@ -8,8 +8,8 @@ import os from 'node:os';
 import { spawn, execFileSync } from 'node:child_process';
 
 const HERO_DIR = 'S:/TU Eindhoven/Projects/Minimak/fusion-anatomy-hub/public/heroes';
-const W7X_ROOT = 'S:/TU Eindhoven/Projects/Minimak/wendelstein-7x-anatomy';
-const WEST_ROOT = 'S:/TU Eindhoven/Projects/Minimak/west-tokamak-anatomy';
+const W7X_ROOT = process.env.W7X_ROOT || 'S:/TU Eindhoven/Projects/Minimak/wendelstein-7x-anatomy';
+const WEST_ROOT = process.env.WEST_ROOT || 'S:/TU Eindhoven/Projects/Minimak/west-tokamak-anatomy';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -44,6 +44,7 @@ function transformHtml(kind, html) {
     'renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(postScene, postCam);',
     `${kind}: clear before post pass`,
   );
+  const gas = html.includes('bool gas =') ? ' || gas' : '';
   if (kind === 'w7x') {
     out = mustReplace(
       out,
@@ -60,13 +61,13 @@ function transformHtml(kind, html) {
     out = mustReplace(
       out,
       'gl_FragColor = vec4(mix(c, selLine, line * 0.92), 1.0);',
-      'float _bgA = (d0 > uRange - 0.1) ? clamp(col.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, selLine, line * 0.92), _bgA);',
+      `float _bgA = (d0 > uRange - 0.1${gas}) ? clamp(col.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, selLine, line * 0.92), _bgA);`,
       'w7x: post alpha',
     );
   } else {
     out = mustReplace(
       out,
-      'if(empty)c+=workspaceAt(gl_FragCoord.xy/uDpr)*(1.-paint.a);',
+      `if(empty${gas})c+=workspaceAt(gl_FragCoord.xy/uDpr)*(1.-paint.a);`,
       '/* transparent sky */',
       'west: empty sky',
     );
@@ -79,7 +80,7 @@ function transformHtml(kind, html) {
     out = mustReplace(
       out,
       'gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), 1.0);',
-      'float _bgA = empty ? clamp(paint.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), _bgA);',
+      `float _bgA = (empty${gas}) ? clamp(paint.a, 0.0, 1.0) : 1.0; gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), _bgA);`,
       'west: post alpha',
     );
   }
