@@ -1,46 +1,21 @@
-/* Unified studio darkroom vignette, subtle anodized surface grain, and 12px
-   architectural corner registration marks layered over the live magnetic field canvas. */
+/* A soft light behind the take-apart machine, and a fine surface grain over the page. */
 
-html[data-surface="atlas"] .hero > .wrap,
-html[data-surface="atlas"] .dissect-scene > .scene-stage > .wrap,
-html[data-surface="atlas"] .devices > .wrap {
+.dissect-scene > .scene-stage > .wrap {
   position: relative;
   z-index: 1;
 }
 
-html[data-surface="atlas"] .hero::before,
-html[data-surface="atlas"] .dissect-scene > .scene-stage::before,
-html[data-surface="atlas"] .devices::before {
+.dissect-scene > .scene-stage::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
-}
-
-html[data-surface="atlas"] .hero::before {
-  background: radial-gradient(ellipse 62% 58% at 72% 52%, rgba(255, 255, 255, 0.055), transparent 70%); /* taste-skill-ignore */
-}
-
-html[data-surface="atlas"] .dissect-scene > .scene-stage::before {
   background: radial-gradient(ellipse 62% 58% at 32% 50%, rgba(255, 255, 255, 0.05), transparent 70%); /* taste-skill-ignore */
 }
 
-html[data-surface="atlas"] .devices::before {
-  background: radial-gradient(ellipse 62% 58% at 30% 58%, rgba(255, 255, 255, 0.05), transparent 70%); /* taste-skill-ignore */
-}
-
 @media (max-width: 960px) {
-  html[data-surface="atlas"] .hero::before {
-    background: radial-gradient(ellipse 76% 52% at 50% 68%, rgba(255, 255, 255, 0.055), transparent 70%); /* taste-skill-ignore */
-  }
-
-  html[data-surface="atlas"] .dissect-scene > .scene-stage::before {
+  .dissect-scene > .scene-stage::before {
     background: radial-gradient(ellipse 76% 52% at 50% 34%, rgba(255, 255, 255, 0.05), transparent 70%); /* taste-skill-ignore */
-  }
-
-  html[data-surface="atlas"] .devices::before {
-    background: radial-gradient(ellipse 76% 52% at 50% 38%, rgba(255, 255, 255, 0.05), transparent 70%); /* taste-skill-ignore */
   }
 }
 
@@ -55,43 +30,4 @@ html[data-surface="atlas"] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
-}
-
-/* 12px architectural corner registration marks on hardware stages */
-html[data-surface="atlas"] .hero-stage,
-html[data-surface="atlas"] .dissect-visual,
-html[data-surface="atlas"] .device-stage-visual {
-  position: relative;
-}
-
-html[data-surface="atlas"] .hero-stage::before,
-html[data-surface="atlas"] .hero-stage::after,
-html[data-surface="atlas"] .dissect-visual::before,
-html[data-surface="atlas"] .dissect-visual::after,
-html[data-surface="atlas"] .device-stage-visual::before,
-html[data-surface="atlas"] .device-stage-visual::after {
-  content: "";
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 5;
-}
-
-html[data-surface="atlas"] .hero-stage::before,
-html[data-surface="atlas"] .dissect-visual::before,
-html[data-surface="atlas"] .device-stage-visual::before {
-  top: 0;
-  left: 0;
-  border-top: 1px solid rgba(242, 241, 238, 0.34); /* taste-skill-ignore */
-  border-left: 1px solid rgba(242, 241, 238, 0.34); /* taste-skill-ignore */
-}
-
-html[data-surface="atlas"] .hero-stage::after,
-html[data-surface="atlas"] .dissect-visual::after,
-html[data-surface="atlas"] .device-stage-visual::after {
-  right: 0;
-  bottom: 0;
-  border-bottom: 1px solid rgba(242, 241, 238, 0.34); /* taste-skill-ignore */
-  border-right: 1px solid rgba(242, 241, 238, 0.34); /* taste-skill-ignore */
 }

@@ -1,7 +1,7 @@
-/* Fusion Anatomy Hub: achromatic obsidian hardware stages alternating with
-   archival bone-white study sheets, with a 6px tungsten-amber dot reserved
-   strictly for live study status. Five fixed typography sizes, zero gradients,
-   zero hairline borders outside [data-ui], zero shadows at rest. */
+/* Fusion Anatomy Hub: black hardware stages alternating with bone-white study
+   sheets. The machine renders carry the page; --accent follows the machine on
+   show (values in devices.json, sampled from each render) and is used only for
+   field lines, key numbers and active controls on dark ground. */
 
 :root {
   --display: "Panchang", "Switzer", system-ui, sans-serif;
@@ -23,17 +23,19 @@
   --stone-ground: #e6e4dd;
   --stone-surface: #f2f1ee;
 
-  --live-dot: #d49b54;
+  --accent: #f2f1ee;
+  --copper: #e0a06a;
 
   --gutter: clamp(20px, 4.5vw, 56px);
   --maxw: 1320px;
 
-  /* Strictly 5 typographic steps */
+  /* Six typographic steps; --s-title is the hero only */
   --s-small: 14px;
   --s-body: 16px;
   --s-lead: clamp(19px, 1.5vw, 22px);
   --s-heading: clamp(24px, 2.3vw, 34px);
   --s-display: clamp(32px, 3.6vw, 54px);
+  --s-title: clamp(42px, 4.8vw, 84px);
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -79,8 +81,8 @@ a {
   outline-color: var(--light-ink);
 }
 
-.atlas-row.is-live :focus-visible,
-.bench-stage :focus-visible,
+.atlas-panel :focus-visible,
+.parts :focus-visible,
 .mode-media :focus-visible {
   outline-color: var(--dark-ink);
 }
@@ -209,7 +211,13 @@ a {
 
 .nav-links a.active {
   text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
   text-underline-offset: 6px;
+}
+
+.topbar.on-light .nav-links a.active {
+  text-decoration-color: currentColor;
 }
 
 /* ---------- Kinetic Inverted Monolith Buttons & Links ---------- */
@@ -239,8 +247,7 @@ a {
   color: var(--light-ground);
 }
 
-.band-light .atlas-row.is-live .btn-monolith,
-.atlas-row.is-live .btn-monolith {
+.band-light .atlas-panel .btn-monolith {
   background: var(--dark-ink);
   color: var(--dark-ground);
 }
@@ -290,27 +297,6 @@ a {
   text-underline-offset: 9px;
 }
 
-.status-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--live-dot);
-  flex: none;
-}
-
-.atlas-row:not(.is-live) .status-dot {
-  background: var(--light-muted);
-  opacity: 0.45;
-}
-
-.status-label,
-.atlas-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
 /* ---------- Typography Hierarchy (Strictly 5 Sizes) ---------- */
 .display {
   margin: 0;
@@ -352,35 +338,53 @@ a {
 
 /* ---------- Chapter 1: Hero & Overview ---------- */
 .hero {
-  min-height: 100svh;
+  min-height: max(100svh, 640px);
   display: flex;
-  align-items: center;
-  padding-top: 96px;
-  padding-bottom: 56px;
+  flex-direction: column;
+  padding-block: 56px 0;
+  overflow: clip;
+}
+
+.hero-field {
+  position: absolute;
+  inset: 0;
+  /* The lines fade out before they reach the text. */
+  -webkit-mask-image: linear-gradient(to right, transparent 40%, #000 62%);
+  mask-image: linear-gradient(to right, transparent 40%, #000 62%);
 }
 
 .hero-grid {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: clamp(28px, 5vw, 68px);
-  align-items: center;
+  align-content: center;
+  gap: 28px;
+  padding-block: 32px;
+}
+
+.hero-grid .display {
+  font-size: var(--s-title);
+}
+
+.hero-grid .display,
+.hero-copy {
+  position: relative;
+  z-index: 2;
 }
 
 .hero-copy {
-  max-width: 680px;
+  max-width: min(36vw, 520px);
 }
 
 .line-wrap {
   display: block;
   overflow: hidden;
+  /* Room for the descender inside the reveal mask. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
 .line-wrap .line {
   display: block;
-}
-
-.hero-lead {
-  margin-top: 24px;
 }
 
 .hero-actions {
@@ -391,41 +395,130 @@ a {
   gap: 16px 26px;
 }
 
-.scroll-note {
-  margin: 40px 0 0;
-  font-size: var(--s-small);
-  font-weight: 500;
-  color: var(--dark-muted);
-  transition: opacity 400ms ease;
-}
-
-.scroll-note.gone {
-  opacity: 0;
-}
-
+/* Each machine is framed by its own shape: how wide, and where it bleeds.
+   --clear is the headline's right edge (about 7 em wide), so machines never
+   start underneath it. */
 .hero-stage {
-  position: relative;
+  --clear: calc(max(var(--gutter), 50vw - var(--maxw) / 2 + var(--gutter)) + 7 * var(--s-title) + 24px);
+  --w: min(68vw, 1240px);
+  --x: max(43vw, var(--clear));
+  --y: 47%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   margin: 0;
-  display: grid;
-  justify-items: center;
+  pointer-events: none;
+}
+
+.hero[data-machine="stellarator"] .hero-stage {
+  --w: min(62vw, 1130px);
+  --x: max(46vw, var(--clear) + 1vw);
+}
+
+.hero[data-machine="linear"] .hero-stage {
+  --w: min(63vw, 1150px);
+  --x: max(42vw, var(--clear) - 1vw);
+}
+
+.hero[data-machine="smt"] .hero-stage {
+  --w: min(44vw, 800px);
+  --x: max(49vw, var(--clear) + 3vw);
+  --y: 60%;
 }
 
 .hero-stage img {
-  width: min(100%, 580px);
-  aspect-ratio: 1;
-  object-fit: contain;
-  transition: opacity 240ms ease;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  max-width: none;
+  transform: translateY(-50%);
+  transition: opacity 180ms ease;
 }
 
-.hero-stage.is-pending img {
-  opacity: 0.28;
+.hero-stage.is-swapping img {
+  opacity: 0;
 }
 
 .hero-caption {
-  margin: 10px 0 0;
+  position: absolute;
+  right: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
+  bottom: 136px;
+  padding: 4px 10px;
+  background: var(--dark-ground);
   font-size: var(--s-small);
+  color: var(--accent);
+}
+
+.hero-caption sub {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.hero-switch {
+  position: relative;
+  z-index: 2;
+  background: var(--dark-ground);
+}
+
+.hero-switch-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.hero-switch button {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0 18px;
+  border: 0;
+  border-top: 3px solid var(--slate-surface);
+  background: none;
   color: var(--dark-muted);
-  text-align: center;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.hero-switch button:hover {
+  color: var(--dark-ink);
+  border-color: var(--dark-muted);
+}
+
+.hero-switch button[aria-pressed="true"] {
+  color: var(--dark-ink);
+  border-color: var(--accent);
+}
+
+.switch-pic img {
+  width: 84px;
+  height: 64px;
+  object-fit: contain;
+  opacity: 0.62;
+  transition: opacity 200ms ease;
+}
+
+.hero-switch button:hover img,
+.hero-switch button[aria-pressed="true"] img {
+  opacity: 1;
+}
+
+.switch-name,
+.switch-kind {
+  display: block;
+  font-size: var(--s-small);
+  line-height: 1.35;
+}
+
+.switch-name {
+  font-size: var(--s-body);
+  font-weight: 600;
 }
 
 /* ---------- Chapter 2: Multi-Device Confinement Atlas ---------- */
@@ -436,87 +529,110 @@ a {
   align-items: end;
 }
 
+/* Panels take the shape of their machine: SPM1 is tall, Magnum-PSI is long. */
 .atlas-list {
-  list-style: none;
-  padding: 0;
-  margin: clamp(40px, 5vw, 64px) 0 0;
+  margin-top: clamp(32px, 4vw, 52px);
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
-.atlas-row {
-  display: grid;
-  grid-template-columns: minmax(0, 0.22fr) minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 0.58fr);
-  gap: 12px 28px;
-  align-items: center;
-  padding: clamp(20px, 2.5vw, 28px);
-  background: var(--light-surface);
-  color: var(--light-ink);
-}
-
-.atlas-row.is-live {
-  background: var(--light-ink);
-  color: var(--light-ground);
-}
-
-.atlas-code {
-  margin: 0;
-  font-size: var(--s-small);
-  font-weight: 600;
-  color: var(--light-muted);
-}
-
-.atlas-row.is-live .atlas-code {
-  color: var(--dark-muted);
-}
-
-.atlas-name {
-  min-width: 0;
-}
-
-.atlas-name h3 {
-  margin: 0;
-  font-size: var(--s-lead);
-  line-height: 1.22;
-  font-weight: 700;
-}
-
-.atlas-kind {
-  margin: 4px 0 0;
-  font-size: var(--s-small);
-  font-weight: 500;
-  color: var(--light-muted);
-}
-
-.atlas-row.is-live .atlas-kind {
-  color: var(--dark-muted);
-}
-
-.atlas-desc {
-  margin: 0;
-  font-size: var(--s-body);
-  line-height: 1.5;
-  color: var(--light-muted);
-}
-
-.atlas-row.is-live .atlas-desc {
-  color: var(--dark-muted);
-}
-
-.atlas-status {
-  margin: 0;
+.atlas-panel {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px 14px;
-  font-size: var(--s-small);
-  font-weight: 600;
-  color: var(--light-muted);
+  flex-direction: column;
+  min-height: 420px;
+  padding: clamp(18px, 1.7vw, 26px);
+  background: color-mix(in oklab, var(--accent) 13%, var(--dark-ground));
+  color: var(--dark-ink);
+  overflow: clip;
 }
 
-.atlas-row.is-live .atlas-status {
-  color: var(--dark-ink);
+.atlas-panel[data-topology="smt"] {
+  grid-row: span 2;
+}
+
+.atlas-panel[data-topology="linear"] {
+  grid-column: span 2;
+}
+
+.panel-pic {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.panel-pic img {
+  width: 100%;
+  height: 100%;
+  max-height: 330px;
+  object-fit: contain;
+}
+
+/* The table runs off the panel edges so the torus stays large. */
+.atlas-panel[data-topology="smt"] .panel-pic img {
+  width: 150%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+}
+
+.atlas-panel[data-topology="linear"] .panel-pic img {
+  max-height: 430px;
+}
+
+.panel-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 20px;
+  align-items: end;
+  padding-top: 18px;
+}
+
+.panel-name h3 {
+  margin: 0;
+  font-size: clamp(22px, 1.9vw, 28px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.panel-name p {
+  margin: 6px 0 0;
+  color: #c4c4bf;
+}
+
+.panel-figure {
+  margin: 0;
+  text-align: right;
+  font-size: var(--s-small);
+  color: #c4c4bf;
+}
+
+.panel-figure strong {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--s-lead);
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.panel-foot .btn-monolith,
+.panel-status {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 0;
+}
+
+/* The button's hit area covers the whole panel. */
+.atlas-panel .btn-monolith::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.atlas-panel:hover .btn-monolith {
+  background: var(--accent);
 }
 
 /* ---------- Chapter 3: Scroll-Choreographed Dissection Scene ---------- */
@@ -527,12 +643,12 @@ a {
 .dissect-scene > .scene-stage {
   display: flex;
   align-items: center;
-  padding-block: clamp(72px, 8vw, 108px);
+  padding-block: 72px 28px;
 }
 
 .dissect-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: clamp(24px, 5vw, 68px);
   align-items: center;
 }
@@ -540,7 +656,7 @@ a {
 .dissect-visual {
   position: relative;
   width: 100%;
-  max-width: 560px;
+  max-width: min(100%, 760px, calc(100svh - 110px));
   aspect-ratio: 1;
   margin-inline: auto;
   cursor: default;
@@ -591,7 +707,7 @@ a {
   left: 50%;
   bottom: 6px;
   transform: translateX(-50%);
-  color: var(--dark-ink);
+  color: var(--copper);
   pointer-events: none;
   z-index: 4;
 }
@@ -680,100 +796,26 @@ a {
   align-items: end;
 }
 
-.workbench {
-  margin-top: clamp(40px, 6vw, 68px);
+.parts {
+  --accent: var(--copper);
+  margin-top: clamp(36px, 5vw, 60px);
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  gap: clamp(24px, 4vw, 48px);
-  align-items: start;
-}
-
-.bench-stage {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 60px);
+  align-items: center;
+  padding: clamp(20px, 3.4vw, 48px);
   background: var(--dark-ground);
   color: var(--dark-ink);
-  padding: 20px;
 }
 
-.bench-viewer {
-  display: grid;
-  place-items: center;
-  min-height: 300px;
-}
-
-.bench-viewer img {
-  width: min(100%, 380px);
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-
-.bench-controls {
-  display: grid;
-  gap: 12px;
-}
-
-.scrubber-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--s-small);
-  font-weight: 600;
-}
-
-#stateLabel {
-  color: var(--dark-ink);
-}
-
-#stateScrubber {
-  width: 100%;
-  accent-color: #f2f1ee;
-  cursor: pointer;
-}
-
-.state-buttons,
-.spec-tabs,
-.device-view-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.state-buttons button,
-.device-view-tabs button {
-  appearance: none;
-  border: 0;
-  background: var(--dark-surface);
-  color: var(--dark-muted);
-  padding: 9px 14px;
-  font-family: inherit;
-  font-size: var(--s-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.state-buttons button:hover,
-.device-view-tabs button:hover {
-  color: var(--dark-ink);
-}
-
-.state-buttons button[aria-selected="true"],
-.device-view-tabs button[aria-selected="true"] {
-  background: var(--dark-ink);
-  color: var(--dark-ground);
-}
-
-.bench-caption {
+.parts-stage {
   margin: 0;
-  font-size: var(--s-small);
-  color: var(--dark-muted);
 }
 
-.spec-side {
-  display: grid;
-  gap: 16px;
+.parts-stage img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
 }
 
 .spec-heading {
@@ -783,19 +825,24 @@ a {
   font-weight: 700;
 }
 
-.spec-card {
-  display: grid;
-  gap: 16px;
-  background: var(--light-surface);
-  padding: 20px;
+.spec-tabs,
+.device-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.spec-tabs button {
+.spec-tabs {
+  margin-top: 22px;
+}
+
+.spec-tabs button,
+.device-view-tabs button {
   appearance: none;
   border: 0;
-  background: var(--light-ground);
-  color: var(--light-muted);
-  padding: 9px 14px;
+  background: var(--slate-surface);
+  color: #c4c4bf;
+  padding: 10px 14px;
   font-family: inherit;
   font-size: var(--s-small);
   font-weight: 600;
@@ -803,18 +850,21 @@ a {
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.spec-tabs button:hover {
-  color: var(--light-ink);
+.spec-tabs button:hover,
+.device-view-tabs button:hover {
+  color: var(--dark-ink);
 }
 
-.spec-tabs button[aria-selected="true"] {
-  background: var(--light-ink);
-  color: var(--light-ground);
+.spec-tabs button[aria-selected="true"],
+.device-view-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--dark-ground);
 }
 
+/* Tall enough for the longest component, so switching never moves the page. */
 .spec-body {
-  background: var(--light-ground);
-  padding: 20px;
+  margin-top: 28px;
+  min-height: 290px;
 }
 
 .spec-title {
@@ -825,12 +875,11 @@ a {
 
 .spec-summary {
   margin: 8px 0 0;
-  font-size: var(--s-body);
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 .spec-rows {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 20px;
@@ -838,19 +887,18 @@ a {
 
 .spec-rows dt {
   font-size: var(--s-small);
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 .spec-rows dd {
   margin: 2px 0 0;
-  font-size: var(--s-body);
   font-weight: 700;
 }
 
 .spec-source {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   font-size: var(--s-small);
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 /* Feature Mode Showcase Rows */
@@ -920,15 +968,15 @@ a {
 }
 
 .device-stage-card {
-  margin-top: clamp(56px, 7vw, 96px);
+  margin-top: clamp(48px, 5vw, 76px);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(28px, 5vw, 64px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 72px);
   align-items: center;
 }
 
-.device-stage-card:first-child {
-  margin-top: clamp(44px, 6vw, 72px);
+.device-stage-card.is-flip {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
 }
 
 .device-stage-card.is-flip .device-stage-visual {
@@ -942,15 +990,18 @@ a {
 }
 
 .device-stage-visual {
-  position: relative;
   margin: 0;
-  background: var(--dark-surface);
-  padding: clamp(18px, 3vw, 32px);
 }
 
+/* Renders are square with empty bands above and below; trim them, except the
+   tall ones marked "fit": "whole" in devices.json. */
 .device-stage-visual img {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.device-stage-visual img.is-whole {
   object-fit: contain;
 }
 
@@ -961,7 +1012,7 @@ a {
 }
 
 .device-view-tabs {
-  margin-top: 20px;
+  margin-top: 14px;
 }
 
 .device-stage-copy h3 {
@@ -973,13 +1024,9 @@ a {
 }
 
 .device-kind {
-  margin: 12px 0 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--s-body);
+  margin: 10px 0 0;
   font-weight: 600;
-  color: var(--dark-muted);
+  color: var(--accent);
 }
 
 .device-desc {
@@ -1073,93 +1120,6 @@ a {
   transform: translateX(3px);
 }
 
-/* ---------- Hero Magnetic Field Topology Switcher ---------- */
-.field-bar {
-  margin-top: 36px;
-  display: inline-grid;
-  gap: 10px;
-  padding: 12px;
-  background: rgba(17, 19, 23, 0.86);
-  max-width: 100%;
-}
-
-.field-bar[data-ui] {
-  border: 1px solid rgba(242, 241, 238, 0.14);
-}
-
-.field-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.field-tabs button {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--dark-muted);
-  padding: 7px 11px;
-  font-family: inherit;
-  font-size: var(--s-small);
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.field-tabs button:hover,
-.field-tabs button:focus-visible {
-  color: var(--dark-ink);
-}
-
-.field-tabs button[aria-pressed="true"] {
-  background: var(--dark-ink);
-  color: var(--dark-ground);
-  font-weight: 600;
-}
-
-.field-readout {
-  font-size: var(--s-small);
-  color: var(--dark-muted);
-  padding-inline: 11px;
-}
-
-/* ---------- Unified Morphing Magnetic Field Layer ---------- */
-html[data-surface="atlas"] main,
-html[data-surface="atlas"] footer {
-  position: relative;
-  z-index: 1;
-}
-
-html[data-surface="atlas"] .band-dark {
-  background: rgba(9, 10, 12, 0.14);
-}
-
-html[data-surface="atlas"] .band-slate {
-  background: rgba(17, 19, 23, 0.24);
-}
-
-html[data-surface="atlas"] .band-light,
-html[data-surface="atlas"] .band-stone {
-  background: var(--light-ground);
-  z-index: 2;
-}
-
-html[data-surface="atlas"] .device-stage-visual,
-html[data-surface="atlas"] .mode-media,
-html[data-surface="atlas"] .bench-stage {
-  background: rgba(17, 19, 23, 0.92);
-}
-
-.atlas-row[data-topology] {
-  cursor: pointer;
-  transition: transform 200ms var(--ease-expo), background-color 200ms ease;
-}
-
-.atlas-row[data-topology].is-field-active:not(.is-live) {
-  background: #d8d6cf;
-}
-
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html.js .mask-title .line {
@@ -1231,35 +1191,123 @@ html[data-surface="atlas"] .bench-stage {
 
 /* ---------- Responsive (Tablet & Phone) ---------- */
 @media (max-width: 960px) {
-  .hero-grid,
   .atlas-head,
-  .atlas-row,
   .dissect-grid,
   .cap-head,
-  .workbench,
+  .parts,
   .mode-row,
   .devices-head,
   .device-stage-card,
+  .device-stage-card.is-flip,
   .footer-top,
   .footer-cols {
     grid-template-columns: 1fr;
-  }
-
-  .atlas-status {
-    justify-content: flex-start;
   }
 
   .mode-flip .mode-media {
     order: 0;
   }
 
+  /* Title, machine, switcher, then the text. */
   .hero {
     min-height: auto;
-    padding-top: 108px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 84px 48px;
   }
 
-  .hero-stage img {
-    width: min(100%, 400px);
+  .hero-grid {
+    display: contents;
+  }
+
+  .hero-grid .display {
+    order: 1;
+    padding-inline: var(--gutter);
+    font-size: clamp(40px, 11.5vw, 88px);
+  }
+
+  .hero-stage,
+  .hero[data-machine] .hero-stage {
+    --w: 116%;
+    --x: 0%;
+    --y: 50%;
+    order: 2;
+    position: relative;
+    inset: auto;
+    height: 82vw;
+    max-height: 640px;
+  }
+
+  .hero[data-machine="stellarator"] .hero-stage {
+    --w: 104%;
+  }
+
+  .hero[data-machine="linear"] .hero-stage {
+    --w: 112%;
+    --x: -6%;
+  }
+
+  .hero[data-machine="smt"] .hero-stage {
+    --w: 84%;
+    --x: 8%;
+    --y: 66%;
+    overflow: clip;
+  }
+
+  .hero-caption {
+    right: var(--gutter);
+    bottom: 6px;
+  }
+
+  .hero-switch {
+    order: 3;
+  }
+
+  .hero-copy {
+    order: 4;
+    max-width: 640px;
+    padding: 28px var(--gutter) 0;
+  }
+
+  .hero-field {
+    inset: 84px 0 auto;
+    height: 120vw;
+    max-height: 900px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 18%, #000 40%, #000 80%, transparent);
+    mask-image: linear-gradient(to bottom, transparent 18%, #000 40%, #000 80%, transparent);
+  }
+
+  .hero-switch button {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .switch-pic img {
+    width: 100%;
+  }
+
+  .atlas-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atlas-panel[data-topology="smt"],
+  .atlas-panel[data-topology="linear"] {
+    grid-area: auto;
+  }
+
+  .atlas-panel[data-topology="smt"] .panel-pic img {
+    width: 100%;
+    height: 100%;
+    max-height: 330px;
+  }
+
+  .spec-body {
+    min-height: 0;
+  }
+
+  .dissect-visual {
+    max-width: min(100%, 46svh);
   }
 }
 
@@ -1268,9 +1316,45 @@ html[data-surface="atlas"] .bench-stage {
     display: none;
   }
 
-  .spec-rows,
+  .atlas-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas-panel {
+    min-height: 0;
+  }
+
+  .atlas-panel .panel-pic img,
+  .atlas-panel[data-topology] .panel-pic img {
+    max-height: 240px;
+  }
+
+  .switch-kind {
+    display: none;
+  }
+
+  .switch-name {
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-switch-row {
+    gap: 10px;
+  }
+
+  .spec-tabs,
+  .device-view-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spec-tabs button,
+  .device-view-tabs button {
+    padding-inline: 8px;
+  }
+
   .device-specs {
-    grid-template-columns: 1fr;
+    gap: 14px 18px;
   }
 
   .dissect-scene > .scene-stage {
@@ -1284,7 +1368,7 @@ html[data-surface="atlas"] .bench-stage {
   }
 
   .dissect-visual {
-    max-width: 205px;
+    max-width: min(78vw, 34svh);
   }
 
   .orbit-cue svg {
@@ -1310,9 +1394,5 @@ html[data-surface="atlas"] .bench-stage {
 
   .beat-fallback {
     margin-top: 10px;
-  }
-
-  .field-bar {
-    width: 100%;
   }
 }
