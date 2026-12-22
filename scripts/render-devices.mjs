@@ -1,6 +1,7 @@
-// Captures transparent RGBA WebP hardware views for Wendelstein 7-X and WEST Phase 2
-// by serving their local static folders with in-memory WebGL alpha masking transforms
-// (never modifies either device repository on disk).
+// Captures transparent RGBA WebP hardware views for Wendelstein 7-X, WEST Phase 2,
+// and Magnum-PSI by serving their local static folders with in-memory WebGL alpha
+// masking transforms (never modifies any device repository on disk).
+// Usage: node scripts/render-devices.mjs [w7x] [west] [magnum]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +11,10 @@ import { spawn, execFileSync } from 'node:child_process';
 const HERO_DIR = 'S:/TU Eindhoven/Projects/Minimak/fusion-anatomy-hub/public/heroes';
 const W7X_ROOT = process.env.W7X_ROOT || 'S:/TU Eindhoven/Projects/Minimak/wendelstein-7x-anatomy';
 const WEST_ROOT = process.env.WEST_ROOT || 'S:/TU Eindhoven/Projects/Minimak/west-tokamak-anatomy';
+const MAGNUM_ROOT = process.env.MAGNUM_ROOT || 'S:/TU Eindhoven/Projects/Minimak/magnum-psi-anatomy';
+
+const only = new Set(process.argv.slice(2));
+const want = (k) => !only.size || only.has(k);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -38,6 +43,33 @@ function transformHtml(kind, html) {
     'function insets() { return { l: 0, r: 0, t: 0, b: 0 }; }',
     `${kind}: insets()`,
   );
+  if (kind === 'magnum') {
+    out = mustReplace(
+      out,
+      'renderer.setRenderTarget(output); renderer.render(postScene, postCam);',
+      'renderer.setRenderTarget(output); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(postScene, postCam);',
+      'magnum: clear before post pass',
+    );
+    out = mustReplace(
+      out,
+      'vec3 bg = backgroundAt(px);',
+      'vec3 bg = vec3(0.0);',
+      'magnum: empty bg',
+    );
+    out = mustReplace(
+      out,
+      'backgroundAt(px) * (1.0 - col.a) + col.rgb',
+      'col.rgb',
+      'magnum: translucent bg',
+    );
+    out = mustReplace(
+      out,
+      'gl_FragColor = vec4(mix(c, selLine, line * 0.9), 1.0);',
+      'float _bgA = clamp(col.a, 0.0, 1.0); gl_FragColor = vec4(mix(c, selLine, line * 0.9), _bgA);',
+      'magnum: post alpha',
+    );
+    return out;
+  }
   out = mustReplace(
     out,
     'renderer.setRenderTarget(null); renderer.render(postScene, postCam);',
@@ -208,37 +240,70 @@ async function captureUnion(name) {
 
 fs.mkdirSync(HERO_DIR, { recursive: true });
 
+const captured = [];
+
 // 1. Wendelstein 7-X (studio PBR 'lab' theme)
-const w7xSrv = await startServer(W7X_ROOT, 'w7x');
-await openApp(w7xSrv.url);
-await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
-await waitStill(600);
-await captureUnion('w7x-assembled');
+if (want('w7x')) {
+  const w7xSrv = await startServer(W7X_ROOT, 'w7x');
+  await openApp(w7xSrv.url);
+  await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
+  await waitStill(600);
+  await captureUnion('w7x-assembled');
+  captured.push('w7x-assembled');
 
-await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
-await waitStill(700);
-await captureUnion('w7x-exploded');
+  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+  await waitStill(700);
+  await captureUnion('w7x-exploded');
+  captured.push('w7x-exploded');
 
-await evalJs(`__app.setMode('full'); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
-await waitStill(900);
-await captureUnion('w7x-divertor');
-w7xSrv.srv.close();
+  await evalJs(`__app.setMode('full'); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
+  await waitStill(900);
+  await captureUnion('w7x-divertor');
+  captured.push('w7x-divertor');
+  w7xSrv.srv.close();
+}
 
 // 2. WEST Phase 2 (studio PBR 'lab' theme)
-const westSrv = await startServer(WEST_ROOT, 'west');
-await openApp(westSrv.url);
-await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
-await waitStill(600);
-await captureUnion('west-cutaway');
+if (want('west')) {
+  const westSrv = await startServer(WEST_ROOT, 'west');
+  await openApp(westSrv.url);
+  await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
+  await waitStill(600);
+  await captureUnion('west-cutaway');
+  captured.push('west-cutaway');
 
-await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
-await waitStill(700);
-await captureUnion('west-exploded');
+  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+  await waitStill(700);
+  await captureUnion('west-exploded');
+  captured.push('west-exploded');
 
-await evalJs(`__app.setMode('cut'); __app.applyLink('#part=lower&apart=1'); __app.setGhost(false); return true;`);
-await waitStill(900);
-await captureUnion('west-divertor');
-westSrv.srv.close();
+  await evalJs(`__app.setMode('cut'); __app.applyLink('#part=lower&apart=1'); __app.setGhost(false); return true;`);
+  await waitStill(900);
+  await captureUnion('west-divertor');
+  captured.push('west-divertor');
+  westSrv.srv.close();
+}
+
+// 3. Magnum-PSI (studio PBR 'lab' theme)
+if (want('magnum')) {
+  const magnumSrv = await startServer(MAGNUM_ROOT, 'magnum');
+  await openApp(magnumSrv.url);
+  await evalJs(`__app.setTheme('lab'); __app.setMode('cut'); __app.setPlasma(true); __app.homeView(); return true;`);
+  await waitStill(600);
+  await captureUnion('magnum-cutaway');
+  captured.push('magnum-cutaway');
+
+  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+  await waitStill(700);
+  await captureUnion('magnum-exploded');
+  captured.push('magnum-exploded');
+
+  await evalJs(`__app.setMode('full'); __app.applyLink('#part=ports&apart=1'); __app.setGhost(false); return true;`);
+  await waitStill(900);
+  await captureUnion('magnum-port');
+  captured.push('magnum-port');
+  magnumSrv.srv.close();
+}
 
 ws.close();
 chrome.kill();
@@ -250,7 +315,7 @@ from PIL import Image
 
 raw = ${JSON.stringify(tmpOut)}
 out = ${JSON.stringify(HERO_DIR)}
-names = ['w7x-assembled', 'w7x-exploded', 'w7x-divertor', 'west-cutaway', 'west-exploded', 'west-divertor']
+names = ${JSON.stringify(captured)}
 
 for name in names:
   im = Image.open(os.path.join(raw, f'{name}.png')).convert('RGBA')

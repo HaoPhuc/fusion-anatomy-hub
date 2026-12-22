@@ -9,7 +9,7 @@ export const TOPOLOGY_META = {
   smt: { label: 'Simple torus', readout: 'B_T + B_V · Open helical' },
   spherical: { label: 'Tokamak', readout: 'Diverted tokamak · X-point separatrix' },
   stellarator: { label: 'Stellarator', readout: '3D non-planar · Twisted flux' },
-  linear: { label: 'Linear device', readout: 'Axial solenoid · Mirror pinch' },
+  linear: { label: 'Linear device', readout: 'Axial solenoid · Linear plasma beam' },
 };
 
 const CURVES = 14;

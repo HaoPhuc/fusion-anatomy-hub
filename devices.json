@@ -51,13 +51,18 @@
     {
       "code": "Study 04",
       "name": "Linear Plasma Device",
-      "deviceName": "Linear plasma bench",
+      "deviceName": "Magnum-PSI",
       "topology": "linear",
-      "fieldTag": "Axial solenoid · Mirror pinch",
-      "heroCaption": "Linear plasma bench · 3D study in preparation",
-      "status": "Assets in production",
-      "live": false,
-      "summary": "Axial solenoid column for plasma-surface interaction studies, source chamber, differentially pumped target station, and optical diagnostics."
+      "fieldTag": "Axial solenoid · Linear plasma beam",
+      "hero": "/heroes/magnum-cutaway.webp",
+      "heroAlt": "Magnum-PSI superconducting linear plasma generator cutaway showing five NbTi solenoids, differentially pumped chambers, and axial hydrogen plasma beam",
+      "heroCaption": "Magnum-PSI · Linear plasma generator",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://magnum-psi-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Superconducting 2.5 T linear plasma generator at DIFFER Eindhoven with five NbTi solenoids, three differentially pumped chambers, cascaded arc source, and vacuum target exchange."
     }
   ],
   "devices": [
@@ -144,14 +149,35 @@
       "links": [
         { "label": "Source repository", "href": "https://github.com/HaoPhuc/wendelstein-7x-anatomy" }
       ]
+    },
+    {
+      "id": "magnum-psi",
+      "name": "Magnum-PSI",
+      "kind": "Linear plasma generator",
+      "topology": "linear",
+      "sync": false,
+      "url": "https://magnum-psi-anatomy.vercel.app/",
+      "status": "available",
+      "description": "Superconducting linear plasma generator at DIFFER in Eindhoven (2018–2019 configuration). Open the axial cutaway to follow the beam from the cascaded arc source through two skimmers to the cooled tungsten target, hide the magnet cryostat, and take apart a radial diagnostic port.",
+      "repo": "https://github.com/HaoPhuc/magnum-psi-anatomy",
+      "thumb": "/heroes/magnum-cutaway.webp",
+      "thumbLabel": "Magnum-PSI cutaway showing five superconducting solenoids and axial plasma beam",
+      "views": {
+        "cutaway": { "src": "/heroes/magnum-cutaway.webp", "label": "Cutaway", "caption": "Axial cutaway revealing the cascaded arc source, two skimmers, cooled target, and illustrative hydrogen beam." },
+        "exploded": { "src": "/heroes/magnum-exploded.webp", "label": "Exploded", "caption": "Magnet cryostat, five NbTi solenoids, coil former, three vacuum chambers, and support rails separated." },
+        "port": { "src": "/heroes/magnum-port.webp", "label": "Diagnostic port", "caption": "Radial access port isolated with its illustrative bolted window, flange, seal, and 12 fasteners." }
+      },
+      "specs": [
+        ["Peak central field", "2.5 T · 5 NbTi solenoids"],
+        ["Magnet envelope", "2.47 m long · 1.25 m bore"],
+        ["Vacuum stages", "3 chambers · 2 skimmers"],
+        ["Model scope", "14 components · 39 pieces"]
+      ],
+      "links": [
+        { "label": "User guide (PDF)", "href": "https://magnum-psi-anatomy.vercel.app/docs/user-guide.pdf" },
+        { "label": "Source repository", "href": "https://github.com/HaoPhuc/magnum-psi-anatomy" }
+      ]
     }
   ],
-  "upcoming": [
-    {
-      "name": "Linear plasma device",
-      "kind": "Plasma-surface interaction bench",
-      "status": "Planned",
-      "note": "Solenoid column, source chamber, differentially pumped target and diagnostics."
-    }
-  ]
+  "upcoming": []
 }
