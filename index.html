@@ -42,12 +42,17 @@
 <main>
   <!-- ==================== CHAPTER 1: OVERVIEW & HERO ==================== -->
   <section class="hero band band-dark" id="overview" aria-labelledby="heroTitle">
+    <div class="hero-field" id="heroField" aria-hidden="true"></div>
     <div class="wrap hero-grid">
+      <h1 class="display mask-title" id="heroTitle">
+        <span class="line-wrap"><span class="line">Fusion</span></span>
+        <span class="line-wrap"><span class="line">anatomy.</span></span>
+      </h1>
+      <figure class="hero-stage" id="heroStage">
+        <img id="heroImg" src="/heroes/hero-west-cutaway.webp" srcset="/heroes/hero-west-cutaway-900.webp 900w, /heroes/hero-west-cutaway.webp 1800w" sizes="(max-width: 960px) 116vw, 68vw" alt="WEST Phase 2 superconducting tokamak cutaway showing pink plasma boundary, circular toroidal field coils, and tungsten lower divertor" fetchpriority="high">
+        <figcaption class="hero-caption" id="fieldReadout" aria-live="polite">Diverted tokamak · X-point separatrix</figcaption>
+      </figure>
       <div class="hero-copy">
-        <h1 class="display mask-title" id="heroTitle">
-          <span class="line-wrap"><span class="line">Fusion</span></span>
-          <span class="line-wrap"><span class="line">anatomy.</span></span>
-        </h1>
         <p class="lead hero-lead">
           An open interactive 3D atlas of fusion confinement devices built for TU Eindhoven students. Compare machine architectures, detach assemblies step by step, trace published specifications to source documents, and inspect by voice or hand gesture.
         </p>
@@ -60,21 +65,10 @@
           </a>
           <a class="link-plain" href="#devices">See live studies</a>
         </div>
-        <div class="field-bar" data-ui role="group" aria-label="Magnetic field topology preview">
-          <div class="field-tabs">
-            <button type="button" data-topology="smt" aria-pressed="true">Simple torus</button>
-            <button type="button" data-topology="spherical" aria-pressed="false">Tokamak</button>
-            <button type="button" data-topology="stellarator" aria-pressed="false">Stellarator</button>
-            <button type="button" data-topology="linear" aria-pressed="false">Linear</button>
-          </div>
-          <span class="field-readout" id="fieldReadout">B_T + B_V · Open helical</span>
-        </div>
       </div>
-
-      <figure class="hero-stage" id="heroStage">
-        <img id="heroImg" src="/heroes/spm1-assembled.webp" alt="MinimaK SPM1 tabletop magnetised torus representing the first live study in the Fusion Anatomy atlas" width="1100" height="1100" fetchpriority="high">
-        <figcaption class="hero-caption" id="heroCaption">MinimaK SPM1 · Simple magnetised torus</figcaption>
-      </figure>
+    </div>
+    <div class="hero-switch">
+      <div class="wrap hero-switch-row" id="heroSwitch" role="group" aria-label="Choose a machine"></div>
     </div>
   </section>
 
@@ -84,7 +78,7 @@
       <div class="atlas-head reveal">
         <h2 class="sec-title" id="atlasTitle">Confinement families in the atlas</h2>
         <p class="statement">
-          Four fusion machine anatomies are live today: MinimaK SPM1, WEST Phase 2, Wendelstein 7-X, and Magnum-PSI.
+          Four fusion machine anatomies are live today: MinimaK SPM1, WEST Phase 2, Wendelstein&nbsp;7&#8209;X, and Magnum&#8209;PSI.
         </p>
       </div>
       <div class="atlas-list" id="atlasList"></div>
@@ -153,42 +147,23 @@
         </p>
       </div>
 
-      <div class="workbench">
-        <div class="bench-stage" data-ui>
-          <div class="bench-viewer">
-            <img id="benchImg" src="/heroes/spm1-assembled.webp" alt="Interactive hardware state preview" width="1100" height="1100">
-          </div>
-          <div class="bench-controls">
-            <label class="scrubber-label" for="stateScrubber">
-              <span>Dissection state</span>
-              <span id="stateLabel">Assembled</span>
-            </label>
-            <input id="stateScrubber" type="range" min="0" max="3" step="1" value="0" aria-label="Scrub hardware dissection state">
-            <div class="state-buttons" role="tablist" aria-label="Hardware views">
-              <button type="button" role="tab" aria-selected="true" data-bench-idx="0">Assembled</button>
-              <button type="button" role="tab" aria-selected="false" data-bench-idx="1">Exploded</button>
-              <button type="button" role="tab" aria-selected="false" data-bench-idx="2">Cutaway</button>
-              <button type="button" role="tab" aria-selected="false" data-bench-idx="3">Viewport bolts</button>
-            </div>
-            <p class="bench-caption" id="benchCaption">The full 90 x 90 x 160 cm tabletop magnetised torus, pump and control rack.</p>
-          </div>
-        </div>
-
-        <div class="spec-side">
+      <div class="parts" data-ui>
+        <figure class="parts-stage">
+          <img id="specImg" src="/heroes/part-tf.webp" alt="" loading="lazy">
+        </figure>
+        <div class="parts-copy">
           <h3 class="spec-heading">Pick a component to inspect its numbers</h3>
-          <div class="spec-card" data-ui>
-            <div class="spec-tabs" role="tablist" aria-label="Hardware specimens">
-              <button type="button" role="tab" aria-selected="true" data-spec-id="tf">Toroidal field coils</button>
-              <button type="button" role="tab" aria-selected="false" data-spec-id="viewport">DN100CF Viewports</button>
-              <button type="button" role="tab" aria-selected="false" data-spec-id="gaskets">OFHC Copper gaskets</button>
-              <button type="button" role="tab" aria-selected="false" data-spec-id="pump">Rotary vane pump</button>
-            </div>
-            <div class="spec-body" id="specBody">
-              <p class="spec-title" id="specName">Toroidal field coils</p>
-              <p class="spec-summary" id="specSummary">Eight copper-wound D-profile magnets mounted around the torus quarters to confine the plasma ring.</p>
-              <dl class="spec-rows" id="specRows"></dl>
-              <p class="spec-source" id="specSource">Published in S1, S2 &amp; S4 (minitmak.com · webinar 2025)</p>
-            </div>
+          <div class="spec-tabs" role="tablist" aria-label="Hardware specimens">
+            <button type="button" role="tab" aria-selected="true" data-spec-id="tf">Toroidal field coils</button>
+            <button type="button" role="tab" aria-selected="false" data-spec-id="viewport">DN100CF Viewports</button>
+            <button type="button" role="tab" aria-selected="false" data-spec-id="gaskets">OFHC Copper gaskets</button>
+            <button type="button" role="tab" aria-selected="false" data-spec-id="pump">Rotary vane pump</button>
+          </div>
+          <div class="spec-body" id="specBody">
+            <p class="spec-title" id="specName">Toroidal field coils</p>
+            <p class="spec-summary" id="specSummary">Eight copper-wound D-profile magnets mounted around the torus quarters to confine the plasma ring.</p>
+            <dl class="spec-rows" id="specRows"></dl>
+            <p class="spec-source" id="specSource">Published in S1, S2 &amp; S4 (minitmak.com · webinar 2025)</p>
           </div>
         </div>
       </div>

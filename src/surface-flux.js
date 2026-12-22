@@ -1,12 +1,12 @@
-// Interactive monochrome 4-topology morphing magnetic field canvas for Fusion Anatomy Hub.
-// Renders 14 parametric streamlines (96 samples each) anchored behind dark chapters,
+// Interactive accent-coloured 4-topology morphing magnetic field canvas for Fusion Anatomy Hub.
+// Renders 14 parametric streamlines (96 samples each) behind the hero machine,
 // morphing point-by-point between Simple Magnetised Torus (open helical B_T + B_V),
 // Spherical Torus (low-A D-shaped flux surfaces + lower X-point separatrix),
 // Modular Stellarator (3D twisted bean/triangular non-planar contours), and
 // Linear Plasma Device (axial solenoid streamlines with 3 mirror pinch throats).
 
 export const TOPOLOGY_META = {
-  smt: { label: 'Simple torus', readout: 'B_T + B_V · Open helical' },
+  smt: { label: 'Simple torus', readout: 'B<sub>T</sub> + B<sub>V</sub> · Open helical' },
   spherical: { label: 'Tokamak', readout: 'Diverted tokamak · X-point separatrix' },
   stellarator: { label: 'Stellarator', readout: '3D non-planar · Twisted flux' },
   linear: { label: 'Linear device', readout: 'Axial solenoid · Linear plasma beam' },
@@ -27,6 +27,10 @@ const ALPHA_BY_CURVE = [
 ];
 
 let canvas = null;
+let mount = null;
+let visible = true;
+let rgb = [242, 241, 238];
+let rgbTo = [242, 241, 238];
 let ctx = null;
 let width = 1440;
 let height = 900;
@@ -68,6 +72,11 @@ function isReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function hexToRgb(hex) {
+  const n = Number.parseInt(String(hex).replace('#', ''), 16);
+  return Number.isNaN(n) ? [242, 241, 238] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
 function easeOutCubic(t) {
   const c = Math.min(1, Math.max(0, t));
   return 1 - (1 - c) ** 3;
@@ -76,8 +85,8 @@ function easeOutCubic(t) {
 function frameGeom() {
   const wide = width >= 900;
   return {
-    cx: wide ? width * 0.68 : width * 0.52,
-    cy: height * 0.52,
+    cx: wide ? width * 0.72 : width * 0.5,
+    cy: height * (wide ? 0.46 : 0.5),
     unit: Math.min(width, height) * (wide ? 0.41 : 0.46),
   };
 }
@@ -363,12 +372,15 @@ function drawScene(now) {
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.1;
+  const ease = isReducedMotion() ? 1 : 0.09;
+  rgb = rgb.map((v, i) => v + (rgbTo[i] - v) * ease);
+  const ink = rgb.map(Math.round).join(', ');
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   for (let c = 0; c < CURVES; c++) {
-    ctx.strokeStyle = `rgba(242, 241, 238, ${ALPHA_BY_CURVE[c] ?? 0.08})`;
+    ctx.strokeStyle = `rgba(${ink}, ${(ALPHA_BY_CURVE[c] ?? 0.08) * 2.6})`;
     ctx.beginPath();
     const base = c * SAMPLES * 2;
     ctx.moveTo(renderBuf[base], renderBuf[base + 1]);
@@ -401,7 +413,7 @@ function drawScene(now) {
       const py = y0 + ty * frac;
       const hx = (tx / mag) * d.len * 0.5;
       const hy = (ty / mag) * d.len * 0.5;
-      ctx.strokeStyle = `rgba(242, 241, 238, ${d.alpha})`;
+      ctx.strokeStyle = `rgba(${ink}, ${d.alpha + 0.35})`;
       ctx.beginPath();
       ctx.moveTo(px - hx, py - hy);
       ctx.lineTo(px + hx, py + hy);
@@ -413,7 +425,7 @@ function drawScene(now) {
 }
 
 function tick(now) {
-  if (document.hidden || isReducedMotion()) {
+  if (document.hidden || !visible || isReducedMotion()) {
     rafId = null;
     return;
   }
@@ -426,15 +438,15 @@ function startLoop() {
     drawScene(performance.now());
     return;
   }
-  if (rafId == null && !document.hidden) {
+  if (rafId == null && visible && !document.hidden) {
     rafId = requestAnimationFrame(tick);
   }
 }
 
 function resizeCanvas() {
   if (!canvas) return;
-  width = window.innerWidth;
-  height = window.innerHeight;
+  width = Math.max(1, mount.clientWidth);
+  height = Math.max(1, mount.clientHeight);
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.max(1, Math.round(width * dpr));
   canvas.height = Math.max(1, Math.round(height * dpr));
@@ -447,7 +459,8 @@ export function getFluxTopology() {
   return currentId;
 }
 
-export function setFluxTopology(id) {
+export function setFluxTopology(id, accent) {
+  if (accent) rgbTo = hexToRgb(accent);
   if (!id || !(id in TOPOLOGY_META) || id === currentId) return;
   const now = performance.now();
   if (initialized && !isReducedMotion()) {
@@ -476,8 +489,10 @@ export function setFluxTopology(id) {
   }
 }
 
-export function initFluxSurface(initialTopology = 'smt') {
-  if (typeof document === 'undefined' || document.querySelector('.flux-canvas')) return;
+export function initFluxSurface(target, initialTopology = 'smt', accent) {
+  if (!target || target.querySelector('.flux-canvas')) return;
+  mount = target;
+  if (accent) rgb = rgbTo = hexToRgb(accent);
   currentId = initialTopology in TOPOLOGY_META ? initialTopology : 'smt';
   startedAt = performance.now();
 
@@ -485,33 +500,44 @@ export function initFluxSurface(initialTopology = 'smt') {
   canvas.className = 'flux-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
-    position: 'fixed',
+    position: 'absolute',
     inset: '0',
     width: '100%',
     height: '100%',
     pointerEvents: 'none',
-    zIndex: '0',
-    opacity: '1',
     display: 'block',
   });
-  document.body.prepend(canvas);
+  mount.append(canvas);
   ctx = canvas.getContext('2d');
   initialized = true;
 
   resizeCanvas();
 
-  window.addEventListener('resize', () => {
+  new ResizeObserver(() => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resizeCanvas, 90);
-  }, { passive: true });
+  }).observe(mount);
+
+  // Stop drawing once the hero has scrolled away.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) startLoop();
+  }).observe(mount);
+
+  const local = (e) => {
+    const box = mount.getBoundingClientRect();
+    return [e.clientX - box.left, e.clientY - box.top];
+  };
 
   window.addEventListener('pointermove', (e) => {
+    if (!visible) return;
+    const [x, y] = local(e);
     if (!pointer.active) {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
+      pointer.x = x;
+      pointer.y = y;
     }
-    pointer.tx = e.clientX;
-    pointer.ty = e.clientY;
+    pointer.tx = x;
+    pointer.ty = y;
     pointer.active = true;
   }, { passive: true });
 
@@ -522,12 +548,14 @@ export function initFluxSurface(initialTopology = 'smt') {
 
   window.addEventListener('pointerdown', (e) => {
     if (e.target && e.target.closest?.('button, a, input, [data-ui], .dissect-visual')) return;
+    if (!visible) return;
+    const [x, y] = local(e);
     pointer.holding = true;
-    pointer.tx = e.clientX;
-    pointer.ty = e.clientY;
+    pointer.tx = x;
+    pointer.ty = y;
     if (!pointer.active) {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
+      pointer.x = x;
+      pointer.y = y;
       pointer.active = true;
     }
   }, { passive: true });

@@ -1,7 +1,8 @@
 // Captures transparent RGBA WebP hardware views for Wendelstein 7-X, WEST Phase 2,
 // and Magnum-PSI by serving their local static folders with in-memory WebGL alpha
 // masking transforms (never modifies any device repository on disk).
-// Usage: node scripts/render-devices.mjs [w7x] [west] [magnum]
+// Usage: node scripts/render-devices.mjs [w7x] [west] [magnum] [--hero]
+// --hero renders only the cutaways, large and trimmed to the machine, as hero-<name>.webp.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,8 @@ const W7X_ROOT = process.env.W7X_ROOT || 'S:/TU Eindhoven/Projects/Minimak/wende
 const WEST_ROOT = process.env.WEST_ROOT || 'S:/TU Eindhoven/Projects/Minimak/west-tokamak-anatomy';
 const MAGNUM_ROOT = process.env.MAGNUM_ROOT || 'S:/TU Eindhoven/Projects/Minimak/magnum-psi-anatomy';
 
-const only = new Set(process.argv.slice(2));
+const heroOnly = process.argv.includes('--hero');
+const only = new Set(process.argv.slice(2).filter((a) => !a.startsWith('--')));
 const want = (k) => !only.size || only.has(k);
 
 const TYPES = {
@@ -185,7 +187,7 @@ async function openApp(url) {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 960, deviceScaleFactor: 1.5, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 960, deviceScaleFactor: heroOnly ? 2 : 1.5, mobile: false });
   await send('Page.navigate', { url });
   let ready = false;
   for (let i = 0; i < 160 && !ready; i++) {
@@ -251,15 +253,17 @@ if (want('w7x')) {
   await captureUnion('w7x-assembled');
   captured.push('w7x-assembled');
 
-  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
-  await waitStill(700);
-  await captureUnion('w7x-exploded');
-  captured.push('w7x-exploded');
+  if (!heroOnly) {
+    await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+    await waitStill(700);
+    await captureUnion('w7x-exploded');
+    captured.push('w7x-exploded');
 
-  await evalJs(`__app.setMode('full'); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
-  await waitStill(900);
-  await captureUnion('w7x-divertor');
-  captured.push('w7x-divertor');
+    await evalJs(`__app.setMode('full'); __app.applyLink('#part=divertor&apart=1'); __app.setGhost(false); return true;`);
+    await waitStill(900);
+    await captureUnion('w7x-divertor');
+    captured.push('w7x-divertor');
+  }
   w7xSrv.srv.close();
 }
 
@@ -272,15 +276,17 @@ if (want('west')) {
   await captureUnion('west-cutaway');
   captured.push('west-cutaway');
 
-  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
-  await waitStill(700);
-  await captureUnion('west-exploded');
-  captured.push('west-exploded');
+  if (!heroOnly) {
+    await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+    await waitStill(700);
+    await captureUnion('west-exploded');
+    captured.push('west-exploded');
 
-  await evalJs(`__app.setMode('cut'); __app.applyLink('#part=lower&apart=1'); __app.setGhost(false); return true;`);
-  await waitStill(900);
-  await captureUnion('west-divertor');
-  captured.push('west-divertor');
+    await evalJs(`__app.setMode('cut'); __app.applyLink('#part=lower&apart=1'); __app.setGhost(false); return true;`);
+    await waitStill(900);
+    await captureUnion('west-divertor');
+    captured.push('west-divertor');
+  }
   westSrv.srv.close();
 }
 
@@ -293,15 +299,17 @@ if (want('magnum')) {
   await captureUnion('magnum-cutaway');
   captured.push('magnum-cutaway');
 
-  await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
-  await waitStill(700);
-  await captureUnion('magnum-exploded');
-  captured.push('magnum-exploded');
+  if (!heroOnly) {
+    await evalJs(`__app.setMode('explode'); __app.setSpread(1.35); __app.homeView(); return true;`);
+    await waitStill(700);
+    await captureUnion('magnum-exploded');
+    captured.push('magnum-exploded');
 
-  await evalJs(`__app.setMode('full'); __app.applyLink('#part=ports&apart=1'); __app.setGhost(false); return true;`);
-  await waitStill(900);
-  await captureUnion('magnum-port');
-  captured.push('magnum-port');
+    await evalJs(`__app.setMode('full'); __app.applyLink('#part=ports&apart=1'); __app.setGhost(false); return true;`);
+    await waitStill(900);
+    await captureUnion('magnum-port');
+    captured.push('magnum-port');
+  }
   magnumSrv.srv.close();
 }
 
@@ -316,6 +324,7 @@ from PIL import Image
 raw = ${JSON.stringify(tmpOut)}
 out = ${JSON.stringify(HERO_DIR)}
 names = ${JSON.stringify(captured)}
+hero_only = ${heroOnly ? 'True' : 'False'}
 
 for name in names:
   im = Image.open(os.path.join(raw, f'{name}.png')).convert('RGBA')
@@ -325,6 +334,14 @@ for name in names:
   assert bbox is not None, f'{name} image is completely empty'
   crop = im.crop(bbox)
   cw, ch = crop.size
+  if hero_only:
+    w = min(1800, cw)
+    dst = os.path.join(out, f'hero-{name}.webp')
+    crop.resize((w, round(ch * w / cw)), Image.LANCZOS).save(dst, 'WEBP', quality=86, method=6)
+    print('wrote', dst, os.path.getsize(dst), 'bytes', w, 'from', cw)
+    for sw in (900, 240):
+      crop.resize((sw, round(ch * sw / cw)), Image.LANCZOS).save(os.path.join(out, f'hero-{name}-{sw}.webp'), 'WEBP', quality=84, method=6)
+    continue
   target_box = 980
   scale = min(target_box / max(1, cw), target_box / max(1, ch))
   nw, nh = max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))

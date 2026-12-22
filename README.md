@@ -52,7 +52,23 @@ device repos (one per machine, owned by whoever builds it):
    }
    ```
 
-3. Merge to `main`. Vercel redeploys and the new machine appears in the
+3. Add the machine to `families` in the same file. That entry drives the hero
+   switcher and the atlas panel. All of these fields are optional:
+
+   | Field | Use |
+   |---|---|
+   | `accent` | Colour sampled from the render; at least 4.5:1 on black |
+   | `keyFigure` | `["3.7 T", "toroidal field"]`, shown on the atlas panel |
+   | `hero`, `heroSmall`, `heroThumb` | Transparent cutaway, 1800, 900 and 240 px wide |
+   | `featured` | `true` on the one machine the hero opens with |
+
+   In a device's `views`, add `"fit": "whole"` to any render taller than it is
+   wide, so it is not cropped.
+
+   `node scripts/render-devices.mjs <name> --hero` and
+   `node scripts/render-closeups.mjs` produce the images.
+
+4. Merge to `main`. Vercel redeploys and the new machine appears in the
    directory at `/devices/spm2/`.
 
 ## Pinning versions
