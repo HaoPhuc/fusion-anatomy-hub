@@ -67,6 +67,8 @@
     const tag = (pc, m, sub, ex, mode) => { m.userData.sub = sub; m.userData.ex = (ex || O).clone(); if (mode) m.userData.mode = mode; pc.add(m); return m; };
     const add = (pc, g, tone, sub, ex, mode) => tag(pc, paint(g, tone, { part: pc.userData.part }), sub, ex, mode);
     const inst = (pc, g, tone, list, sub, ex, mode) => tag(pc, paint.instanced(g, tone, list, { part: pc.userData.part }), sub, ex, mode);
+    // How many separate items a merged mesh holds, for the drawn quantities in Install. Without an entry it is one.
+    const items = (pc, sub, n) => { (pc.userData.items ??= {})[sub] = n; };
     const turn = (deg) => new THREE.Matrix4().makeRotationZ(deg * DEG);
     // A smooth closed contour through the points, and its crossing with rays from a centre, so two contours pair up.
     const smooth = (p, n, closed = true) => new THREE.CatmullRomCurve3(p.map(([x, z]) => V(x, 0, z)), closed, 'centripetal').getSpacedPoints(n).slice(0, closed ? n : n + 1).map((q) => [q.x, q.z]);
@@ -211,7 +213,7 @@
         add(pc, caseG, 'steel2', 'Case U-section');
         add(pc, cover, 'steel2', 'Case cover plate', V(0, 4.6, 0));
         plates.forEach((g, j) => { const ex = V(0, 0.9 + j * 0.45, 0); add(pc, g, 'steel', 'Radial plates', ex, 'inner'); add(pc, turns[j], 'bronze', 'Conductor turns', ex, 'inner'); });
-        add(pc, flange, 'steel2', 'Ring flanges');
+        add(pc, flange, 'steel2', 'Ring flanges'); items(pc, 'Ring flanges', 2);
         add(pc, ois, 'blue', 'Intercoil structures');
         add(pc, foot, 'bolt', 'Gravity support', V(0, 0, -2.2));
       }
@@ -233,6 +235,7 @@
       const pc = piece('cs', 'Pre-compression structure', 0, V(0, 0, 0), { detach: V(4.8, 0, 0) });
       const plate = (r, n, off, da) => merge(seq(n, (i) => arc(box2(r, r + 0.045, C.z0 - 0.9, C.z1 + 0.9), off + 360 / n * i - da / 2, da, 4)));
       add(pc, plate(1.262, 9, 0, 26), 'steel', 'Tie plates'); add(pc, plate(2.078, 18, 10, 11), 'steel', 'Tie plates');
+      items(pc, 'Tie plates', 9 + 18); items(pc, 'Key blocks', 2 * 9); items(pc, 'End supports', 2);
       for (const s of [1, -1]) {
         const a = s > 0 ? C.z1 + 0.06 : C.z0 - 0.06, e = s > 0 ? C.top : C.bottom, b = a + s * 1.35, p = (q) => (s > 0 ? q : q.map(([r, z]) => [r, z]));
         add(pc, merge(seq(9, (i) => arc(box2(1.312, 2.07, Math.min(a, b), Math.max(a, b)), 40 * i - 19, 38, 5))), 'steel2', 'Key blocks', V(0, 0, s * 1.4));
@@ -295,6 +298,7 @@
           for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const q = [(row.block[2][0] + row.block[3][0]) / 2 + (row.block[2][0] - row.block[3][0]) * 0.3 * v, (row.block[2][1] + row.block[3][1]) / 2 + (row.block[2][1] - row.block[3][1]) * 0.3 * v], h = [row.back[0] - row.mid[0], row.back[1] - row.mid[1]], l = Math.hypot(...h), k = (b + u * w * 0.28) * DEG, at = (d) => { const r = q[0] + h[0] / l * d, z = q[1] + h[1] / l * d; return V(r * Math.cos(k), r * Math.sin(k), z); }; studs.push(rod(at(-0.02), at(0.07), 0.055, 10)); } } });
         [0, 1, 2].forEach((g) => { add(pc, merge(panels[g]), 'tungsten', 'First-wall panels', ex[g][0]); add(pc, merge(blocks[g]), 'steel2', 'Shield blocks', ex[g][1]); });
         add(pc, merge(studs), 'gold', 'Flexible supports', O, 'inner');
+        items(pc, 'First-wall panels', panels.flat().length); items(pc, 'Shield blocks', blocks.flat().length); items(pc, 'Flexible supports', studs.length);
       }
       D.modulesDrawn = total;
     }

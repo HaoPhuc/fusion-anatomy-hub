@@ -84,6 +84,12 @@
       who: 'TU/e', url: 'https://github.com/HaoPhuc/minimak-groundwork',
       gives: 'Context for this page: TU/e installs the machine in autumn 2026; primer, field-map and Langmuir-fit scripts.',
     },
+    {
+      id: 'S14', short: 'Wurzel and Hsu, 2025',
+      title: 'Continuing progress toward fusion energy breakeven and gain as measured against the Lawson criteria',
+      who: 'S. E. Wurzel and S. C. Hsu', url: 'https://arxiv.org/abs/2505.03834',
+      gives: 'Table II: temperatures and triple products of the reference machines on the Lawson chart. The SPM1 is not in it.',
+    },
   ];
 
   const GROUPS = [
@@ -593,6 +599,22 @@
     ['psu', 'drawer', 'The coil supplies are part of the control system, and the PLC safety monitor in the drawer handles the interlocks.', ['S4']],
     ['drawer', 'estop', 'The emergency stop on the table top feeds the PLC safety monitor in the drawer.', ['S4']],
   ];
+
+  // The Lawson chart: ion temperature in keV, triple product in keV s m⁻³. The SPM1 has no published point, so it has none here.
+  const LAWSON = {
+    lead: 'A power plant needs hot, dense plasma that keeps its heat. The chart combines the three in one number, the triple product.',
+    none: ['The SPM1 has no point on this chart. Its specification gives a glow of 1–5 eV. None of the sources used here gives an ion temperature, a density or a confinement time, so its triple product is unknown.', ['S2', 'S14']],
+    t: [0.1, 100], n: [1e14, 1e23],
+    curve: {
+      name: 'Ignition line, D-T', label: ['D-T ignition', 20, 2.2e22], what: 'Our own calculation. Lowest at 3.0 × 10²¹ near 14 keV', tag: 'derived',
+      points: [[4.6,3.64e22],[5,1.64e22],[6,7.55e21],[7,5.26e21],[8,4.24e21],[10,3.35e21],[12,3.04e21],[14,2.95e21],[17,3.04e21],[20,3.28e21],[25,3.9e21],[30,4.74e21],[40,7.03e21],[50,1.02e22],[70,1.94e22],[100,4.22e22]],
+    },
+    points: [
+      { name: 'W7-X', what: '2017, stellarator', t: 3.5, n: 6.2e19, tag: 'S14' },
+      { name: 'JET', what: '1991, tokamak', t: 18.6, n: 6.1e20, tag: 'S14', at: [-9, 4, 'end'] },
+      { name: 'TFTR', what: '1995, tokamak', t: 43, n: 7.9e20, tag: 'S14', at: [0, 16, 'middle'] },
+    ],
+  };
 
   // How a run goes, in the order of the webinar (S4 slides 16–27). No operating procedure is published.
   const RUN = [
@@ -1281,5 +1303,5 @@
   };
 
   PARTS.forEach((p, i) => { p.n = i + 1; });
-  root.SPM1_DOCS = { SOURCES, GROUPS, PARTS, NOT_DRAWN, JOINS, RUN, ORDER, GLOSSARY, SUBDOCS, SUBMAP };
+  root.SPM1_DOCS = { SOURCES, GROUPS, PARTS, NOT_DRAWN, JOINS, RUN, LAWSON, ORDER, GLOSSARY, SUBDOCS, SUBMAP };
 })(typeof window !== 'undefined' ? window : globalThis);

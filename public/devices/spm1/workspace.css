@@ -880,3 +880,14 @@ body.hand-mode #gSelected { display: none; }
 :root.greyscale {
   --stage-top: #ede8de; --stage-bot: #ded8cb; --stage-glow: #fffcf4; --paper-grid: rgb(85 72 56 / .25);
 }
+
+/* The Lawson chart in the panel. */
+#inspBody .lawson { display: block; width: 100%; height: auto; margin: 2px 0 12px; font: 500 12px/1 var(--sans); overflow: visible; }
+#inspBody .lawson .grid { stroke: var(--edge); stroke-width: 1; }
+#inspBody .lawson .curve { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: .75; }
+#inspBody .lawson .pt { fill: var(--card); stroke: var(--muted); stroke-width: 1.6; }
+#inspBody .lawson text { fill: var(--muted); }
+#inspBody .axis-note { margin: 0 0 2px; color: var(--muted); font-size: 12px; }
+/* Four tabs share the row: icons go first, so no label is cut. */
+#inspPanel .tabs:has(#tPart:not([hidden])) button { white-space: nowrap; }
+@media (max-width: 1500px) { #inspPanel .tabs svg { display: none; } #inspPanel .tabs[role=tablist] { gap: 12px; } }

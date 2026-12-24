@@ -44,8 +44,9 @@
     ['S38', 'Port plugs', 'US ITER port integration fact sheet', 'US ITER', 'https://usiter.ornl.gov/wp-content/uploads/2026/05/PORT-Fact-Sheet-Port-Integration-2026-May.pdf', '2026-05', 'Mass limits of upper and equatorial port plugs.'],
     ['S39', 'Largest PF coil', 'Europe delivers ITER’s final Poloidal Field coil', 'Fusion for Energy', 'https://fusionforenergy.europa.eu/news/europe-delivers-iters-final-poloidal-field-magnet/', '2024', 'Diameter and mass of PF3.'],
     ['S40', 'Baseline briefing', 'Baseline press conference summary', IO, 'https://iter.org/sites/default/files/media/2024-07/baseline_press_conference_summary_july-2024_b.pdf', '2024-07', 'Dates of the operating phases.'],
+    ['S41', 'Lawson data', 'Continuing progress toward fusion energy breakeven and gain as measured against the Lawson criteria', 'S. E. Wurzel and S. C. Hsu', 'https://arxiv.org/abs/2505.03834', '2025', 'Projected values for ITER and values reached by earlier machines, Tables I and II.', '2026-12-24'],
   ];
-  const SOURCES = src.map(([id, short, title, who, url, date, gives]) => ({ id, short, title, who, url, date, gives, accessed: read }));
+  const SOURCES = src.map(([id, short, title, who, url, date, gives, accessed = read]) => ({ id, short, title, who, url, date, gives, accessed }));
   const GROUPS = [{ id: 'inside', name: 'Plasma and in-vessel' }, { id: 'boundary', name: 'Vacuum vessel' }, { id: 'field', name: 'Magnets' }, { id: 'outside', name: 'Cryostat and heating' }];
   const a = 'assumed', d = 'derived', u = 'awaiting', ph = 'photo';
   const PARTS = [], SUBMAP = {}, SUBDOCS = {};
@@ -55,7 +56,7 @@
   // ---------- Plasma and in-vessel ----------
   part('plasma', 'Plasma', 'inside', 1, '#f6509e', 'The plasma is the burning core of the machine. ITER is built to release ten times more fusion power than the heating power put into it.', [
     ['Major radius', '6.2 m', 'S5'], ['Minor radius', '2.0 m', 'S5'], ['Elongation at the edge', '1.85', ['S5', 'S6']], ['Triangularity at the edge', '0.48 to 0.49', ['S5', 'S6']],
-    ['Plasma current', '15 MA', ['S5', 'S26']], ['Field at 6.2 m', '5.3 T', ['S5', 'S26']], ['Volume, 2001', '831 to 837 m³', ['S5', 'S6']], ['Goal', '500 MW at Q ≥ 10 for 300 s or more', 'S26'], ['Deuterium–tritium start', '2039, planned', 'S40'], ['Glow colour', 'Pink, as an illustration', a],
+    ['Plasma current', '15 MA', ['S5', 'S26']], ['Field at 6.2 m', '5.3 T', ['S5', 'S26']], ['Volume, 2001', '831 to 837 m³', ['S5', 'S6']], ['Goal', '500 MW at Q ≥ 10 for 300 s or more', 'S26'], ['Projected triple product', '7.4 × 10²¹ keV s m⁻³ at 20 keV', 'S41'], ['Deuterium–tritium start', '2039, planned', 'S40'], ['Glow colour', 'Pink, as an illustration', a],
   ], 'No plasma has been made in ITER yet. Research operation is planned from 2034. The drawn shape is a smooth D with the published numbers, so the sharp X-point is missing.', 'spec');
   sheet('plasma', 'Plasma boundary', [['Aspect ratio', '6.2 ÷ 2.0 = 3.1', d], ['Drawn height', '2 × 2.0 m × 1.85 = 7.4 m', d], ['Drawn volume', '842 m³', d], ['X-point, 2001 figure', 'R 5.07 m, 3.37 m below mid-plane', [ph, 'S5']]], 'The height of the plasma centre, 0.3 m above the coil mid-plane, was read off the 2001 cross-section.');
 
@@ -275,5 +276,57 @@
   const HEADCARDS = [['plasma', 'Major radius', 'Major radius'], ['plasma', 'Plasma current', 'Plasma current'], ['tf', 'Peak field at the conductor', 'TF coil peak field'], ['cryostat', 'Size', 'Cryostat']];
   // Words people type that the page does not use.
   const ALIASES = { tf: 'TF toroidal coil magnet', pf: 'PF poloidal ring coil magnet', cs: 'CS solenoid magnet', cc: 'CC magnet', pcr: 'PCR', divertor: 'PFU plasma-facing unit exhaust', blanket: 'FW first wall', vessel: 'VV', heating: 'ECRH ICRH NBI EC IC NB antenna', ivc: 'ELM VS coil', vvts: 'VVTS', cts: 'CTS', cryopumps: 'vacuum pump' };
-  root.MACHINE_DOCS = { ALIASES, VESSEL_VIEW, HEAD, HEADCARDS, SOURCES, GROUPS, PARTS, JOINS, ORDER, SUBMAP, SUBDOCS, GLOSSARY, NOT_DRAWN };
+  // Triple product at the centre of the plasma against ion temperature. ITER's point is a projection.
+  const LAWSON = {
+    lead: 'A power plant needs hot, dense plasma that keeps its heat. The chart combines the three in one number, the triple product. ITER has not run yet, so its point is a projection.',
+    t: [.1, 100], n: [1e16, 1e23],
+    // Checked with the Bosch and Hale D-T reactivity: 12 T² / (<σv> E_alpha - 4 C_B √T), clean uniform plasma, equal temperatures.
+    curve: { name: 'Ignition line, D-T', label: ['D-T ignition', 1.9, 2.4e22], what: 'Our own calculation for a clean, uniform plasma. Lowest at 3.0 × 10²¹ near 14 keV', tag: d,
+      points: [[4.6, 3.64e22], [5, 1.64e22], [6, 7.55e21], [7, 5.26e21], [8, 4.24e21], [10, 3.35e21], [12, 3.04e21], [14, 2.95e21], [17, 3.04e21], [20, 3.28e21], [25, 3.9e21], [30, 4.74e21], [40, 7.03e21], [50, 1.02e22], [70, 1.94e22], [100, 4.22e22]] },
+    points: [
+      { name: 'ITER', label: 'ITER, projected', what: 'projected for 2039, not achieved', t: 20, n: 7.4e21, tag: 'S41', kind: 'own', projected: true, at: [0, -16, 'middle'] },
+      { name: 'JET', what: '1991, tokamak', t: 18.6, n: 6.1e20, tag: 'S41', kind: 'ref', at: [-9, 4, 'end'] },
+      { name: 'TFTR', what: '1995, tokamak', t: 43, n: 7.9e20, tag: 'S41', kind: 'ref', at: [0, 17, 'middle'] },
+      { name: 'W7-X', what: '2017, stellarator', t: 3.5, n: 6.2e19, tag: 'S41', kind: 'ref' },
+      { name: 'T-3', what: '1969, early tokamak', t: .3, n: 2.0e16, tag: 'S41', kind: 'ref' },
+    ],
+    notes: [
+      ['ITER’s point uses projected values: an ion temperature of 20 keV, a density of 1 × 10²⁰ m⁻³ and an energy confinement time of 3.7 s.', ['S41']],
+      ['The point lies above our ignition line, but ITER is not designed to ignite. It is the projected peak, and the line leaves out impurities and profiles. The source gives ITER a range, and its lower end is the goal of ten times more fusion power than heating power.', ['S41', 'S26']],
+      ['The first operation with deuterium and tritium is planned for 2039.', ['S40']],
+    ],
+  };
+  // Install lists only interfaces whose connecting piece is drawn. The page counts the pieces in the model.
+  // A set names one or more equal interfaces: [name, start of the piece labels, kit if it differs].
+  // A kit line is [title, part, sub-part, fixed count if the piece belongs to another part].
+  const bolts = ['Fasteners', 'Type, thread, grade and torque'], weld = ['Fixing', 'Bolted or welded, and how it is locked'], leak = ['Acceptance', 'Leak test and acceptance criteria'], seal = ['Seal', 'Seal type and replacement criteria'], lift = ['Handling', 'Lifting points, tools and clearances'];
+  const INSTALL = {
+    status: 'Reference only', rev: 'Study R1', date: '2026-12-24', config: 'ITER study model',
+    note: 'The shapes of these joints are schematic. Sources show where the parts meet, and the quantities are counts from this model. Rails, brackets and correction coil clamps are not drawn, so they are not listed. Use the sheets to identify parts. They are not installation instructions.',
+    groups: [
+      { id: 'clamp', part: 'pf', name: 'Ring coil clamps', size: 'Clamp set', ends: ['Poloidal field coil', 'Toroidal field coil cases'], tag: 'S1', note: 'Clamps and flexible plates hold the ring to the coil cases.',
+        sets: ['PF1', 'PF2', 'PF3', 'PF4', 'PF5', 'PF6'].map((n) => [n, n]), kit: [['Clamp', 'pf', 'Clamps']], gaps: [bolts, ['Clearance', 'Gap for shrinkage on cooling'], lift] },
+      { id: 'support', part: 'tf', name: 'Coil gravity supports', size: 'Flexible plate stack', ends: ['Toroidal field coil case', 'Pedestal ring of the cryostat'], tag: ['S1', 'S7'], note: 'Each coil stands on one support. The stack bends when the coil shrinks.',
+        sets: [['All coils', 'Coil']], kit: [['Gravity support', 'tf', 'Gravity support']], gaps: [bolts, ['Alignment', 'Position tolerance and shims'], lift] },
+      { id: 'ring', part: 'pcr', name: 'Pre-compression rings', size: 'Ring and flange', ends: ['Glass-fibre rings', 'Flanges on the coil cases'], tag: ['S1', 'S9'], note: 'The rings pull the coil flanges inward. The studs between them are not drawn.',
+        sets: [['Upper rings', 'Upper ring'], ['Lower rings', 'Lower ring']], kit: [['Glass-fibre ring', 'pcr', 'Glass-fibre ring'], ['Coil flange', 'tf', 'Ring flanges', 18]], gaps: [['Studs', 'Number, size and tension'], lift] },
+      { id: 'stack', part: 'cs', name: 'Central solenoid stack', size: 'Compression structure', ends: ['Stack of six modules', 'Tie plates'], tag: 'S1', note: 'Tie plates and key blocks squeeze the six modules together.',
+        sets: [['Compression structure', 'Pre-compression structure']], kit: [['Tie plate, inner or outer', 'cs', 'Tie plates'], ['Key block', 'cs', 'Key blocks'], ['End support', 'cs', 'End supports']], gaps: [['Pre-load', 'Force and tightening sequence'], bolts, lift] },
+      { id: 'vessel', part: 'vessel', name: 'Vessel supports', size: 'Sliding support', ends: ['Vacuum vessel sector', 'Support below the lower port'], tag: ['S35', 'S28'], note: 'One support stands below the lower port of each sector. It slides when the vessel warms.',
+        sets: [['All sectors', 'Sector']], kit: [['Support', 'vessel', 'Vessel supports']], gaps: [weld, ['Bearing', 'Sliding surface and travel'], lift] },
+      { id: 'panel', part: 'blanket', name: 'Blanket modules', size: 'First wall and shield block', ends: ['Shield block', 'Inner shell of the vessel'], tag: ['S19', 'S18'], note: 'Four flexible supports hold each shield block. Each first-wall panel sits on its shield block.',
+        sets: [['Shield blocks to vessel', 'Modules', [['Flexible support', 'blanket', 'Flexible supports'], ['Shield block', 'blanket', 'Shield blocks']]], ['First wall to shield blocks', 'Modules', [['First-wall panel', 'blanket', 'First-wall panels']], ['First-wall panel', 'Shield block']]],
+        gaps: [bolts, ['Water', 'Cooling connections and test pressure'], ['Remote handling', 'Tool and access path']] },
+      { id: 'bellows', part: 'ports', name: 'Port bellows', size: 'Metal bellows', ends: ['Port duct', 'Cryostat wall'], tag: 'S28', note: 'Metal bellows close the gap between the port duct and the cryostat.',
+        sets: [['Upper ports', 'Upper'], ['Equatorial ports', 'Equatorial'], ['Lower ports', 'Lower']], kit: [['Bellows', 'ports', 'Bellows']], gaps: [weld, ['Travel', 'Allowed movement and cycles'], leak] },
+      { id: 'plug', part: 'ports', name: 'Port plugs', size: 'Port closure', ends: ['Port stub and extension', 'Port plug'], tag: ['S38', a], note: 'The plug closes the port. The shape and closure plate are drawing choices.',
+        sets: [['Upper ports', 'Upper'], ['Equatorial ports', 'Equatorial'], ['Lower ports', 'Lower']], kit: [['Port plug', 'ports', 'Port plug']], gaps: [seal, bolts, leak, lift] },
+      { id: 'heating', part: 'heating', name: 'Heating systems', size: 'Plug or duct flange', ends: ['Port extension', 'Launcher or antenna plug'], tag: ['S26', 'S15'], note: 'A launcher or antenna takes the place of the port plug.',
+        sets: [['Ion cyclotron antenna', 'Ion cyclotron', [['Antenna plug', 'heating', 'Antenna plug']]], ['Equatorial launcher', 'Equatorial electron', [['Launcher plug', 'heating', 'Launcher plug']]], ['Upper launchers', 'Upper electron', [['Launcher plug', 'heating', 'Launcher plug']]], ['Neutral beam ducts', 'Neutral beam', [['Duct flange', 'heating', 'Duct flange']], ['Beam duct', 'Beam line, not drawn']]],
+        gaps: [seal, bolts, ['Supplies', 'Water, power and vacuum connections'], leak] },
+      { id: 'pump', part: 'cryopumps', name: 'Torus cryopumps', size: 'Pump flange', ends: ['Lower port', 'Pump flange'], tag: ['S26', a], note: 'Each pump sits in a lower port. The flange is a drawing choice.',
+        sets: [['All pumps', 'Pump']], kit: [['Pump flange', 'cryopumps', 'Pump flange']], gaps: [seal, bolts, ['Supplies', 'Helium connections'], leak] },
+    ],
+  };
+  root.MACHINE_DOCS = { INSTALL, LAWSON, ALIASES, VESSEL_VIEW, HEAD, HEADCARDS, SOURCES, GROUPS, PARTS, JOINS, ORDER, SUBMAP, SUBDOCS, GLOSSARY, NOT_DRAWN };
 })(globalThis);

@@ -363,6 +363,9 @@
     if (has(/\b(install reference|install tab|install sheets?|open install|close install|leave install|exit install)\b/)) {
       return { action: 'install', on: !has(/\b(close|leave|exit|off)\b/), transcript };
     }
+    if (has(/\b(lawson chart|lawson tab)\b/)) {
+      return { action: 'lawson', transcript };
+    }
     if (has(/\b(run guide|how a run works)\b/)) {
       return { action: 'runGuide', transcript };
     }

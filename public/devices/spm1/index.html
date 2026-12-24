@@ -2369,6 +2369,7 @@
         <div class="tabs" role="tablist" aria-label="Inspector">
           <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody treePanel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12.5" rx="1.5"/><path d="M6 1.5h4v2H6zM5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>Components <span id="partTotal"></span></button>
           <button type="button" role="tab" id="tRun" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M6.8 1.5v4.4L3 12.6a1.3 1.3 0 0 0 1.1 1.9h7.8a1.3 1.3 0 0 0 1.1-1.9L9.2 5.9V1.5M4.6 10h6.8"/></svg>Run guide</button>
+          <button type="button" role="tab" id="tChart" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2v11.5H14M5 11c1.5-5 3.5-7 8-7.5"/></svg>Lawson</button>
           <button type="button" role="tab" id="tPart" aria-selected="false" aria-controls="inspBody" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg>Part record</button>
         </div>
         <button type="button" id="toDiagram">↑ Diagram</button>
@@ -7040,9 +7041,9 @@ function setTab(t, render = true) {
   overviewSection = '';
   if (t === 'part' && !state.select) t = 'machine';
   tab = t;
-  for (const [id, name] of [['tMachine', 'machine'], ['tRun', 'run'], ['tPart', 'part'], ['tSources', 'sources'], ['tHelp', 'help']]) {
+  for (const [id, name] of [['tMachine', 'machine'], ['tRun', 'run'], ['tChart', 'chart'], ['tPart', 'part'], ['tSources', 'sources'], ['tHelp', 'help']]) {
     $(id).setAttribute('aria-selected', name === t ? 'true' : 'false');
-    $(id).tabIndex = name === t || (name === 'machine' && !['machine', 'run', 'part'].includes(t)) ? 0 : -1;
+    $(id).tabIndex = name === t || (name === 'machine' && !['machine', 'run', 'chart', 'part'].includes(t)) ? 0 : -1;
   }
   $('inspPanel').dataset.tab = t;
   if (render) renderInspector();
@@ -7061,6 +7062,7 @@ for (const list of document.querySelectorAll('#inspPanel [role="tablist"]')) lis
 });
 $('tMachine').addEventListener('click', () => setTab('machine'));
 $('tRun').addEventListener('click', () => setTab('run'));
+$('tChart').addEventListener('click', () => setTab('chart'));
 $('tPart').addEventListener('click', () => setTab('part'));
 $('tSources').addEventListener('click', () => setTab('sources'));
 $('tHelp').addEventListener('click', () => setTab('help'));
@@ -7147,6 +7149,7 @@ function renderInspector() {
   $('inspPanel').dataset.tab = tab;
   if (tab === 'machine') renderOverview(box);
   else if (tab === 'run') renderRun(box);
+  else if (tab === 'chart') renderLawson(box);
   else if (tab === 'sources') renderSources(box);
   else if (tab === 'help') renderHelp(box);
   else if (!state.select) box.append(el('p', null, 'No part is selected. Click one in the model or in the assembly list.'));
@@ -7482,6 +7485,8 @@ const citedBy = (() => {
   for (const r of HEADLINE) add(r[2]);
   for (const r of DOCS.JOINS) add(r[3]);
   for (const s of DOCS.RUN) add(s.tags);
+  for (const s of [...DOCS.LAWSON.points, DOCS.LAWSON.curve]) add(s.tag);
+  add(DOCS.LAWSON.none[1]);
   for (const g of DOCS.GLOSSARY) add(g.src);
   return n;
 })();
@@ -7730,6 +7735,42 @@ function renderRun(box) {
   order.append(refButton('S4'), '; no operating procedure is published.');
   box.append(order);
   markTerms(box, 'run');
+}
+// The Lawson chart: the reference machines and the ignition line. The SPM1 has no published triple product, and the text says so.
+function renderLawson(box) {
+  const L = DOCS.LAWSON, lg = Math.log10;
+  const h2 = el('h2', null, 'Lawson chart');
+  h2.tabIndex = -1;
+  const none = el('p', null, L.none[0]);
+  none.dataset.lawson = 'none';
+  for (const id of L.none[1]) none.append(' ', refButton(id));
+  box.append(h2, el('p', 'machine-sub', L.lead), none);
+  const w = 360, h = 300, m = { l: 48, r: 12, t: 14, b: 42 };
+  const [tx0, tx1] = L.t.map(lg), [ny0, ny1] = L.n.map(lg);
+  const X = (t) => m.l + (lg(t) - tx0) / (tx1 - tx0) * (w - m.l - m.r), Y = (n) => h - m.b - (lg(n) - ny0) / (ny1 - ny0) * (h - m.t - m.b);
+  const sup = (n) => String(n).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  const value = (p) => `${p.t} keV · ${p.n.toExponential(1).replace(/e\+?(\d+)/, (_, e) => ` × 10${sup(e)}`)} keV s m⁻³`;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': `Triple product against ion temperature on logarithmic axes. ${L.points.map((p) => `${p.name}: ${value(p)}`).join('. ')}.` }, 'lawson');
+  const put = (tag, at, text, cls) => { const e = svgEl(tag, at, cls); if (text != null) e.textContent = text; svg.append(e); return e; };
+  for (let e = ny0; e <= ny1 + 0.01; e++) {
+    const y = Y(10 ** e);
+    put('line', { x1: m.l, x2: w - m.r, y1: y, y2: y }, null, 'grid');
+    if ((e - ny0) % 2 === 0) put('text', { x: m.l - 6, y: y + 4, 'text-anchor': 'end' }, `10${sup(e)}`);
+  }
+  for (const t of [0.1, 1, 10, 100]) {
+    put('line', { x1: X(t), x2: X(t), y1: m.t, y2: h - m.b }, null, 'grid');
+    put('text', { x: X(t), y: h - m.b + 19, 'text-anchor': 'middle' }, String(t));
+  }
+  put('text', { x: (m.l + w - m.r) / 2, y: h - 4, 'text-anchor': 'middle' }, 'Ion temperature (keV)');
+  put('path', { d: L.curve.points.map(([t, n], i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(n).toFixed(1)}`).join('') }, null, 'curve');
+  put('text', { x: X(L.curve.label[1]), y: Y(L.curve.label[2]), 'text-anchor': 'middle' }, L.curve.label[0]);
+  for (const p of L.points) {
+    const [dx, dy, anchor] = p.at || [9, 4, 'start'];
+    put('circle', { cx: X(p.t), cy: Y(p.n), r: 4 }, null, 'pt').append(Object.assign(svgEl('title', {}), { textContent: `${p.name} · ${value(p)}` }));
+    put('text', { x: X(p.t) + dx, y: Y(p.n) + dy, 'text-anchor': anchor }, p.name);
+  }
+  box.append(el('p', 'axis-note', 'Triple product nᵢTᵢτ (keV s m⁻³)'), svg);
+  box.append(specTable([...L.points.map((p) => [`${p.name} · ${p.what}`, value(p), p.tag]), [L.curve.name, L.curve.what, L.curve.tag]]));
 }
 function renderSources(box) {
   box.append(el('h2', null, 'Where the numbers come from'));
@@ -9934,6 +9975,12 @@ function executeVoiceAction(cmd, opts = {}) {
       if (cmd.on) openInstall(install.joint);
       else closeInstall();
       note = cmd.on ? `${heard} — Install reference open.` : `${heard} — back to 3D study.`;
+      break;
+    case 'lawson':
+      if (iso.part) endInspect();
+      setPanel('insp', true);
+      setTab('chart');
+      note = `${heard} — Lawson chart.`;
       break;
     case 'runGuide':
       if (iso.part) endInspect();
