@@ -6,15 +6,17 @@
 import devicesData from '../devices.json';
 import './dissect.js';
 import './surface-darkroom.css';
-import { initFluxSurface, setFluxTopology, TOPOLOGY_META } from './surface-flux.js';
+import './lawson.css';
+import { renderLawson } from './lawson.js';
+import { initFluxSurface, setFluxTopology } from './surface-flux.js';
 
 const families = devicesData.families ?? [];
-const familyByTopo = new Map(families.filter((f) => f.topology).map((f) => [f.topology, f]));
-const featured = families.find((f) => f.featured && f.topology) ?? families.find((f) => f.topology);
+const familyById = new Map(families.map((f) => [f.id, f]));
+const featured = families.find((f) => f.featured) ?? families[0];
 const DEFAULT_ACCENT = '#f2f1ee';
-const accentOf = (topology) => familyByTopo.get(topology)?.accent ?? DEFAULT_ACCENT;
+const accentOf = (id) => familyById.get(id)?.accent ?? DEFAULT_ACCENT;
 
-initFluxSurface(document.getElementById('heroField'), featured?.topology, accentOf(featured?.topology));
+initFluxSurface(document.getElementById('heroField'), featured?.field, accentOf(featured?.id));
 
 function isExternalUrl(href) {
   return /^https?:\/\//i.test(href || '');
@@ -41,6 +43,12 @@ function heroSrcset(fam) {
   return fam.heroSmall ? `${fam.heroSmall} 900w, ${fam.hero} 1800w` : '';
 }
 
+// Tall, long and ordinary machines are framed differently in the stylesheet.
+function frameHero(fam) {
+  overview.dataset.machine = fam.id;
+  overview.dataset.frame = fam.aspect < 1.1 ? 'tall' : fam.aspect > 1.6 ? 'long' : 'even';
+}
+
 async function showHeroImage(fam) {
   const request = ++heroRequest;
   heroStage.classList.add('is-swapping');
@@ -54,36 +62,45 @@ async function showHeroImage(fam) {
   heroImg.srcset = next.srcset;
   heroImg.src = fam.hero;
   heroImg.alt = fam.heroAlt || `${fam.deviceName} cutaway`;
-  overview.dataset.machine = fam.topology;
+  frameHero(fam);
   heroStage.classList.remove('is-swapping');
 }
 
-function selectTopology(id, swapImage = true) {
-  const fam = familyByTopo.get(id);
+const heroOpen = document.getElementById('heroOpen');
+
+function selectMachine(id, swapImage = true) {
+  const fam = familyById.get(id);
   if (!fam) return;
-  const accent = accentOf(id);
-  document.documentElement.style.setProperty('--accent', accent);
-  setFluxTopology(id, accent);
-  heroSwitch?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topology === id)));
-  if (fieldReadout) fieldReadout.innerHTML = TOPOLOGY_META[id]?.readout ?? fam.fieldTag ?? '';
+  document.documentElement.style.setProperty('--accent', accentOf(id));
+  setFluxTopology(fam.field, accentOf(id));
+  heroSwitch?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.machine === id)));
+  if (fieldReadout) fieldReadout.innerHTML = (fam.fieldTag ?? '').replace(/_(\w)/g, '<sub>$1</sub>');
+  if (heroOpen) {
+    heroOpen.textContent = `Open ${noBreak(fam.shortName)}`;
+    heroOpen.href = fam.href;
+    heroOpen.target = isExternalUrl(fam.href) ? '_blank' : '';
+    heroOpen.rel = isExternalUrl(fam.href) ? 'noopener' : '';
+  }
   if (swapImage && fam.hero && heroImg) showHeroImage(fam);
 }
 
 for (const fam of families) {
-  if (!fam.topology || !fam.hero) continue;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.dataset.topology = fam.topology;
-  btn.style.setProperty('--accent', accentOf(fam.topology));
+  btn.dataset.machine = fam.id;
+  btn.style.setProperty('--accent', accentOf(fam.id));
   btn.innerHTML = `
     <span class="switch-pic"><img src="${fam.heroThumb ?? fam.hero}" alt=""></span>
-    <span class="switch-text"><span class="switch-name">${noBreak(fam.deviceName)}</span><span class="switch-kind">${fam.name}</span></span>`;
-  btn.addEventListener('click', () => selectTopology(fam.topology));
+    <span class="switch-name">${noBreak(fam.shortName)}</span>`;
+  btn.addEventListener('click', () => {
+    selectMachine(fam.id);
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   heroSwitch?.append(btn);
 }
 if (featured) {
-  overview.dataset.machine = featured.topology;
-  selectTopology(featured.topology, heroImg?.getAttribute('src') !== featured.hero);
+  frameHero(featured);
+  selectMachine(featured.id, heroImg?.getAttribute('src') !== featured.hero);
 }
 
 const SPECIMENS = {
@@ -149,28 +166,40 @@ requestAnimationFrame(() => {
   heroTitle?.classList.add('in');
 });
 
-// ---------- Multi-Device Confinement Atlas (#atlas) ----------
+// ---------- Atlas: machines grouped by how they hold a plasma (#atlas) ----------
 const atlasList = document.getElementById('atlasList');
-for (const family of families) {
-  const panel = document.createElement('article');
-  panel.className = 'atlas-panel';
-  if (family.topology) panel.dataset.topology = family.topology;
-  panel.style.setProperty('--accent', accentOf(family.topology));
-  const [figure, figureLabel] = family.keyFigure ?? [];
-  const srcset = family.hero ? heroSrcset(family) : '';
-  panel.innerHTML = `
-    ${family.hero ? `<div class="panel-pic"><img src="${family.hero}"${srcset ? ` srcset="${srcset}" sizes="(max-width: 960px) 92vw, 40vw"` : ''} alt="${family.heroAlt ?? family.deviceName}" loading="lazy"></div>` : ''}
-    <div class="panel-foot">
-      <div class="panel-name">
-        <h3>${noBreak(family.deviceName)}</h3>
-        <p>${family.name}</p>
-      </div>
-      ${figure ? `<p class="panel-figure"><strong>${figure}</strong><span>${figureLabel}</span></p>` : ''}
-      ${family.live && family.href ? monolithBtn(family.href, family.actionLabel || 'Open 3D study', true) : `<p class="panel-status">${family.status ?? ''}</p>`}
-    </div>
-  `;
-  atlasList?.append(panel);
+for (const group of devicesData.groups) {
+  const members = families.filter((f) => f.group === group.id);
+  const section = document.createElement('section');
+  section.className = 'atlas-group';
+  section.innerHTML = `<div class="group-head"><h3>${group.name}</h3><p>${group.note}</p></div><div class="group-panels" data-count="${members.length}"></div>`;
+  const panels = section.querySelector('.group-panels');
+  for (const family of members) {
+    const panel = document.createElement('article');
+    panel.className = 'atlas-panel';
+    panel.dataset.machine = family.id;
+    panel.style.setProperty('--accent', accentOf(family.id));
+    const [figure, figureLabel] = family.keyFigure ?? [];
+    const ext = isExternalUrl(family.href) ? ' target="_blank" rel="noopener"' : '';
+    const name = noBreak(family.deviceName);
+    const open = family.live && family.href;
+    panel.innerHTML = `
+      <div class="panel-pic"><img src="${family.heroSmall ?? family.hero}" alt="${family.heroAlt ?? family.deviceName}" loading="lazy"></div>
+      <div class="panel-foot">
+        <div class="panel-name">
+          <h4>${open ? `<a href="${family.href}"${ext}>${name}</a>` : name}</h4>
+          <p>${family.name}</p>
+        </div>
+        ${figure ? `<p class="panel-figure"><strong>${figure}</strong> <span>${figureLabel}</span></p>` : ''}
+        ${open ? '<span class="panel-open" aria-hidden="true">Open 3D study</span>' : `<p class="panel-status">${family.status ?? ''}</p>`}
+      </div>`;
+    panels.append(panel);
+  }
+  atlasList?.append(section);
 }
+
+// ---------- Lawson chart as an index (#chart) ----------
+renderLawson(document.getElementById('lawsonChart'), document.getElementById('lawsonMissing'), families, (id) => showDevice(id, true));
 
 // ---------- Component Close-ups & Numbers ----------
 const specTabs = [...document.querySelectorAll('[data-spec-id]')];
@@ -200,74 +229,85 @@ function setSpecimen(id) {
 setSpecimen('tf');
 specTabs.forEach((btn) => btn.addEventListener('click', () => setSpecimen(btn.dataset.specId)));
 
-// ---------- Live Devices Showcase from devices.json ----------
+// ---------- Live devices: a picker and one detail view (#devices) ----------
 const showcase = document.getElementById('deviceShowcase');
-devicesData.devices.forEach((device, idx) => {
-  const entry = device.entry ?? 'index.html';
-  const href = device.url || `/devices/${device.id}/${entry}`;
-  const views = device.views ? Object.entries(device.views) : [];
-  const viewEntries = views.map(([key, v], i) => ({ key, ...v, idx: i }));
+const picker = document.getElementById('devicePicker');
+const devicesById = new Map(devicesData.devices.map((d) => [d.id, d]));
 
-  const card = document.createElement('article');
-  card.className = idx % 2 === 1 ? 'device-stage-card is-flip reveal' : 'device-stage-card reveal';
-  card.id = device.id;
-  card.style.setProperty('--accent', accentOf(device.topology));
-
-  const specsHtml = (device.specs ?? [])
-    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
-    .join('');
-
-  const linksHtml = (device.links ?? [])
-    .map((l) => {
-      const ext = isExternalUrl(l.href) ? ' target="_blank" rel="noopener"' : '';
-      return `<a class="link-plain" href="${l.href}"${ext}>${l.label}</a>`;
-    })
-    .join('');
-
+function showDevice(id, scroll = false) {
+  const device = devicesById.get(id);
+  if (!device || !showcase) return;
+  const href = device.url || `/devices/${device.id}/${device.entry ?? 'index.html'}`;
+  const views = Object.entries(device.views ?? {}).map(([key, v]) => ({ key, ...v }));
   // The atlas already shows each machine closed or cut away, so open on the exploded view.
-  const initialView = viewEntries.find((v) => v.key === 'exploded') || viewEntries[0] || { src: device.thumb, caption: device.thumbLabel ?? '' };
-
-  const viewTabsHtml = viewEntries
-    .map((v, i) => `<button type="button" role="tab" aria-selected="${v === initialView}" data-view-idx="${i}">${v.label}</button>`)
+  const first = views.find((v) => v.key === 'exploded') ?? views[0] ?? { src: device.thumb, label: 'Machine', caption: device.thumbLabel ?? '' };
+  const specs = (device.specs ?? []).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const links = (device.links ?? [])
+    .map((l) => `<a class="link-plain" href="${l.href}"${isExternalUrl(l.href) ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>`)
     .join('');
 
-  card.innerHTML = `
-    <figure class="device-stage-visual">
-      <img class="${initialView.fit === 'whole' ? 'is-whole' : ''}" src="${initialView.src}" alt="${device.name} (${initialView.label || 'hardware view'})" width="1100" height="1100" loading="lazy">
-      <figcaption>${initialView.caption}</figcaption>
-      ${viewEntries.length ? `<div class="device-view-tabs" role="tablist" aria-label="${device.name} views">${viewTabsHtml}</div>` : ''}
-    </figure>
-    <div class="device-stage-copy">
-      <h3>${device.name}</h3>
-      <p class="device-kind">${device.kind}</p>
-      <p class="device-desc">${device.description}</p>
-      ${specsHtml ? `<dl class="device-specs">${specsHtml}</dl>` : ''}
-      <div class="device-actions">
-        ${monolithBtn(href, `Open ${device.name}`)}
-        ${linksHtml}
+  showcase.style.setProperty('--accent', accentOf(id));
+  showcase.innerHTML = `
+    <article class="device-stage-card">
+      <figure class="device-stage-visual">
+        <img width="1100" height="825">
+        <figcaption></figcaption>
+        <div class="device-view-tabs" role="group" aria-label="${device.name} views">
+          ${views.map((v, i) => `<button type="button" data-view="${i}">${v.label}</button>`).join('')}
+        </div>
+      </figure>
+      <div class="device-stage-copy">
+        <h3 tabindex="-1">${noBreak(device.name)}</h3>
+        <p class="device-kind">${device.kind}</p>
+        <p class="device-desc">${device.description}</p>
+        <dl class="device-specs">${specs}</dl>
+        <div class="device-actions">${monolithBtn(href, `Open ${noBreak(familyById.get(id)?.shortName ?? device.name)}`)}${links}</div>
       </div>
-    </div>
-  `;
+    </article>`;
 
-  if (viewEntries.length) {
-    const imgEl = card.querySelector('img');
-    const capEl = card.querySelector('figcaption');
-    const btns = [...card.querySelectorAll('[data-view-idx]')];
-    btns.forEach((b) => {
-      b.addEventListener('click', () => {
-        const chosen = viewEntries[Number(b.dataset.viewIdx)];
-        if (!chosen) return;
-        imgEl.src = chosen.src;
-        imgEl.classList.toggle('is-whole', chosen.fit === 'whole');
-        imgEl.alt = `${device.name} (${chosen.label})`;
-        capEl.textContent = chosen.caption;
-        btns.forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
-      });
-    });
+  const img = showcase.querySelector('img');
+  const buttons = [...showcase.querySelectorAll('[data-view]')];
+  const setView = (view) => {
+    img.src = view.src;
+    img.alt = `${device.name} (${view.label})`;
+    img.classList.toggle('is-whole', view.fit === 'whole');
+    showcase.querySelector('figcaption').textContent = view.caption;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(views[Number(b.dataset.view)] === view)));
+  };
+  setView(first);
+  buttons.forEach((b) => b.addEventListener('click', () => setView(views[Number(b.dataset.view)])));
+  picker?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.machine === id)));
+  if (scroll) {
+    document.getElementById('devices').scrollIntoView();
+    showcase.querySelector('h3').focus({ preventScroll: true });
   }
+}
 
-  showcase?.append(card);
-});
+for (const fam of families) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.machine = fam.id;
+  btn.style.setProperty('--accent', accentOf(fam.id));
+  btn.textContent = noBreak(fam.shortName);
+  btn.addEventListener('click', () => showDevice(fam.id));
+  picker?.append(btn);
+}
+showDevice(featured?.id);
+
+// Links such as /#spm1 open that machine's details.
+const openFromHash = () => {
+  const id = location.hash.slice(1);
+  if (devicesById.has(id)) showDevice(id, true);
+};
+window.addEventListener('hashchange', openFromHash);
+window.addEventListener('load', openFromHash);
+
+// Footer lists follow the registry.
+const listLinks = (el, items) => {
+  if (el) el.innerHTML = items.map(([href, label]) => `<li><a href="${href}"${isExternalUrl(href) ? ' target="_blank" rel="noopener"' : ''}>${label}</a></li>`).join('');
+};
+listLinks(document.getElementById('footStudies'), families.map((f) => [f.href, noBreak(f.deviceName)]));
+listLinks(document.getElementById('footRepos'), families.map((f) => [devicesById.get(f.id).repo, noBreak(f.shortName)]));
 
 // ---------- Scroll Scenes, Reveals & Contrast-Aware Topbar ----------
 if (window.Stage) {
@@ -296,7 +336,7 @@ if ('IntersectionObserver' in window) {
 // Flip topbar ground over light sections and highlight active chapter link.
 const topbar = document.getElementById('topbar');
 const navLinks = [...document.querySelectorAll('.nav-links a')];
-const sections = ['overview', 'atlas', 'dissect', 'capabilities', 'devices', 'credits']
+const sections = ['overview', 'atlas', 'chart', 'dissect', 'capabilities', 'devices', 'credits']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 

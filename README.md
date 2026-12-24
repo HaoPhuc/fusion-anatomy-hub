@@ -17,6 +17,8 @@ fusion-anatomy-hub            ← this repo → deployed to Vercel
 
 device repos (one per machine, owned by whoever builds it):
   minimak-spm1-anatomy        → served at /devices/spm1/
+  iter-anatomy                → served at /devices/iter/
+  the other twelve            → linked at their own addresses ("sync": false)
   <next-device-repo>          → served at /devices/<id>/
 ```
 
@@ -52,15 +54,23 @@ device repos (one per machine, owned by whoever builds it):
    }
    ```
 
-3. Add the machine to `families` in the same file. That entry drives the hero
-   switcher and the atlas panel. All of these fields are optional:
+3. Add the machine to `families` in the same file, with the same `id`. That entry
+   drives the hero strip, the atlas panel, the Lawson chart and the footer lists:
 
    | Field | Use |
    |---|---|
+   | `group` | Atlas family: `tokamak`, `rings`, `linear` or `pulsed` |
+   | `shortName` | Name for the hero strip, the picker and the chart |
+   | `field` | Field lines behind the hero: `spherical`, `stellarator`, `smt`, `linear`, `pinch`, `compact`, `beams` or `zpinch` |
+   | `aspect` | Width divided by height of the hero picture; it decides the framing |
    | `accent` | Colour sampled from the render; at least 4.5:1 on black |
    | `keyFigure` | `["3.7 T", "toroidal field"]`, shown on the atlas panel |
    | `hero`, `heroSmall`, `heroThumb` | Transparent cutaway, 1800, 900 and 240 px wide |
+   | `lawson` | `{ "t": keV, "n": triple product, "year", "source" }`, plus `projected` or `pulsed` where true. Leave it out when no value is published: the page then lists the machine as not on the chart |
    | `featured` | `true` on the one machine the hero opens with |
+
+   The atlas heading and introduction in `index.html` name the number of machines.
+   `/#<id>` opens a machine's details.
 
    In a device's `views`, add `"fit": "whole"` to any render taller than it is
    wide, so it is not cropped.

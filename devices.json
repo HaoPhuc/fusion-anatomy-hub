@@ -1,25 +1,27 @@
 {
-  "families": [
+  "groups": [
     {
-      "code": "Study 01",
-      "name": "Simple Magnetised Torus",
-      "deviceName": "MinimaK SPM1",
-      "topology": "smt",
-      "fieldTag": "B_T + B_V · Open helical",
-      "accent": "#e0a06a",
-      "keyFigure": ["230 mm", "major radius"],
-      "hero": "/heroes/hero-spm1-cutaway.webp",
-      "heroSmall": "/heroes/hero-spm1-cutaway-900.webp",
-      "heroThumb": "/heroes/hero-spm1-cutaway-240.webp",
-      "heroAlt": "MinimaK SPM1 tabletop magnetised torus with one sector cut away to show the glow discharge between copper toroidal field coils",
-      "heroCaption": "MinimaK SPM1 · Simple magnetised torus",
-      "status": "Live",
-      "live": true,
-      "external": false,
-      "href": "/devices/spm1/index.html",
-      "actionLabel": "Open 3D study",
-      "summary": "Tabletop magnetised torus with open helical field lines, eight copper toroidal field coils, ConFlat vacuum joints, and full published source traceability."
+      "id": "tokamak",
+      "name": "Tokamaks",
+      "note": "A strong ring-shaped field, twisted by a current in the plasma."
     },
+    {
+      "id": "rings",
+      "name": "Other rings",
+      "note": "Ring-shaped machines that twist or hold the field another way."
+    },
+    {
+      "id": "linear",
+      "name": "Linear and compact",
+      "note": "Straight machines, and plasmas that make most of their own field."
+    },
+    {
+      "id": "pulsed",
+      "name": "Pulsed",
+      "note": "Fuel squeezed for microseconds or less by lasers or by a current."
+    }
+  ],
+  "families": [
     {
       "code": "Study 02",
       "name": "Superconducting Tokamak",
@@ -27,7 +29,10 @@
       "topology": "spherical",
       "fieldTag": "Diverted tokamak · X-point separatrix",
       "accent": "#ff7abb",
-      "keyFigure": ["3.7 T", "toroidal field"],
+      "keyFigure": [
+        "3.7 T",
+        "toroidal field"
+      ],
       "featured": true,
       "hero": "/heroes/hero-west-cutaway.webp",
       "heroSmall": "/heroes/hero-west-cutaway-900.webp",
@@ -39,7 +44,75 @@
       "external": true,
       "href": "https://west-tokamak-anatomy.vercel.app/",
       "actionLabel": "Open 3D study",
-      "summary": "Actively cooled full-tungsten divertor tokamak at CEA Cadarache with 18 NbTi toroidal field coils, 456 lower monoblock PFUs, and RF heating launchers."
+      "summary": "Actively cooled full-tungsten divertor tokamak at CEA Cadarache with 18 NbTi toroidal field coils, 456 lower monoblock PFUs, and RF heating launchers.",
+      "id": "west",
+      "group": "tokamak",
+      "field": "spherical",
+      "aspect": 1.415,
+      "shortName": "WEST"
+    },
+    {
+      "id": "iter",
+      "code": "Study 05",
+      "name": "Burning-Plasma Tokamak",
+      "deviceName": "ITER",
+      "topology": "spherical",
+      "group": "tokamak",
+      "field": "spherical",
+      "fieldTag": "Diverted tokamak · X-point separatrix",
+      "accent": "#7fd6a4",
+      "keyFigure": [
+        "6.2 m",
+        "major radius"
+      ],
+      "hero": "/heroes/hero-iter-cutaway.webp",
+      "heroSmall": "/heroes/hero-iter-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-iter-cutaway-240.webp",
+      "heroAlt": "ITER tokamak cut open to show the pink plasma inside the blanket, vacuum vessel, superconducting coils and cryostat",
+      "heroCaption": "ITER · Burning-plasma tokamak",
+      "status": "Live",
+      "live": true,
+      "external": false,
+      "href": "/devices/iter/index.html",
+      "actionLabel": "Open 3D study",
+      "summary": "International tokamak under assembly in France, designed for 500 MW of fusion power at Q ≥ 10. The study opens its 18 toroidal field coils, central solenoid, blanket, 54 divertor cassettes and cryostat. Shapes are traced from the published 2001 design.",
+      "lawson": {
+        "t": 20,
+        "n": 7.4e+21,
+        "year": "projected",
+        "source": "arXiv:2505.03834",
+        "projected": true
+      },
+      "aspect": 0.916,
+      "shortName": "ITER"
+    },
+    {
+      "id": "mast-u",
+      "code": "Study 06",
+      "name": "Spherical Tokamak",
+      "deviceName": "MAST Upgrade",
+      "topology": "spherical",
+      "group": "tokamak",
+      "field": "spherical",
+      "fieldTag": "Slim centre column · Super-X divertor",
+      "accent": "#ffb072",
+      "keyFigure": [
+        "0.85 m",
+        "major radius"
+      ],
+      "hero": "/heroes/hero-mast-u-cutaway.webp",
+      "heroSmall": "/heroes/hero-mast-u-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-mast-u-cutaway-240.webp",
+      "heroAlt": "MAST Upgrade cutaway with a pink plasma around a slim centre column, divertor chambers above and below, twelve copper field limbs and two neutral beam tanks",
+      "heroCaption": "MAST Upgrade · Spherical tokamak",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://mast-u-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Spherical tokamak at UKAEA Culham with a slim centre column, twelve copper field limbs and long-legged Super-X divertors above and below the plasma.",
+      "aspect": 0.96,
+      "shortName": "MAST-U"
     },
     {
       "code": "Study 03",
@@ -48,7 +121,10 @@
       "topology": "stellarator",
       "fieldTag": "3D non-planar · Twisted flux",
       "accent": "#b99af2",
-      "keyFigure": ["50", "non-planar coils"],
+      "keyFigure": [
+        "50",
+        "non-planar coils"
+      ],
       "hero": "/heroes/hero-w7x-assembled.webp",
       "heroSmall": "/heroes/hero-w7x-assembled-900.webp",
       "heroThumb": "/heroes/hero-w7x-assembled-240.webp",
@@ -59,7 +135,114 @@
       "external": true,
       "href": "https://wendelstein-7x-anatomy.vercel.app/",
       "actionLabel": "Open 3D study",
-      "summary": "OP2 standard-configuration stellarator at IPP Greifswald featuring 50 non-planar and 20 planar NbTi coils, five-module cryostat, and island divertor units."
+      "summary": "OP2 standard-configuration stellarator at IPP Greifswald featuring 50 non-planar and 20 planar NbTi coils, five-module cryostat, and island divertor units.",
+      "id": "w7x",
+      "group": "rings",
+      "field": "stellarator",
+      "aspect": 1.493,
+      "shortName": "W7-X",
+      "lawson": {
+        "t": 3.5,
+        "n": 6.2e+19,
+        "year": "2017",
+        "source": "arXiv:2505.03834"
+      }
+    },
+    {
+      "id": "rfx-mod",
+      "code": "Study 07",
+      "name": "Reversed-Field Pinch",
+      "deviceName": "RFX-mod",
+      "topology": "pinch",
+      "group": "rings",
+      "field": "pinch",
+      "fieldTag": "Self-reversed field · Helical core",
+      "accent": "#f2795c",
+      "keyFigure": [
+        "192",
+        "saddle coils"
+      ],
+      "hero": "/heroes/hero-rfx-mod-cutaway.webp",
+      "heroSmall": "/heroes/hero-rfx-mod-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-rfx-mod-cutaway-240.webp",
+      "heroAlt": "RFX-mod cut open in steps to show the pink plasma ring, graphite tiles, vessel, copper shell, steel structure and saddle coils inside copper coil hoops",
+      "heroCaption": "RFX-mod · Reversed-field pinch",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://rfx-mod-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Reversed-field pinch in Padova that carried up to 2 MA. Its own current makes most of its magnetic field, and 192 saddle coils correct the edge by feedback. The cutaway opens the wall layer by layer. Toroidal coil sizes are schematic.",
+      "lawson": {
+        "t": 1.0,
+        "n": 7.5e+16,
+        "year": "2008",
+        "source": "arXiv:2105.10954"
+      },
+      "aspect": 1.441,
+      "shortName": "RFX-mod"
+    },
+    {
+      "id": "zeta",
+      "code": "Study 08",
+      "name": "Toroidal Pinch",
+      "deviceName": "ZETA",
+      "topology": "pinch",
+      "group": "rings",
+      "field": "pinch",
+      "fieldTag": "Transformer-driven pinch · 1957",
+      "accent": "#e86a92",
+      "keyFigure": [
+        "200 kA",
+        "through the gas"
+      ],
+      "hero": "/heroes/hero-zeta-cutaway.webp",
+      "heroSmall": "/heroes/hero-zeta-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-zeta-cutaway-240.webp",
+      "heroAlt": "Schematic ZETA with the front of its aluminium ring removed to show the pink gas ring, linked with two upright iron rings",
+      "heroCaption": "ZETA · Toroidal pinch",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://zeta-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Toroidal pinch at Harwell that started in 1957. In January 1958 its neutrons were presented as a likely sign of a hot fusion plasma, and in May this was corrected. A short study page with the story, a schematic model and the machine's place on the Lawson chart.",
+      "lawson": {
+        "t": 0.09,
+        "n": 900000000000000.0,
+        "year": "1957",
+        "source": "arXiv:2105.10954"
+      },
+      "aspect": 1.537,
+      "shortName": "ZETA"
+    },
+    {
+      "code": "Study 01",
+      "name": "Simple Magnetised Torus",
+      "deviceName": "MinimaK SPM1",
+      "topology": "smt",
+      "fieldTag": "B_T + B_V · Open helical",
+      "accent": "#e0a06a",
+      "keyFigure": [
+        "230 mm",
+        "major radius"
+      ],
+      "hero": "/heroes/hero-spm1-cutaway.webp",
+      "heroSmall": "/heroes/hero-spm1-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-spm1-cutaway-240.webp",
+      "heroAlt": "MinimaK SPM1 tabletop magnetised torus with one sector cut away to show the glow discharge between copper toroidal field coils",
+      "heroCaption": "MinimaK SPM1 · Simple magnetised torus",
+      "status": "Live",
+      "live": true,
+      "external": false,
+      "href": "/devices/spm1/index.html",
+      "actionLabel": "Open 3D study",
+      "summary": "Tabletop magnetised torus with open helical field lines, eight copper toroidal field coils, ConFlat vacuum joints, and full published source traceability.",
+      "id": "spm1",
+      "group": "rings",
+      "field": "smt",
+      "aspect": 0.801,
+      "shortName": "MinimaK"
     },
     {
       "code": "Study 04",
@@ -68,7 +251,10 @@
       "topology": "linear",
       "fieldTag": "Axial solenoid · Linear plasma beam",
       "accent": "#ea9cff",
-      "keyFigure": ["2.5 T", "peak central field"],
+      "keyFigure": [
+        "2.5 T",
+        "peak central field"
+      ],
       "hero": "/heroes/hero-magnum-cutaway.webp",
       "heroSmall": "/heroes/hero-magnum-cutaway-900.webp",
       "heroThumb": "/heroes/hero-magnum-cutaway-240.webp",
@@ -79,40 +265,222 @@
       "external": true,
       "href": "https://magnum-psi-anatomy.vercel.app/",
       "actionLabel": "Open 3D study",
-      "summary": "Superconducting 2.5 T linear plasma generator at DIFFER Eindhoven with five NbTi solenoids, three differentially pumped chambers, cascaded arc source, and vacuum target exchange."
+      "summary": "Superconducting 2.5 T linear plasma generator at DIFFER Eindhoven with five NbTi solenoids, three differentially pumped chambers, cascaded arc source, and vacuum target exchange.",
+      "id": "magnum-psi",
+      "group": "linear",
+      "field": "linear",
+      "aspect": 1.286,
+      "shortName": "Magnum-PSI"
+    },
+    {
+      "id": "gdt",
+      "code": "Study 09",
+      "name": "Magnetic Mirror",
+      "deviceName": "GDT",
+      "topology": "mirror",
+      "group": "linear",
+      "field": "linear",
+      "fieldTag": "Axial field · Mirror ratio 35",
+      "accent": "#e7c05a",
+      "keyFigure": [
+        "12 T",
+        "mirror field"
+      ],
+      "hero": "/heroes/hero-gdt-cutaway.webp",
+      "heroSmall": "/heroes/hero-gdt-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-gdt-cutaway-240.webp",
+      "heroAlt": "Gas Dynamic Trap cutaway showing a long central cell with coils, two small mirror coils, two expander tanks, neutral beam injectors and pink plasma that narrows at both mirrors",
+      "heroCaption": "GDT · Magnetic mirror",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://gdt-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Magnetic mirror machine at the Budker Institute in Novosibirsk. Ten solenoid coils, two cone coils and two pulsed 12 T mirror coils hold deuterium plasma heated by eight neutral beams.",
+      "lawson": {
+        "t": 0.45,
+        "n": 3000000000000000.0,
+        "year": "2018",
+        "source": "arXiv:2505.03834"
+      },
+      "aspect": 1.772,
+      "shortName": "GDT"
+    },
+    {
+      "id": "c-2w",
+      "code": "Study 10",
+      "name": "Field-Reversed Configuration",
+      "deviceName": "C-2W",
+      "topology": "frc",
+      "group": "linear",
+      "field": "compact",
+      "fieldTag": "Self-made field · 0.1 T coils",
+      "accent": "#d65fc4",
+      "keyFigure": [
+        "40 ms",
+        "plasma held"
+      ],
+      "hero": "/heroes/hero-c-2w-cutaway.webp",
+      "heroSmall": "/heroes/hero-c-2w-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-c-2w-cutaway-240.webp",
+      "heroAlt": "C-2W cutaway showing a central vessel with ring coils and eight neutral beam injectors, a tank and a quartz formation tube on each side, an outer tank at each end and pink plasma along the axis",
+      "heroCaption": "C-2W · Field-reversed configuration",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://c-2w-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Field-reversed configuration machine of TAE Technologies in California. Two formation tubes fire plasma rings at each other. Eight neutral beams keep the merged plasma going for up to 40 ms.",
+      "lawson": {
+        "t": 3.5,
+        "n": 2.3e+17,
+        "year": "2021",
+        "source": "arXiv:2505.03834"
+      },
+      "aspect": 2.362,
+      "shortName": "C-2W"
+    },
+    {
+      "id": "sspx",
+      "code": "Study 11",
+      "name": "Spheromak",
+      "deviceName": "SSPX",
+      "topology": "spheromak",
+      "group": "linear",
+      "field": "compact",
+      "fieldTag": "Field made by the plasma · Copper pot",
+      "accent": "#6fc7b8",
+      "keyFigure": [
+        "525 eV",
+        "hottest electrons"
+      ],
+      "hero": "/heroes/hero-sspx-cutaway.webp",
+      "heroSmall": "/heroes/hero-sspx-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-sspx-cutaway-240.webp",
+      "heroAlt": "Schematic SSPX cutaway: a wide coaxial gun on top of a copper pot that holds a pink ring of plasma with blue field lines, inside a wide vessel with coils, and capacitor banks at the side",
+      "heroCaption": "SSPX · Gun-driven spheromak",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://sspx-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Spheromak experiment at Lawrence Livermore, 1999 to 2007. A gun as wide as the pot pushes plasma into copper walls, where it closes into a ring that makes most of its own field.",
+      "lawson": {
+        "t": 0.5,
+        "n": 1.1e+17,
+        "year": "2007",
+        "source": "arXiv:2505.03834",
+        "label": "left"
+      },
+      "aspect": 1.661,
+      "shortName": "SSPX"
+    },
+    {
+      "id": "nif",
+      "code": "Study 12",
+      "name": "Laser inertial confinement",
+      "deviceName": "NIF",
+      "topology": "icf",
+      "group": "pulsed",
+      "field": "beams",
+      "fieldTag": "No magnetic confinement · Indirect drive",
+      "accent": "#5cc4e6",
+      "keyFigure": [
+        "192 beams",
+        "on an 11 mm target"
+      ],
+      "hero": "/heroes/hero-nif-cutaway.webp",
+      "heroSmall": "/heroes/hero-nif-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-nif-cutaway-240.webp",
+      "heroAlt": "National Ignition Facility target chamber with its front opened to show violet laser beams meeting at the centre",
+      "heroCaption": "NIF · Laser inertial confinement",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://nif-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "192 laser beams at their published angles in a 10 m chamber, one beam followed from the first pulse to the final optics, and the target drawn 1000 times larger down to the layers of its fuel capsule.",
+      "lawson": {
+        "t": 10.9,
+        "n": 1.6e+22,
+        "year": "2021",
+        "source": "arXiv:2505.03834",
+        "pulsed": true
+      },
+      "aspect": 0.9,
+      "shortName": "NIF"
+    },
+    {
+      "id": "z-machine",
+      "code": "Study 13",
+      "name": "Magnetised Liner Fusion",
+      "deviceName": "Z Machine",
+      "topology": "maglif",
+      "group": "pulsed",
+      "field": "zpinch",
+      "fieldTag": "Axial field + drive field · Imploding liner",
+      "accent": "#e0935a",
+      "keyFigure": [
+        "85 TW",
+        "peak electrical power"
+      ],
+      "hero": "/heroes/hero-z-machine-cutaway.webp",
+      "heroSmall": "/heroes/hero-z-machine-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-z-machine-cutaway-240.webp",
+      "heroAlt": "Schematic Z Machine with the front of its tank cut open: a rim of capacitor banks, copper-coloured water stores, blue pulse-forming lines and flat output lines that meet at a central vacuum section",
+      "heroCaption": "Z Machine · Pulsed power for MagLIF",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://z-machine-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Pulsed-power machine at Sandia, 33 m across. Thirty-six modules send one current pulse to the centre, where it crushes a small metal tube of magnetised, laser-heated fuel.",
+      "lawson": {
+        "t": 2.6,
+        "n": 1.1e+21,
+        "year": "2018",
+        "source": "arXiv:2505.03834",
+        "pulsed": true
+      },
+      "aspect": 1.404,
+      "shortName": "Z Machine"
+    },
+    {
+      "id": "fuze",
+      "code": "Study 14",
+      "name": "Sheared-Flow Z Pinch",
+      "deviceName": "FuZE",
+      "topology": "zpinch",
+      "group": "pulsed",
+      "field": "zpinch",
+      "fieldTag": "Field of its own current · Flowing column",
+      "accent": "#a4d65e",
+      "keyFigure": [
+        "≈ 16 µs",
+        "steady pinch"
+      ],
+      "hero": "/heroes/hero-fuze-cutaway.webp",
+      "heroSmall": "/heroes/hero-fuze-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-fuze-cutaway-240.webp",
+      "heroAlt": "Schematic FuZE cutaway: a long copper inner electrode in a wider tube, with yellow arrows for the current, a thin pink pinch between the nose cone and the spoked end wall, and teal capacitor boxes",
+      "heroCaption": "FuZE · Sheared-flow Z pinch",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://fuze-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Straight pinch at the University of Washington, later with Zap Energy. A current squeezes a plasma column about 3 mm in radius, and flow inside the column keeps it straight. No magnet coils.",
+      "lawson": {
+        "t": 2.4,
+        "n": 1.2e+18,
+        "year": "2022",
+        "source": "arXiv:2505.03834"
+      },
+      "aspect": 2.276,
+      "shortName": "FuZE"
     }
   ],
   "devices": [
-    {
-      "id": "spm1",
-      "name": "MinimaK SPM1",
-      "kind": "Simple magnetised torus",
-      "topology": "smt",
-      "status": "available",
-      "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, explode its subsystems, inspect every ConFlat flange, bolt, gasket and coil, and trace every published specification to its source.",
-      "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
-      "ref": "main",
-      "entry": "index.html",
-      "exclude": ["review-panel", "PLAN.md", "PLAN-2.md", "PLAN-3.md", "PLAN-4.md", "README.md", ".github", ".gitignore", ".arena", ".claude", "private"],
-      "thumb": "/heroes/spm1-assembled.webp",
-      "thumbLabel": "Assembled MinimaK SPM1 on its 900 × 900 mm Thorlabs breadboard",
-      "views": {
-        "assembled": { "src": "/heroes/spm1-assembled.webp", "fit": "whole", "label": "Assembled", "caption": "The full 90 × 90 × 160 cm tabletop magnetised torus, pump and control rack." },
-        "exploded": { "src": "/heroes/spm1-exploded.webp", "fit": "whole", "label": "Exploded", "caption": "Vessel quarters, toroidal and poloidal coils, ports and diagnostics separated." },
-        "cutaway": { "src": "/heroes/spm1-cutaway.webp", "fit": "whole", "label": "Cutaway", "caption": "Quarter sector opened to expose the 1–5 eV glow discharge ring inside." },
-        "detail": { "src": "/heroes/spm1-viewport.webp", "label": "Viewport close-up", "caption": "Left DN100CF viewport taken apart: Kodial window glass, flange, copper gasket and 16 bolts." }
-      },
-      "specs": [
-        ["Major radius", "230 mm (R₀)"],
-        ["Toroidal field", "0.025 T CW · 0.1 T pulsed"],
-        ["Plasma discharge", "1–5 eV in N₂ or He"],
-        ["Model scope", "29 components · 21 vacuum joints"]
-      ],
-      "links": [
-        { "label": "User guide (PDF)", "href": "/devices/spm1/docs/user-guide.pdf" },
-        { "label": "Source repository", "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy" }
-      ]
-    },
     {
       "id": "west",
       "name": "WEST Phase 2",
@@ -126,18 +494,171 @@
       "thumb": "/heroes/west-cutaway.webp",
       "thumbLabel": "WEST Phase 2 cutaway showing pink plasma and lower tungsten divertor",
       "views": {
-        "cutaway": { "src": "/heroes/west-cutaway.webp", "label": "Cutaway", "caption": "Cutaway revealing the nominal D-shaped plasma boundary, central winding, and tungsten targets." },
-        "exploded": { "src": "/heroes/west-exploded.webp", "label": "Exploded", "caption": "Circular NbTi toroidal field coils, poloidal rings, vessel shell, and RF launchers separated." },
-        "divertor": { "src": "/heroes/west-divertor.webp", "label": "Lower divertor", "caption": "Actively cooled tungsten monoblock sector separated into target array, attachments, and plate." }
+        "cutaway": {
+          "src": "/heroes/west-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "Cutaway revealing the nominal D-shaped plasma boundary, central winding, and tungsten targets."
+        },
+        "exploded": {
+          "src": "/heroes/west-exploded.webp",
+          "label": "Exploded",
+          "caption": "Circular NbTi toroidal field coils, poloidal rings, vessel shell, and RF launchers separated."
+        },
+        "divertor": {
+          "src": "/heroes/west-divertor.webp",
+          "label": "Lower divertor",
+          "caption": "Actively cooled tungsten monoblock sector separated into target array, attachments, and plate."
+        }
       },
       "specs": [
-        ["Major / minor radius", "2.5 m / 0.5 m"],
-        ["Toroidal field", "3.7 T · 18 NbTi coils"],
-        ["Lower divertor", "456 PFUs · 15,960 blocks"],
-        ["RF heating design", "9 MW ICRH · 7 MW LHCD"]
+        [
+          "Major / minor radius",
+          "2.5 m / 0.5 m"
+        ],
+        [
+          "Toroidal field",
+          "3.7 T · 18 NbTi coils"
+        ],
+        [
+          "Lower divertor",
+          "456 PFUs · 15,960 blocks"
+        ],
+        [
+          "RF heating design",
+          "9 MW ICRH · 7 MW LHCD"
+        ]
       ],
       "links": [
-        { "label": "Source repository", "href": "https://github.com/HaoPhuc/west-tokamak-anatomy" }
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/west-tokamak-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "iter",
+      "name": "ITER",
+      "kind": "Burning-plasma tokamak",
+      "topology": "spherical",
+      "status": "available",
+      "description": "Offline anatomy of ITER, under assembly in Saint-Paul-lez-Durance, France. Open the cutaway, explode the coils and the vessel, take a divertor cassette apart, and look inside one plasma-facing unit. Every value carries its source. Reference only.",
+      "repo": "https://github.com/HaoPhuc/iter-anatomy",
+      "ref": "master",
+      "entry": "index.html",
+      "exclude": [
+        "research",
+        "checks",
+        "hub",
+        "README.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "STATUS.md",
+        ".github",
+        ".gitignore",
+        ".claude"
+      ],
+      "thumb": "/heroes/hero-iter-cutaway-900.webp",
+      "thumbLabel": "ITER tokamak cut open to show the pink plasma inside the blanket, vacuum vessel, superconducting coils and cryostat",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/iter-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "One third of the machine opened, from the cryostat to the plasma.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/iter-exploded.webp",
+          "label": "Exploded",
+          "caption": "Vessel, thermal shield, coils and ports moved apart. The cryostat is left out.",
+          "fit": "whole"
+        },
+        "detail": {
+          "src": "/heroes/iter-divertor.webp",
+          "label": "Divertor cassette",
+          "caption": "One of 54 cassettes: body, target supports, tungsten rows and dome. Schematic shapes.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Major / minor radius",
+          "6.2 m / 2.0 m"
+        ],
+        [
+          "Plasma current",
+          "15 MA"
+        ],
+        [
+          "Field on axis",
+          "5.3 T · 18 Nb₃Sn coils"
+        ],
+        [
+          "Goal",
+          "500 MW fusion at Q ≥ 10"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/iter-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "mast-u",
+      "name": "MAST Upgrade",
+      "kind": "Spherical tokamak",
+      "topology": "spherical",
+      "status": "available",
+      "description": "Anatomy of MAST Upgrade at UKAEA Culham, United Kingdom. Open the cutaway to see the Super-X divertor chambers, explode the coils and vessel, and take the centre column apart into rod, solenoid, Px coils, tube and armour. Many internal details are schematic.",
+      "repo": "https://github.com/HaoPhuc/mast-u-anatomy",
+      "sync": false,
+      "url": "https://mast-u-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-mast-u-cutaway-900.webp",
+      "thumbLabel": "MAST Upgrade cutaway with a pink plasma around a slim centre column, divertor chambers above and below, twelve copper field limbs and two neutral beam tanks",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-mast-u-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "Simplified plasma shape inside the vessel, with divertor chambers above and below.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/mast-u-exploded.webp",
+          "label": "Exploded",
+          "caption": "Field limbs, vessel sectors, coils, supports and beam tanks separated.",
+          "fit": "whole"
+        },
+        "detail": {
+          "src": "/heroes/mast-u-column.webp",
+          "label": "Centre column",
+          "caption": "Armour, centre tube, Px coils, P1 solenoid and copper rod drawn side by side.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Major / minor radius",
+          "0.85 m / 0.65 m"
+        ],
+        [
+          "Toroidal field",
+          "Up to 0.8 T · 12 limbs"
+        ],
+        [
+          "Plasma current",
+          "Up to 2.0 MA"
+        ],
+        [
+          "Divertor coils",
+          "7 pairs, inside the vessel"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/mast-u-anatomy"
+        }
       ]
     },
     {
@@ -153,18 +674,238 @@
       "thumb": "/heroes/w7x-assembled.webp",
       "thumbLabel": "Wendelstein 7-X OP2 cutaway exposing 50 non-planar coils and plasma boundary",
       "views": {
-        "assembled": { "src": "/heroes/w7x-assembled.webp", "label": "Cutaway", "caption": "Modules 3 and 4 cryostat shell drawn opposite the camera to reveal the coils and plasma." },
-        "exploded": { "src": "/heroes/w7x-exploded.webp", "label": "Exploded", "caption": "Outer cryostat, plasma vessel sectors, non-planar and planar coils, and support ring separated." },
-        "divertor": { "src": "/heroes/w7x-divertor.webp", "label": "Island divertor", "caption": "Actively water-cooled OP2 island divertor assembly isolated and taken apart." }
+        "assembled": {
+          "src": "/heroes/w7x-assembled.webp",
+          "label": "Cutaway",
+          "caption": "Modules 3 and 4 cryostat shell drawn opposite the camera to reveal the coils and plasma."
+        },
+        "exploded": {
+          "src": "/heroes/w7x-exploded.webp",
+          "label": "Exploded",
+          "caption": "Outer cryostat, plasma vessel sectors, non-planar and planar coils, and support ring separated."
+        },
+        "divertor": {
+          "src": "/heroes/w7x-divertor.webp",
+          "label": "Island divertor",
+          "caption": "Actively water-cooled OP2 island divertor assembly isolated and taken apart."
+        }
       },
       "specs": [
-        ["Major / minor radius", "5.5 m / 0.53 m"],
-        ["Magnetic field", "3 T max · −2.52 T on axis"],
-        ["Coil system", "50 non-planar · 20 planar"],
-        ["Steady-state target", "30 m³ plasma · 30 min pulse"]
+        [
+          "Major / minor radius",
+          "5.5 m / 0.53 m"
+        ],
+        [
+          "Magnetic field",
+          "3 T max · −2.52 T on axis"
+        ],
+        [
+          "Coil system",
+          "50 non-planar · 20 planar"
+        ],
+        [
+          "Steady-state target",
+          "30 m³ plasma · 30 min pulse"
+        ]
       ],
       "links": [
-        { "label": "Source repository", "href": "https://github.com/HaoPhuc/wendelstein-7x-anatomy" }
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/wendelstein-7x-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "rfx-mod",
+      "name": "RFX-mod",
+      "kind": "Reversed-field pinch",
+      "topology": "pinch",
+      "status": "available",
+      "description": "Anatomy of RFX-mod in Padova, Italy, as it ran from 2004 to 2016. Open the stepped cutaway to see tiles, vessel, copper shell, steel structure and saddle coils, take a toroidal coil apart, and follow the guide from field reversal to the Lawson chart. Every value has a source or is marked as derived, assumed or still open. Reference only.",
+      "repo": "https://github.com/HaoPhuc/rfx-mod-anatomy",
+      "sync": false,
+      "url": "https://rfx-mod-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-rfx-mod-cutaway-900.webp",
+      "thumbLabel": "RFX-mod cut open in steps to show the pink plasma ring, graphite tiles, vessel, copper shell, steel structure and saddle coils inside copper coil hoops",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/rfx-mod-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "The front opened in steps, from the coils down to the plasma.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/rfx-mod-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Coil systems and steel structure lifted away from the shell, vessel and tiles."
+        },
+        "detail": {
+          "src": "/heroes/rfx-mod-saddle.webp",
+          "label": "Saddle coils",
+          "caption": "The net of 192 saddle coils that corrects the field at the plasma edge.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Major / minor radius",
+          "2 m / 0.459 m"
+        ],
+        [
+          "Plasma current",
+          "2 MA"
+        ],
+        [
+          "Active control",
+          "192 saddle coils"
+        ],
+        [
+          "Copper shell",
+          "3 mm thick"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/rfx-mod-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "zeta",
+      "name": "ZETA",
+      "kind": "Toroidal pinch",
+      "topology": "pinch",
+      "status": "available",
+      "description": "The story of ZETA at Harwell, United Kingdom: how a transformer drives current through a ring of gas, what the neutrons of 1957 were, and how reversing the current showed that they were not thermonuclear. The model is schematic. Only the size and wall of the torus follow published numbers. Reference only.",
+      "repo": "https://github.com/HaoPhuc/zeta-anatomy",
+      "sync": false,
+      "url": "https://zeta-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-zeta-cutaway-900.webp",
+      "thumbLabel": "Schematic ZETA with the front of its aluminium ring removed to show the pink gas ring, linked with two upright iron rings",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/zeta-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "The front third of the torus removed to show the gas ring.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/zeta-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Iron cores with their windings, pumps and supports moved away from the torus."
+        },
+        "detail": {
+          "src": "/heroes/zeta-transformer.webp",
+          "label": "Transformer",
+          "caption": "Two iron rings linked with the torus. The gas ring is the secondary winding.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Mean diameter / bore",
+          "3 m / 1 m"
+        ],
+        [
+          "Gas current",
+          "up to 200 kA"
+        ],
+        [
+          "Pulse",
+          "up to 5 ms"
+        ],
+        [
+          "Capacitor bank",
+          "500 kJ"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/zeta-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "spm1",
+      "name": "MinimaK SPM1",
+      "kind": "Simple magnetised torus",
+      "topology": "smt",
+      "status": "available",
+      "description": "Anatomy of the MinimaK SPM1 tabletop magnetised torus: turn it like a turntable, explode its subsystems, inspect every ConFlat flange, bolt, gasket and coil, and trace every published specification to its source.",
+      "repo": "https://github.com/HaoPhuc/minimak-spm1-anatomy",
+      "ref": "main",
+      "entry": "index.html",
+      "exclude": [
+        "review-panel",
+        "PLAN.md",
+        "PLAN-2.md",
+        "PLAN-3.md",
+        "PLAN-4.md",
+        "README.md",
+        ".github",
+        ".gitignore",
+        ".arena",
+        ".claude",
+        "private"
+      ],
+      "thumb": "/heroes/spm1-assembled.webp",
+      "thumbLabel": "Assembled MinimaK SPM1 on its 900 × 900 mm Thorlabs breadboard",
+      "views": {
+        "assembled": {
+          "src": "/heroes/spm1-assembled.webp",
+          "fit": "whole",
+          "label": "Assembled",
+          "caption": "The full 90 × 90 × 160 cm tabletop magnetised torus, pump and control rack."
+        },
+        "exploded": {
+          "src": "/heroes/spm1-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Vessel quarters, toroidal and poloidal coils, ports and diagnostics separated."
+        },
+        "cutaway": {
+          "src": "/heroes/spm1-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "Quarter sector opened to expose the 1–5 eV glow discharge ring inside."
+        },
+        "detail": {
+          "src": "/heroes/spm1-viewport.webp",
+          "label": "Viewport close-up",
+          "caption": "Left DN100CF viewport taken apart: Kodial window glass, flange, copper gasket and 16 bolts."
+        }
+      },
+      "specs": [
+        [
+          "Major radius",
+          "230 mm (R₀)"
+        ],
+        [
+          "Toroidal field",
+          "0.025 T CW · 0.1 T pulsed"
+        ],
+        [
+          "Plasma discharge",
+          "1–5 eV in N₂ or He"
+        ],
+        [
+          "Model scope",
+          "29 components · 21 vacuum joints"
+        ]
+      ],
+      "links": [
+        {
+          "label": "User guide (PDF)",
+          "href": "/devices/spm1/docs/user-guide.pdf"
+        },
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/minimak-spm1-anatomy"
+        }
       ]
     },
     {
@@ -180,19 +921,392 @@
       "thumb": "/heroes/magnum-cutaway.webp",
       "thumbLabel": "Magnum-PSI cutaway showing five superconducting solenoids and axial plasma beam",
       "views": {
-        "cutaway": { "src": "/heroes/magnum-cutaway.webp", "label": "Cutaway", "caption": "Axial cutaway revealing the cascaded arc source, two skimmers, cooled target, and illustrative hydrogen beam." },
-        "exploded": { "src": "/heroes/magnum-exploded.webp", "label": "Exploded", "caption": "Magnet cryostat, five NbTi solenoids, coil former, three vacuum chambers, and support rails separated." },
-        "port": { "src": "/heroes/magnum-port.webp", "fit": "whole", "label": "Diagnostic port", "caption": "Radial access port isolated with its illustrative bolted window, flange, seal, and 12 fasteners." }
+        "cutaway": {
+          "src": "/heroes/magnum-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "Axial cutaway revealing the cascaded arc source, two skimmers, cooled target, and illustrative hydrogen beam."
+        },
+        "exploded": {
+          "src": "/heroes/magnum-exploded.webp",
+          "label": "Exploded",
+          "caption": "Magnet cryostat, five NbTi solenoids, coil former, three vacuum chambers, and support rails separated."
+        },
+        "port": {
+          "src": "/heroes/magnum-port.webp",
+          "fit": "whole",
+          "label": "Diagnostic port",
+          "caption": "Radial access port isolated with its illustrative bolted window, flange, seal, and 12 fasteners."
+        }
       },
       "specs": [
-        ["Peak central field", "2.5 T · 5 NbTi solenoids"],
-        ["Magnet envelope", "2.47 m long · 1.25 m bore"],
-        ["Vacuum stages", "3 chambers · 2 skimmers"],
-        ["Model scope", "14 components · 39 pieces"]
+        [
+          "Peak central field",
+          "2.5 T · 5 NbTi solenoids"
+        ],
+        [
+          "Magnet envelope",
+          "2.47 m long · 1.25 m bore"
+        ],
+        [
+          "Vacuum stages",
+          "3 chambers · 2 skimmers"
+        ],
+        [
+          "Model scope",
+          "14 components · 39 pieces"
+        ]
       ],
       "links": [
-        { "label": "User guide (PDF)", "href": "https://magnum-psi-anatomy.vercel.app/docs/user-guide.pdf" },
-        { "label": "Source repository", "href": "https://github.com/HaoPhuc/magnum-psi-anatomy" }
+        {
+          "label": "User guide (PDF)",
+          "href": "https://magnum-psi-anatomy.vercel.app/docs/user-guide.pdf"
+        },
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/magnum-psi-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "gdt",
+      "name": "GDT",
+      "kind": "Magnetic mirror",
+      "topology": "mirror",
+      "status": "available",
+      "description": "Gas Dynamic Trap at the Budker Institute, drawn from the layout published in 2026. Open the cutaway to follow the plasma through both mirrors, take a mirror coil apart, and compare the machine on the Lawson chart. Internal hardware is schematic.",
+      "repo": "https://github.com/HaoPhuc/gdt-anatomy",
+      "sync": false,
+      "url": "https://gdt-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-gdt-cutaway-900.webp",
+      "thumbLabel": "Gas Dynamic Trap cutaway showing a long central cell with coils, two small mirror coils, two expander tanks, neutral beam injectors and pink plasma that narrows at both mirrors",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-gdt-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "Plasma between the two mirrors, with the coils, limiters and end absorbers opened to view.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/gdt-exploded.webp",
+          "label": "Exploded",
+          "caption": "Coils, central cell, end tanks, beam injectors and supports separated.",
+          "fit": "whole"
+        },
+        "mirror": {
+          "src": "/heroes/gdt-mirror.webp",
+          "label": "Mirror coil",
+          "caption": "Outer winding, inner winding and schematic case of one mirror coil.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Field",
+          "0.35 T midplane · 12 T mirrors"
+        ],
+        [
+          "Mirror to mirror",
+          "7 m"
+        ],
+        [
+          "Neutral beams",
+          "8 injectors · 5 MW · 25 keV"
+        ],
+        [
+          "Model scope",
+          "14 components · 49 pieces"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/gdt-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "c-2w",
+      "name": "C-2W “Norman”",
+      "kind": "Field-reversed configuration",
+      "topology": "frc",
+      "status": "available",
+      "description": "Schematic study of the TAE Technologies machine that was later rebuilt as Norm. Follow one shot from the two formation tubes to the merged plasma, and see where the machine stands on the Lawson chart. Company claims are listed apart from peer-reviewed values.",
+      "repo": "https://github.com/HaoPhuc/c-2w-anatomy",
+      "sync": false,
+      "url": "https://c-2w-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-c-2w-cutaway-900.webp",
+      "thumbLabel": "C-2W cutaway showing a central vessel with ring coils and eight neutral beam injectors, a tank and a quartz formation tube on each side, an outer tank at each end and pink plasma along the axis",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-c-2w-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "The merged plasma in the central vessel, with coils, formation tubes and divertor tanks opened to view.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/c-2w-exploded.webp",
+          "label": "Exploded",
+          "caption": "Coils, vessel, divertor tanks, formation tubes and beam injectors separated.",
+          "fit": "whole"
+        },
+        "injector": {
+          "src": "/heroes/c-2w-injector.webp",
+          "label": "Beam injector",
+          "caption": "Schematic injector tank and beam duct.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Vessel",
+          "0.8 m radius · Inconel"
+        ],
+        [
+          "Plasma",
+          "Held up to 40 ms"
+        ],
+        [
+          "Neutral beams",
+          "8 injectors · 15 keV, four up to 40 keV"
+        ],
+        [
+          "Model scope",
+          "12 components · 49 pieces"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/c-2w-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "sspx",
+      "name": "SSPX",
+      "kind": "Spheromak",
+      "topology": "spheromak",
+      "status": "available",
+      "description": "Schematic anatomy of the Sustained Spheromak Physics Experiment. Follow one pulse from the seed field to the closed ring, open and explode the gun, the copper pot and the coils, and see its place on the Lawson chart. Most sizes are read off one published drawing.",
+      "repo": "https://github.com/HaoPhuc/sspx-anatomy",
+      "sync": false,
+      "url": "https://sspx-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-sspx-cutaway-900.webp",
+      "thumbLabel": "Schematic SSPX cutaway: a wide coaxial gun on top of a copper pot that holds a pink ring of plasma with blue field lines, inside a wide vessel with coils, and capacitor banks at the side",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-sspx-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "The plasma ring in its copper pot, below the coaxial gun. Colours are illustrative."
+        },
+        "exploded": {
+          "src": "/heroes/sspx-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Inner electrode, gun and pot, vessel, coils and capacitor banks separated."
+        },
+        "detail": {
+          "src": "/heroes/sspx-spheromak.webp",
+          "fit": "whole",
+          "label": "Gun and pot",
+          "caption": "Gun current in gold, closed field in blue, open field lines in grey."
+        }
+      },
+      "specs": [
+        [
+          "Copper pot",
+          "1 m wide · 0.5 m high"
+        ],
+        [
+          "Gun current",
+          "more than 800 kA"
+        ],
+        [
+          "Capacitor banks",
+          "3.5 MJ"
+        ],
+        [
+          "Model scope",
+          "17 components · 1 scale"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/sspx-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "nif",
+      "name": "National Ignition Facility",
+      "kind": "Laser inertial confinement",
+      "topology": "icf",
+      "status": "available",
+      "description": "Anatomy of the National Ignition Facility in four views at four scales: the buildings, one beam from start to end, the target chamber, and the hohlraum with its fuel capsule. Every published value links to its source. Schematic shapes are labelled.",
+      "repo": "https://github.com/HaoPhuc/nif-anatomy",
+      "sync": false,
+      "url": "https://nif-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-nif-cutaway-900.webp",
+      "thumbLabel": "National Ignition Facility target chamber with its front opened to show violet laser beams meeting at the centre",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/nif-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "The 10 m chamber with its front opened. The violet beams are a false colour."
+        },
+        "exploded": {
+          "src": "/heroes/nif-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Chamber halves, port tubes and 48 final optics assemblies moved apart."
+        },
+        "detail": {
+          "src": "/heroes/nif-target.webp",
+          "fit": "whole",
+          "label": "Target",
+          "caption": "The 11 mm hohlraum, drawn 1000 times larger, with the fuel capsule inside."
+        }
+      },
+      "specs": [
+        [
+          "Laser",
+          "192 beams · 1.8 MJ design"
+        ],
+        [
+          "Chamber",
+          "10 m inside diameter"
+        ],
+        [
+          "Target",
+          "11.24 × 6.4 mm hohlraum"
+        ],
+        [
+          "Highest fusion yield",
+          "8.6 MJ (April 2025)"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/nif-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "z-machine",
+      "name": "Z Machine · MagLIF",
+      "kind": "Pulsed-power magnetised liner fusion",
+      "topology": "maglif",
+      "status": "available",
+      "description": "Schematic anatomy of the Z Machine at three scales: the 33 m machine, the 3.9 m vacuum section and the centimetre-size MagLIF target. Follow one shot from charging to the hot column, open and explode the parts, and see its place on the Lawson chart.",
+      "repo": "https://github.com/HaoPhuc/z-machine-anatomy",
+      "sync": false,
+      "url": "https://z-machine-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-z-machine-cutaway-900.webp",
+      "thumbLabel": "Schematic Z Machine with the front of its tank cut open: a rim of capacitor banks, copper-coloured water stores, blue pulse-forming lines and flat output lines that meet at a central vacuum section",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-z-machine-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "Capacitor banks at the rim, water stores and pulse lines, and the vacuum section in the middle."
+        },
+        "exploded": {
+          "src": "/heroes/z-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Liquids, generators, lines and tank separated."
+        },
+        "detail": {
+          "src": "/heroes/z-target.webp",
+          "fit": "whole",
+          "label": "MagLIF target",
+          "caption": "The liner during the implosion, with the axial field in blue and the drive field in gold. Schematic, and not to the scale of the machine."
+        }
+      },
+      "specs": [
+        [
+          "Machine",
+          "33 m across · 36 modules"
+        ],
+        [
+          "Stored energy",
+          "about 20 MJ"
+        ],
+        [
+          "MagLIF current",
+          "16–20 MA"
+        ],
+        [
+          "Model scope",
+          "26 components · 3 scales"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/z-machine-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "fuze",
+      "name": "FuZE",
+      "kind": "Sheared-flow-stabilised Z pinch",
+      "topology": "zpinch",
+      "status": "available",
+      "description": "Schematic anatomy of FuZE at two scales: the machine, about 2 m long, and a piece of the pinch. Follow one pulse from the gas puff to the pinch, open and explode the parts, and see its place on the Lawson chart. Company claims are marked and kept apart from peer-reviewed values.",
+      "repo": "https://github.com/HaoPhuc/fuze-anatomy",
+      "sync": false,
+      "url": "https://fuze-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-fuze-cutaway-900.webp",
+      "thumbLabel": "Schematic FuZE cutaway: a long copper inner electrode in a wider tube, with yellow arrows for the current, a thin pink pinch between the nose cone and the spoked end wall, and teal capacitor boxes",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-fuze-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "Current runs out along the outer electrode and back through the pinch. The pinch is drawn 3 times too wide."
+        },
+        "exploded": {
+          "src": "/heroes/fuze-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Electrodes, insulator, gas valves, probes, vessel and capacitor bank separated."
+        },
+        "detail": {
+          "src": "/heroes/fuze-pinch.webp",
+          "fit": "whole",
+          "label": "Pinch",
+          "caption": "A shortened piece of the column, with the current in gold and its ring-shaped field in blue."
+        }
+      },
+      "specs": [
+        [
+          "Electrodes",
+          "10 cm inside 20 cm"
+        ],
+        [
+          "Pinch",
+          "about 3 mm radius · 50 cm gap"
+        ],
+        [
+          "Pinch current",
+          "150–300 kA"
+        ],
+        [
+          "Model scope",
+          "18 components · 2 scales"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/fuze-anatomy"
+        }
       ]
     }
   ],

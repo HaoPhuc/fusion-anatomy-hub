@@ -1,0 +1,95 @@
+/* Lawson chart index. Point colours are the machines' own accents; every point is labelled. */
+#lawsonChart {
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+.lawson {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.lawson .grid line {
+  stroke: #23262d;
+}
+
+.lawson .grid text {
+  fill: var(--dark-muted);
+}
+
+.lawson .ignition {
+  fill: none;
+  stroke: var(--dark-ink);
+  stroke-width: 2;
+}
+
+.lawson .ignition-label {
+  fill: var(--dark-ink);
+}
+
+.lawson a {
+  cursor: pointer;
+  outline: none;
+}
+
+.lawson a circle,
+.lawson a rect {
+  fill: var(--accent);
+  stroke: var(--dark-ground);
+  stroke-width: 2;
+}
+
+.lawson a.is-projected circle:not(.hit) {
+  fill: var(--dark-ground);
+  stroke: var(--accent);
+}
+
+.lawson a .hit {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.lawson a text {
+  fill: var(--dark-ink);
+  font-size: 16px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--dark-ground);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.lawson a .when {
+  fill: var(--dark-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.lawson a:hover .hit,
+.lawson a:focus-visible .hit {
+  stroke: var(--accent);
+}
+
+.lawson-notes {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 40px;
+  color: var(--dark-muted);
+}
+
+.lawson-notes p {
+  margin: 0;
+}
+
+.lawson-notes strong {
+  color: var(--dark-ink);
+}
+
+@media (max-width: 960px) {
+  .lawson-notes {
+    grid-template-columns: 1fr;
+  }
+}

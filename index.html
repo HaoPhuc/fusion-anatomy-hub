@@ -31,6 +31,7 @@
     <nav class="nav-links" aria-label="Page chapters">
       <a href="#overview">Overview</a>
       <a href="#atlas">Atlas</a>
+      <a href="#chart">Lawson chart</a>
       <a href="#dissect">Take apart</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#devices">Devices</a>
@@ -63,7 +64,7 @@
               <span class="btn-t" aria-hidden="true">Explore the atlas</span>
             </span>
           </a>
-          <a class="link-plain" href="#devices">See live studies</a>
+          <a class="link-plain" id="heroOpen" href="#devices">See live studies</a>
         </div>
       </div>
     </div>
@@ -76,12 +77,26 @@
   <section class="atlas band band-light" id="atlas" aria-labelledby="atlasTitle">
     <div class="wrap">
       <div class="atlas-head reveal">
-        <h2 class="sec-title" id="atlasTitle">Confinement families in the atlas</h2>
+        <h2 class="sec-title" id="atlasTitle">Fourteen machines, four families</h2>
         <p class="statement">
-          Four fusion machine anatomies are live today: MinimaK SPM1, WEST Phase 2, Wendelstein&nbsp;7&#8209;X, and Magnum&#8209;PSI.
+          Each one is a 3D study you can open, cut and take apart, with a source for every published number.
         </p>
       </div>
       <div class="atlas-list" id="atlasList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== LAWSON CHART INDEX ==================== -->
+  <section class="chart band band-dark" id="chart" aria-labelledby="chartTitle">
+    <div class="wrap">
+      <div class="atlas-head reveal">
+        <h2 class="sec-title" id="chartTitle">How close did each one get?</h2>
+        <p class="lead">
+          A power plant needs hot, dense plasma that keeps its heat. Up is a higher triple product, right is hotter. Choose a point to see that machine.
+        </p>
+      </div>
+      <div id="lawsonChart"></div>
+      <div class="lawson-notes" id="lawsonMissing"></div>
     </div>
   </section>
 
@@ -214,10 +229,11 @@
       <div class="devices-head reveal">
         <h2 class="sec-title" id="devicesTitle">Live interactive studies</h2>
         <p class="lead">
-          Each device lives in its own repository and arrives in this atlas automatically with its latest verified build.
+          Choose a machine to see it opened up, with its main numbers and its source repository.
         </p>
       </div>
 
+      <div class="device-picker" id="devicePicker" role="group" aria-label="Choose a machine to read about"></div>
       <div id="deviceShowcase"></div>
     </div>
   </section>
@@ -235,34 +251,24 @@
 
     <div class="footer-cols reveal">
       <div>
-        <h3>Explore</h3>
-        <ul class="footer-links">
-          <li><a href="#overview">Overview</a></li>
-          <li><a href="#atlas">Confinement atlas</a></li>
-          <li><a href="/devices/spm1/index.html">MinimaK SPM1</a></li>
-          <li><a href="https://west-tokamak-anatomy.vercel.app/" target="_blank" rel="noopener">WEST Phase 2</a></li>
-          <li><a href="https://wendelstein-7x-anatomy.vercel.app/" target="_blank" rel="noopener">Wendelstein 7-X</a></li>
-          <li><a href="https://magnum-psi-anatomy.vercel.app/" target="_blank" rel="noopener">Magnum-PSI</a></li>
-        </ul>
+        <h3>Studies</h3>
+        <ul class="footer-links is-split" id="footStudies"></ul>
       </div>
       <div>
         <h3>Credits &amp; provenance</h3>
         <ul class="footer-meta">
           <li>TU Eindhoven (TU/e) MinimaK programme</li>
           <li>Created by Phuc Huynh</li>
-          <li>Reference sources: Rideo Systems Ltd., CEA / IRFM, Max Planck Institute for Plasma Physics (IPP), and DIFFER.</li>
+          <li>Each study lists its own sources.</li>
         </ul>
       </div>
       <div>
         <h3>Repositories &amp; contact</h3>
         <ul class="footer-links">
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub">Fusion Anatomy Hub repository</a></li>
-          <li><a href="https://github.com/HaoPhuc/minimak-spm1-anatomy">MinimaK SPM1 repository</a></li>
-          <li><a href="https://github.com/HaoPhuc/west-tokamak-anatomy">WEST Phase 2 repository</a></li>
-          <li><a href="https://github.com/HaoPhuc/wendelstein-7x-anatomy">Wendelstein 7-X repository</a></li>
-          <li><a href="https://github.com/HaoPhuc/magnum-psi-anatomy">Magnum-PSI repository</a></li>
           <li><a href="https://github.com/HaoPhuc/fusion-anatomy-hub/issues">Questions &amp; feedback on GitHub Issues</a></li>
         </ul>
+        <ul class="footer-links is-split" id="footRepos"></ul>
       </div>
     </div>
   </div>
