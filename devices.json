@@ -183,6 +183,40 @@
       }
     },
     {
+      "id": "lhd",
+      "code": "Study 16",
+      "name": "Heliotron",
+      "deviceName": "Large Helical Device",
+      "topology": "stellarator",
+      "group": "rings",
+      "field": "stellarator",
+      "fieldTag": "Two endless helical coils · Twisted flux",
+      "accent": "#1fa5a0",
+      "keyFigure": [
+        "2",
+        "endless helical coils"
+      ],
+      "hero": "/heroes/hero-lhd-cutaway.webp",
+      "heroSmall": "/heroes/hero-lhd-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-lhd-cutaway-240.webp",
+      "heroAlt": "Large Helical Device cut open to show two helical coils, one copper and one teal, winding around a violet twisted plasma inside the cryostat",
+      "heroCaption": "LHD · Heliotron",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://lhd-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "Heliotron at NIFS in Toki, Japan, which ran from 1998 to 2025. Two endless superconducting coils wind around the ring and make the twisted field that W7-X makes with 50 separate coils. The plasma is an approximate trace for a magnetic axis at 3.60 m.",
+      "aspect": 1.488,
+      "shortName": "LHD",
+      "lawson": {
+        "t": 0.47,
+        "n": 5.2e+19,
+        "year": "2008",
+        "source": "arXiv:2505.03834"
+      }
+    },
+    {
       "id": "rfx-mod",
       "code": "Study 07",
       "name": "Reversed-Field Pinch",
@@ -803,6 +837,63 @@
         {
           "label": "Source repository",
           "href": "https://github.com/HaoPhuc/wendelstein-7x-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "lhd",
+      "name": "LHD",
+      "kind": "Heliotron",
+      "topology": "stellarator",
+      "status": "available",
+      "description": "Anatomy of the Large Helical Device at NIFS in Toki, Japan. Follow two endless helical coils drawn from the published winding law, open the twisted vacuum vessel, take a length of the winding apart, and see why a heliotron needs no separate bent coils. Every value has a source or is marked as derived, assumed or still open. Reference only.",
+      "repo": "https://github.com/HaoPhuc/lhd-anatomy",
+      "sync": false,
+      "url": "https://lhd-anatomy.vercel.app/",
+      "thumb": "/heroes/lhd-cutaway.webp",
+      "thumbLabel": "LHD cutaway showing the two helical coils around the twisted plasma",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/lhd-cutaway.webp",
+          "fit": "whole",
+          "label": "Cutaway",
+          "caption": "The near vessel, shell and ports removed. Both helical coils stay whole."
+        },
+        "exploded": {
+          "src": "/heroes/lhd-exploded.webp",
+          "fit": "whole",
+          "label": "Exploded",
+          "caption": "Rings, shell, vessel and cryostat moved away from the two helical coils."
+        },
+        "detail": {
+          "src": "/heroes/lhd-coils.webp",
+          "fit": "whole",
+          "label": "Helical coils",
+          "caption": "Two closed loops, five turns each, around the plasma that twists with them."
+        }
+      },
+      "specs": [
+        [
+          "Major radius",
+          "3.9 m"
+        ],
+        [
+          "Magnetic field",
+          "3 T, specification"
+        ],
+        [
+          "Helical coils",
+          "2, with 450 turns each"
+        ],
+        [
+          "Plasma volume",
+          "30 m³"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/lhd-anatomy"
         }
       ]
     },
