@@ -1,16 +1,11 @@
-// Interactive accent-coloured 4-topology morphing magnetic field canvas for Fusion Anatomy Hub.
+// Interactive accent-coloured morphing magnetic field canvas for Fusion Anatomy Hub.
 // Renders 14 parametric streamlines (96 samples each) behind the hero machine,
 // morphing point-by-point between Simple Magnetised Torus (open helical B_T + B_V),
 // Spherical Torus (low-A D-shaped flux surfaces + lower X-point separatrix),
 // Modular Stellarator (3D twisted bean/triangular non-planar contours), and
 // Linear Plasma Device (axial solenoid streamlines with 3 mirror pinch throats).
 
-export const TOPOLOGY_META = {
-  smt: { label: 'Simple torus', readout: 'B<sub>T</sub> + B<sub>V</sub> · Open helical' },
-  spherical: { label: 'Tokamak', readout: 'Diverted tokamak · X-point separatrix' },
-  stellarator: { label: 'Stellarator', readout: '3D non-planar · Twisted flux' },
-  linear: { label: 'Linear device', readout: 'Axial solenoid · Linear plasma beam' },
-};
+const FIELDS = ['smt', 'spherical', 'stellarator', 'linear', 'pinch', 'compact', 'beams', 'zpinch'];
 
 const CURVES = 14;
 const SAMPLES = 96;
@@ -290,10 +285,92 @@ function fillLinear(buf, phase, scrollShift) {
   }
 }
 
+// 5. Toroidal pinch: a tilted ring whose field lines wind the short way round.
+function fillPinch(buf, phase, scrollShift) {
+  const { cx, cy, unit } = frameGeom();
+  const R0 = unit * 1.02;
+  const tilt = 0.5;
+  for (let c = 0; c < CURVES; c++) {
+    const r = unit * (0.2 + 0.24 * ((c % 3) / 2));
+    const phi0 = (c / CURVES) * TWO_PI + scrollShift * 0.2;
+    for (let s = 0; s < SAMPLES; s++) {
+      const u = s / (SAMPLES - 1);
+      const theta = u * TWO_PI * 2 + phase;
+      const phi = phi0 + u * 0.9;
+      const rr = R0 + r * Math.cos(theta);
+      const z3 = rr * Math.sin(phi);
+      const y3 = r * Math.sin(theta);
+      setPt(buf, c, s, cx + rr * Math.cos(phi), cy - y3 * Math.cos(tilt) + z3 * Math.sin(tilt));
+    }
+  }
+}
+
+// 6. Compact torus: closed loops above and below the axis inside open guide lines.
+function fillCompact(buf, phase, scrollShift) {
+  const { cx, cy, unit } = frameGeom();
+  const breathe = 1 + Math.sin(phase + scrollShift) * 0.02;
+  for (let c = 0; c < 10; c++) {
+    const side = c < 5 ? -1 : 1;
+    const k = ((c % 5) + 1) / 5;
+    for (let s = 0; s < SAMPLES; s++) {
+      const a = (s / (SAMPLES - 1)) * TWO_PI;
+      const x = cx + unit * 1.15 * k * breathe * Math.cos(a);
+      setPt(buf, c, s, x, cy + side * unit * 0.3 + unit * 0.27 * k * Math.sin(a));
+    }
+  }
+  for (let c = 10; c < CURVES; c++) {
+    const side = c % 2 ? 1 : -1;
+    const lane = c < 12 ? 0.62 : 0.76;
+    for (let s = 0; s < SAMPLES; s++) {
+      const u = (s / (SAMPLES - 1)) * 2 - 1;
+      const neck = 0.34 * Math.pow(Math.abs(u), 3);
+      setPt(buf, c, s, cx + u * unit * 1.75, cy + side * unit * (lane - neck));
+    }
+  }
+}
+
+// 7. Laser beams: straight lines meeting at the target from above and below.
+function fillBeams(buf, phase, scrollShift) {
+  const { cx, cy, unit } = frameGeom();
+  for (let c = 0; c < CURVES; c++) {
+    const top = c < CURVES / 2 ? -1 : 1;
+    const lane = (c % 7) / 6 - 0.5;
+    const a = lane * 1.75 + Math.sin(phase * 0.4 + scrollShift) * 0.015;
+    for (let s = 0; s < SAMPLES; s++) {
+      const q = 0.05 + (1 - s / (SAMPLES - 1)) * 1.65;
+      setPt(buf, c, s, cx + Math.sin(a) * q * unit, cy + top * Math.cos(a) * q * unit);
+    }
+  }
+}
+
+// 8. Z pinch: rings of field around a current that runs along the axis.
+function fillZPinch(buf, phase, scrollShift) {
+  const { cx, cy, unit } = frameGeom();
+  for (let c = 0; c < 12; c++) {
+    const z = ((c + 0.5) / 12) * 2 - 1;
+    const r = unit * (0.34 + 0.3 * z * z);
+    for (let s = 0; s < SAMPLES; s++) {
+      const a = (s / (SAMPLES - 1)) * TWO_PI + phase * 0.6;
+      setPt(buf, c, s, cx + z * unit * 1.4 + r * 0.28 * Math.cos(a), cy + r * Math.sin(a) + scrollShift);
+    }
+  }
+  for (let c = 12; c < CURVES; c++) {
+    const side = c === 12 ? -1 : 1;
+    for (let s = 0; s < SAMPLES; s++) {
+      const u = (s / (SAMPLES - 1)) * 2 - 1;
+      setPt(buf, c, s, cx + u * unit * 1.6, cy + side * unit * (0.05 + 0.05 * u * u));
+    }
+  }
+}
+
 function fillTopology(id, buf, phase, scrollShift) {
   if (id === 'spherical') fillSpherical(buf, phase, scrollShift);
   else if (id === 'stellarator') fillStellarator(buf, phase, scrollShift);
   else if (id === 'linear') fillLinear(buf, phase, scrollShift);
+  else if (id === 'pinch') fillPinch(buf, phase, scrollShift);
+  else if (id === 'compact') fillCompact(buf, phase, scrollShift);
+  else if (id === 'beams') fillBeams(buf, phase, scrollShift);
+  else if (id === 'zpinch') fillZPinch(buf, phase, scrollShift);
   else fillSMT(buf, phase, scrollShift);
 }
 
@@ -461,7 +538,7 @@ export function getFluxTopology() {
 
 export function setFluxTopology(id, accent) {
   if (accent) rgbTo = hexToRgb(accent);
-  if (!id || !(id in TOPOLOGY_META) || id === currentId) return;
+  if (!id || !FIELDS.includes(id) || id === currentId) return;
   const now = performance.now();
   if (initialized && !isReducedMotion()) {
     // Snapshot current blended mesh so rapid switches never snap or jump.
@@ -493,7 +570,7 @@ export function initFluxSurface(target, initialTopology = 'smt', accent) {
   if (!target || target.querySelector('.flux-canvas')) return;
   mount = target;
   if (accent) rgb = rgbTo = hexToRgb(accent);
-  currentId = initialTopology in TOPOLOGY_META ? initialTopology : 'smt';
+  currentId = FIELDS.includes(initialTopology) ? initialTopology : 'smt';
   startedAt = performance.now();
 
   canvas = document.createElement('canvas');
