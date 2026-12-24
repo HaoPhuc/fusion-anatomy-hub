@@ -1020,15 +1020,6 @@ a {
   outline: none;
 }
 
-.footer-links.is-split {
-  columns: 2;
-  column-gap: 24px;
-}
-
-.footer-links.is-split li {
-  break-inside: avoid;
-}
-
 .device-stage-card {
   margin-top: clamp(48px, 5vw, 76px);
   display: grid;
@@ -1153,6 +1144,16 @@ a {
   gap: 10px;
   font-size: var(--s-body);
   color: var(--dark-muted);
+}
+
+.footer-links.is-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+
+.footer-links + .footer-links {
+  margin-top: 22px;
 }
 
 .footer-links a {
