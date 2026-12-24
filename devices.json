@@ -87,6 +87,40 @@
       "shortName": "ITER"
     },
     {
+      "id": "jet",
+      "code": "Study 15",
+      "name": "Large D-T Tokamak",
+      "deviceName": "JET",
+      "topology": "spherical",
+      "group": "tokamak",
+      "field": "spherical",
+      "fieldTag": "Iron core · ITER-like wall",
+      "accent": "#7aa7ff",
+      "keyFigure": [
+        "2.96 m",
+        "major radius"
+      ],
+      "hero": "/heroes/hero-jet-cutaway.webp",
+      "heroSmall": "/heroes/hero-jet-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-jet-cutaway-240.webp",
+      "heroAlt": "JET cut open to show the pink plasma inside the vessel, tan D-shaped coils, an orange iron core with eight limbs and two blue neutral beam boxes",
+      "heroCaption": "JET · Large D-T tokamak",
+      "status": "Live",
+      "live": true,
+      "external": true,
+      "href": "https://jet-anatomy.vercel.app/",
+      "actionLabel": "Open 3D study",
+      "summary": "The Joint European Torus at Culham ran from 1983 to 2023 and fused deuterium and tritium. The study shows it with the ITER-like wall: 32 D-shaped coils, an iron core with eight limbs, beryllium limiters and a tungsten divertor that comes apart.",
+      "aspect": 1.654,
+      "shortName": "JET",
+      "lawson": {
+        "t": 11,
+        "n": 2.2e+20,
+        "year": "2021",
+        "source": "arXiv:2505.03834"
+      }
+    },
+    {
       "id": "mast-u",
       "code": "Study 06",
       "name": "Spherical Tokamak",
@@ -601,6 +635,63 @@
         {
           "label": "Source repository",
           "href": "https://github.com/HaoPhuc/iter-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "jet",
+      "name": "JET",
+      "kind": "Large D-T tokamak",
+      "topology": "spherical",
+      "status": "available",
+      "description": "Anatomy of JET, the Joint European Torus at Culham, United Kingdom, with its ITER-like wall. Open the cutaway to see the beryllium limiters and the tungsten divertor, explode the coils and iron core, and take a divertor sector apart down to its tungsten lamellae. Ports, supports and beam boxes are schematic. Reference only.",
+      "repo": "https://github.com/HaoPhuc/jet-anatomy",
+      "sync": false,
+      "url": "https://jet-anatomy.vercel.app/",
+      "thumb": "/heroes/hero-jet-cutaway-900.webp",
+      "thumbLabel": "JET cut open to show the pink plasma inside the vessel, tan D-shaped coils, an orange iron core with eight limbs and two blue neutral beam boxes",
+      "views": {
+        "cutaway": {
+          "src": "/heroes/hero-jet-cutaway.webp",
+          "label": "Cutaway",
+          "caption": "Octants 5 to 7 opened, from the iron core to the plasma. Simplified plasma shape.",
+          "fit": "whole"
+        },
+        "exploded": {
+          "src": "/heroes/jet-exploded.webp",
+          "label": "Exploded",
+          "caption": "Core limbs, field coils, vessel octants, poloidal coils and beam boxes moved apart.",
+          "fit": "whole"
+        },
+        "detail": {
+          "src": "/heroes/jet-divertor.webp",
+          "label": "Divertor sector",
+          "caption": "One of 24 drawn sectors: base, coated tiles and the tungsten lamellae of tile 5. The sector count is a drawing choice.",
+          "fit": "whole"
+        }
+      },
+      "specs": [
+        [
+          "Major radius",
+          "2.96 m"
+        ],
+        [
+          "Record pulses, 2021 and 2023",
+          "3.86 T · 2.5 MA"
+        ],
+        [
+          "Record fusion energy",
+          "69 MJ, 2023"
+        ],
+        [
+          "Iron core",
+          "About 2,800 t · 8 limbs"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Source repository",
+          "href": "https://github.com/HaoPhuc/jet-anatomy"
         }
       ]
     },
