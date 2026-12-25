@@ -1003,18 +1003,23 @@ a {
   align-items: end;
 }
 
+/* Equal columns: sixteen machines fill two rows, or four on phones and tablets. */
 .device-picker {
   margin-top: 32px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
 }
 
-/* Equal columns, so sixteen machines fill two rows. */
-@media (min-width: 1024px) {
+@media (max-width: 1023px) {
   .device-picker {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  }
+}
+
+@media (max-width: 379px) {
+  .device-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1028,6 +1033,13 @@ a {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+@media (max-width: 479px) {
+  .device-picker button {
+    padding-inline: 4px;
+    font-size: var(--s-small);
+  }
 }
 
 .device-picker button:hover {
@@ -1447,6 +1459,10 @@ a {
   .spec-tabs button,
   .device-view-tabs button {
     padding-inline: 8px;
+  }
+
+  .device-view-tabs button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .device-specs {
